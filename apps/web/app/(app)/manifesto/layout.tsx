@@ -3,7 +3,7 @@ import { pageMetadata } from "@/lib/pageMetadata";
 export const metadata = pageMetadata({
     path: "/manifesto",
     title: "Manifesto",
-    description: "Why autonomous agents need payment, audit and execution rails, and why Nirium builds them on Stellar.",
+    description: "Why money that moves because of a document needs a signed record of that document anyone can check.",
     noindex: true,
 });
 

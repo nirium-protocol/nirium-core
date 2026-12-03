@@ -367,14 +367,13 @@ html[data-mobile-menu="open"] .nirium-chat {
   display: none !important;
 }
 
-/* 15-nov-2026 (option c): height of the fixed bars above the navbar (market ticker 2.25rem +
-   network notice --banner-h). Same value as before by default, so desktop is unchanged.
+/* 15-nov-2026 (option c): height of the fixed bars above the navbar. Since 1-dec-2026 only the
+   network notice (--banner-h); the market ticker was removed with Treasury. Same value as before by default, so desktop is unchanged.
    Below lg, once the page is scrolled (TopChromeAutoHide sets data-chrome="collapsed"), both
    bars slide away and the navbar moves to the top. */
 :root {
-  --top-chrome: calc(2.25rem + var(--banner-h, 0px));
+  --top-chrome: var(--banner-h, 0px);
 }
-.nirium-ticker,
 .nirium-netbanner {
   transition: transform 200ms ease;
 }
@@ -382,10 +381,7 @@ html[data-mobile-menu="open"] .nirium-chat {
   html[data-chrome="collapsed"] {
     --top-chrome: 0px;
   }
-  html[data-chrome="collapsed"] .nirium-ticker {
-    transform: translateY(-100%);
-  }
   html[data-chrome="collapsed"] .nirium-netbanner {
-    transform: translateY(calc(-100% - 2.25rem));
+    transform: translateY(-100%);
   }
 }

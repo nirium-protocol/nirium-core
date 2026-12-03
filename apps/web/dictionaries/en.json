@@ -6,9 +6,9 @@
     "home": "Home",
     "dashboard": "Dashboard",
     "treasury": "Treasury",
-    "analytics": "Analytics",
+    "analytics": "Reporting",
     "ramp": "CETES via Etherfuse (demo)",
-    "agents": "Execution Nodes",
+    "agents": "How it works",
     "ecosystem": "Ecosystem",
     "builder": "Strategy Builder (preview)",
     "vault": "Vault Console",
@@ -31,10 +31,11 @@
     "wallet_option_pollar": "Sign in",
     "wallet_option_pollar_hint": "Email or Google - no extension needed",
     "group_core": "CORE",
-    "group_treasury": "TREASURY",
+    "group_treasury": "TREASURY · PAUSED ON MAINNET",
     "group_developer": "DEVELOPER",
     "product_menu": "Product",
     "verifyAudit": "Verify receipt",
+    "chains": "Chains",
     "stats": "Usage Stats"
   },
   "verifyAudit": {
@@ -67,7 +68,7 @@
     "planned_label": "PLANNED · NOT BUILT YET",
     "planned_title": "What verification will add",
     "planned_items": [
-        "Anchors on Stellar itself: each batch of receipts gets one Merkle root in a Soroban contract, so a receipt can be proven from Stellar alone and its time comes from the ledger, not our server clock",
+        "A receipt bound to the payment: the verifier checks the receipt against the transfer on Stellar, and with a hash memo the record gets the ledger's time instead of our server's clock",
         "Policy-decision receipts built in: every ALLOW or DENY from the pre-sign hook anchored automatically, including payments that were refused and never signed (AgentLedger anchored five of its own by hand on 18 Nov 2026)",
         "One receipt format for Stellar payments, x402 payments and escrow releases",
         "Reconciliation that flags a payment with no receipt, or a receipt with no payment"
@@ -137,7 +138,16 @@
         "field_tag": "Tag",
         "field_schema": "Doc schema",
         "field_tx": "Linked transaction",
-        "tx_note": "The payment itself is proven by this transaction on Stellar.",
+        "tx_note": "The payment itself is proven by this transaction on Stellar. The link is node metadata: it is not covered by the record's hash or by the signature.",
+        "metadata_note": "Node metadata: not covered by the record's hash or by the signature.",
+        "agent_label": "Label",
+        "context_title": "Private context",
+        "context_intro": "This receipt carries only the sha-256 of its context (contextSha256). The issuer keeps the context. If they show it to you, paste it here exactly as they gave it: it is hashed in your browser and nothing is sent.",
+        "context_placeholder": "{\"orderId\": \"...\", \"quote\": \"...\"}",
+        "context_button": "Check context",
+        "context_match": "Matches: this is the context that was anchored.",
+        "context_mismatch": "Does not match: this is not the context that was anchored, or its fields are in a different order.",
+        "context_invalid": "That is not valid JSON.",
         "no_record_note": "This anchor only declares a hash. The original evidence lives with whoever anchored it, not inside this document. There is nothing embedded here to recompute; if you have that evidence, compare it below without uploading it.",
         "keep_copy_note": "Did you keep the full receipt with `nirium anchor --save receipt.json`? `nirium cid receipt.json --expect <CID>` proves it's the original, even if IPFS lost it.",
         "record_label": "Embedded record",
@@ -159,7 +169,7 @@
     "badge": "Blog",
     "heading_lead": "Field",
     "heading_accent": "notes",
-    "intro": "Field notes on building payment receipts, x402 and treasury infrastructure on Stellar - events, engineering, and the ecosystem.",
+    "intro": "Field notes on building payment receipts and x402 on Stellar - events, engineering, and the ecosystem.",
     "read_article": "Read article",
     "all_articles": "All articles",
     "back_to_blog": "Back to blog",
@@ -171,61 +181,6 @@
         "title": "Audit Trail on Stellar: verifiable payment receipts",
         "excerpt": "Recap of the 30 October workshop: signed, independently verifiable receipts for payments made by apps, backends and AI agents on Stellar. See it work and verify it yourself."
     },
-    "codigo-402-agentes-que-pagan": {
-        "tag": "Bootcamp",
-        "title": "Código 402: the agents that pay - a free Stellar bootcamp",
-        "excerpt": "Your code has never charged you a dime. A free, 5-session bootcamp with BAF, on Stellar, where you build an API that charges per call and an agent that pays on its own, on Stellar testnet.",
-        "h1": "Your code has never charged you a dime. This changes that.",
-        "hook": "Every time an AI agent calls your API and you don't charge it, you paid for it - the compute, the inference, the bandwidth. Free. Forever, until now.",
-        "fact_date": "Nov 10-27",
-        "fact_time": "6:00-7:15 PM CDMX",
-        "fact_mode": "100% online",
-        "fact_cost": "Free",
-        "p_curiosity": "HTTP 402 - \"Payment Required\" - was reserved \"for future use\" in 1997, and it almost never got used. Until now.",
-        "h_why": "Why this matters right now",
-        "p_why1": "Until recently, the internet only knew how to charge humans: cards, subscriptions, checkouts. An AI agent doesn't have a card, doesn't open a cart, doesn't wait 3 days for an invoice to get approved. It needs to pay the instant it decides to use something, with no person watching.",
-        "p_why2": "x402 is the protocol that finally solves that: an agent calls your API, your API answers \"402, this costs 0.02 USDC\", the agent pays right there, and gets its response in seconds. No account, no contract, no friction. It's already happening on mainnet.",
-        "h_who": "Who this is for",
-        "who_dev_title": "If you code",
-        "who_dev_body": "You leave with a real repo: an API that charges, an agent that pays, and a verifiable receipt. Not notes - running code.",
-        "who_nondev_title": "If you don't code yet",
-        "who_nondev_body": "No session assumes you already know blockchain. If you follow basic logic, you'll understand every step - and see firsthand where the agent-run internet is headed.",
-        "h_steps": "What you'll build",
-        "step1_title": "Your API charges",
-        "step1_body": "0.02 USDC before it answers a single request. No card, no invoice, no human in the loop.",
-        "step2_title": "An agent pays",
-        "step2_body": "on its own, inside a spending limit you set. Nobody approves each payment by hand.",
-        "step3_title": "A receipt proves it",
-        "step3_body": "signed and anchored, that anyone can verify - no one, including us, can fake it.",
-        "p_risk": "100% on Stellar testnet. Test money, zero real risk. If you break something, nothing happens - that's the point of a sandbox.",
-        "p_identity": "If you already know how to code - basic JavaScript, no blockchain background needed - you can do this. You don't leave with notes. You leave with your own public repo, working.",
-        "h_learn": "What you'll actually learn, session by session",
-        "learn1": "How a Stellar payment works end to end, with no middlemen",
-        "learn2": "How to make any endpoint in your API charge per use, with the x402 protocol",
-        "learn3": "How to give an AI agent a spending limit it can't go around",
-        "learn4": "How to anchor a receipt anyone can verify, without trusting you",
-        "learn5": "How to read and check a payment directly on the network, without a third-party dashboard",
-        "h_sessions": "5 sessions + Demo Day",
-        "p_sessions": "First Stellar payment. Charging for an API with x402. An agent that pays on its own, inside a spending limit it cannot go around. Verifying a payment via RPC or Horizon, with Nirium as the real case study. And a Demo Day where you show what you shipped.",
-        "h_build": "What you could build next",
-        "build1_title": "An API that pays for itself",
-        "build1_body": "Any service of yours - data, compute, your own model - billed per call, no Stripe, no monthly plan.",
-        "build2_title": "An autonomous buying agent",
-        "build2_body": "A bot that finds the best price, pays, and delivers the result - with no human approving each transaction.",
-        "build3_title": "A machine-to-machine marketplace",
-        "build3_body": "Agents buying and selling services from other agents, 24/7, with no office or schedule.",
-        "build4_title": "Verifiable invoicing for freelancers",
-        "build4_body": "Receipts a client can check themselves, instead of just taking your word for it.",
-        "build_cta_label": "Start building with Nirium",
-        "where_label": "Who's behind it",
-        "where_body": "Hosted by the Blockchain Acceleration Foundation, taught with Nirium - payment and audit-trail infrastructure for AI agents that has settled real x402 payments on Stellar mainnet (latest: 29 Sep 2026).",
-        "cta_urgency": "In progress: Nov 10-27, 2026.",
-        "cta_label": "See the event",
-        "roadmap_label": "Coming soon",
-        "roadmap_body": "A Soroban contract that batches these receipts into a single verifiable anchor. Not built yet - it is part of our roadmap.",
-        "verify_body": "You do not have to take our word for it. Check a real receipt right now.",
-        "verify_cta_label": "Verify a real receipt"
-      },
       "audit-trail-verify-it-yourself": {
       "tag": "Audit Trail",
       "title": "Anchor a receipt signed with your own Stellar key",
@@ -278,7 +233,7 @@
       "bbva-open-deal-room": {
         "tag": "Ecosystem",
         "title": "Nirium at The Open Deal Room by Stellar - BBVA Tower, Mexico City",
-        "excerpt": "We were one of six Stellar startups featured at La Arena inside BBVA Tower CDMX. Here is what we showed, who was in the room, and why an autonomous treasury agent belongs in front of institutional investors.",
+        "excerpt": "We were one of six Stellar startups featured at La Arena inside BBVA Tower CDMX. Here is what we showed and who was in the room.",
         "h1": "Nirium at The Open Deal Room by Stellar",
         "fact_date": "May 21, 2026",
         "fact_place": "BBVA Tower, Mexico City",
@@ -300,51 +255,7 @@
         "h_takeaway": "What we took away",
         "takeaway_p1": "Beyond the pitch, the value of La Arena was the conversations it opened - with investors and ecosystem operators who understand both the Stellar stack and the Mexican regulatory context. Those are the relationships that turn a working testnet protocol into a funded, audited, mainnet product. We left with new threads to pull, and a clearer read on what institutional partners need to see next: verifiable adoption, not promises.",
         "where_label": "Where we are",
-        "where_body": "Nirium runs an autonomous agent on Stellar testnet and published TypeScript and Python SDKs. On mainnet, x402 payments, Audit Trail and Reporting already run, receive-only and non-custodial; MPP is experimental. NiriumVault, our own treasury contract, remains audit-gated. Backed by the Stellar ecosystem: two-time Stellar Community Fund Instawards recipient (via the Stellar Ambassador Program) and an active Stellar Mexico Ambassador. Updated 21 Oct 2026: 'regulated partners' now reads 'regulated third parties'. Updated 16 Nov 2026: 'regulated' now reads 'independent' where this post described Etherfuse and other third parties, because we have not checked their regulatory status ourselves. The product also changed since May: today the Treasury node moves a vault's funds into the vault's own strategy and back, one asset per vault, and does not convert USDC into CETES. Note, 21 Nov 2026: this describes what we presented in May. Today each vault holds one asset (USDC or CETES) and the agent only moves it between idle and the strategy, without converting one into the other; see /treasury. We also removed an unsourced \"roughly 10% a year to inflation\"."
-      },
-      "treasury-node-verify-it-yourself": {
-        "tag": "Treasury",
-        "title": "The Treasury Node on Mainnet: Don't Trust Us, Verify the Contract",
-        "excerpt": "Nirium's agent holds the RebalanceManager role on a real DeFindex vault on Stellar mainnet - and the vault's own contract code makes withdrawal structurally impossible for that role, not just against our policy. Here is the transaction, the exact line of source code that proves it, and what it means for everyone involved.",
-        "h1": "The Treasury Node on Mainnet: Don't Trust Us, Verify the Contract",
-        "fact_date": "Aug 6, 2026",
-        "fact_network": "Stellar mainnet",
-        "fact_role": "RebalanceManager only",
-        "p1": "Most \"non-custodial\" claims in this industry are a policy: a team says it won't move your funds, and you decide whether to believe them. Ours is a constraint enforced by a smart contract we don't control. This post walks through one real transaction that proves it, and what that proof is worth to everyone standing near it - DeFindex, Etherfuse, OtterSec, the Stellar ecosystem, the people who'd eventually trust an agent with real money, and Nirium itself.",
-        "p2": "Nothing here is a summary you have to take on faith. Every hash, contract address, and line of code below is a link - go check it.",
-        "h_fact": "The fact, in plain terms",
-        "fact_p1": "On August 6, 2026 at 00:56:39 UTC, an address controlled by Nirium's agent called `rebalance()` on a live DeFindex vault on Stellar mainnet, with an `Invest` instruction, moving 1.0 CETES from the vault's idle balance into DeFindex's Etherfuse strategy. No human clicked anything. Transaction:",
-        "fact_p2": "The address that signed this specific transaction has since rotated to a new key - routine operational hygiene, not a scandal. The vault's current RebalanceManager is itself a public, on-chain fact, readable by anyone by calling the vault's own `get_rebalance_manager()` view function - nothing about who holds this role is hidden behind our word.",
-        "fact_p3": "Here's the part that actually matters: this isn't a policy Nirium chose to follow. It's what the vault contract's own code allows the RebalanceManager role to do, full stop. `rebalance()` accepts four instructions - `Unwind`, `Invest`, `SwapExactIn` and `SwapExactOut` - and none of them takes a destination address as an argument. (Corrected 12 Nov 2026: this post first said two; Nirium's own code only sends `Invest` and `Unwind`, but the role also allows the two swaps, whose output always goes back to the vault.) `Unwind` hardcodes the destination to `e.current_contract_address()`, the vault itself; `Invest` has no destination parameter at all, funds only ever move into a strategy the vault already trusts. Withdrawing to an arbitrary address isn't blocked by a check somewhere - there's no code path that accepts one. The real worst case with a leaked agent key is a swap at a bad price inside the vault, losing value to slippage. Every other real capability - pausing a strategy, rescuing funds, changing which address holds a role - belongs to the Manager, a role Nirium's agent does not hold.",
-        "evidence_label": "Check it yourself",
-        "evidence_tx_label": "The transaction (Stellar Expert)",
-        "evidence_vault_label": "The vault contract",
-        "evidence_strategy_label": "The Etherfuse strategy it invested into",
-        "evidence_source_label": "The exact source code - rebalance(), Unwind and Invest",
-        "evidence_roles_label": "DeFindex's own docs on vault roles",
-        "evidence_audit_label": "OtterSec's audit of this vault contract family",
-        "h_why": "Why this matters, beyond this one transaction",
-        "why_p1": "\"We don't custody your funds\" is the most common sentence in DeFi, and by itself it's worth nothing - it's exactly what a team about to run off with your money would also say. What changes the calculus isn't the sentence, it's whether the claim is checkable by someone with no reason to trust you. A contract's source code is checkable. A team's intentions are not.",
-        "why_p2": "That's the actual shift this transaction demonstrates: from \"trust us\" to \"here's the code, here's the transaction, go verify both yourself.\" The agent doesn't hold the role that could take custody - DeFindex's Manager role does, and on this vault that role sits with the vault owner's key, separate from the agent's key. Today that owner is our own team (a self-funded test vault), so this proves the mechanism, not client custody. The agent proposes and executes rebalancing; it structurally cannot walk away with the money.",
-        "h_impact": "What this means, actor by actor",
-        "impact_intro": "This isn't one story - it's a different, specific claim for each party near it, and none of them are ours to make unilaterally. Here's what each one can actually check.",
-        "impact_defindex_h": "For DeFindex",
-        "impact_defindex_p": "A vault architecture is only as strong as its worst integration. This is a real third party - not DeFindex's own documentation, not a synthetic test - putting real value through the RebalanceManager role exactly as designed, on mainnet, with the outcome publicly verifiable. That's a harder validation than any internal test suite can produce, and it's evidence DeFindex can point to, not just claim.",
-        "impact_etherfuse_h": "For Etherfuse",
-        "impact_etherfuse_p": "CETES on Stellar just gained one more real, automated, and now-verified path into it - capital moving into the Etherfuse Blend strategy without a human at a terminal, and without anyone having to trust the party operating that automation. That's a concrete answer to the question every potential integrator asks before connecting to a yield product: what happens if the thing sending me capital gets compromised? Here: nothing it isn't allowed to do, because the contract won't let it.",
-        "impact_ottersec_h": "For OtterSec",
-        "impact_ottersec_p": "An audit report proves code was reviewed. A real transaction, months later, behaving exactly the way that audited code says it should, is one more real data point that the contract behaves as documented, under an integration nobody wrote to pass a test. What the audit covered is OtterSec's to say, not ours.",
-        "impact_stellar_h": "For Stellar as an ecosystem",
-        "impact_stellar_p": "Non-custodial DeFi automation is a common pitch and a rare mainnet artifact. This is one concrete, dated, on-chain example of an autonomous agent moving real value between DeFi primitives on Stellar without ever holding custody of it - not a roadmap slide, not a testnet demo, a transaction anyone can decode themselves.",
-        "impact_clients_h": "For the people who'd eventually trust an agent with real money",
-        "impact_clients_p": "To be direct about where this stands today: the vault in this post is Nirium's own team proving the mechanism with its own funds, not an outside client's money yet - worth saying plainly, since the whole point of this post is not overstating what's verifiable. What it gives a future client isn't a promise that it'll work when it's their turn. It's something to check before they ever have to take our word for anything: the exact contract, the exact role, the exact transaction, all public, all today.",
-        "impact_nirium_h": "For Nirium",
-        "impact_nirium_p": "This is the kind of evidence that doesn't inflate under scrutiny - it's stronger the harder someone looks at it, which is the opposite of most claims made in this space. For the Stellar Community Fund and for any future partner evaluating whether the non-custodial claim is real, this transaction and the three lines of contract code behind it are the actual differentiator, not a line in a pitch deck.",
-        "regulatory_map_p": "One more thing: each party near this flow answers for its own activity under its own rules - Circle for USDC, Etherfuse for its tokenized CETES, DeFindex for its contracts. Their regulatory status is theirs to state; ask them, not us.",
-        "h_close": "Go check it",
-        "close_p1": "Every link above resolves to something you don't have to take our word for - a live block explorer, a public GitHub repository, a documentation page DeFindex controls, not us. Decode the transaction. Read the contract. If something here doesn't hold up the way this post says it does, that's worth knowing - for you and for us.",
-        "where_label": "Where we are",
-        "where_body": "Nirium's Treasury Node runs on mainnet as the RebalanceManager on a DeFindex vault structured so a client would own it - invite-only pending a written legal opinion on a specific open question under Mexico's anti-money-laundering law (LFPIORPI art. 17 fraction XVI, as Art. 24 Bis 4 of its General Rules defines it) on virtual-asset intermediation, with a public, client-signed path (propose-and-sign) available to anyone today. x402 settles on both testnet and mainnet (latest mainnet settlement: 24 Nov 2026, our own test), and audit anchoring runs on both. Correction (20 Oct 2026): an earlier version of this post said MPP was live on mainnet. MPP Charge is verified on testnet only. Treasury rebalancing has run on mainnet 4 times, on 6 Aug 2026, with the team's own funds - today's vault is our own team's, self-funded, not an outside client's yet. Corrected 16 Nov 2026: this post described Etherfuse's and Circle's regulatory status, said this flow converts USDC to CETES, and called the transaction 'audited and confirmed in production'. Those passages were removed or reworded: we had not verified the third-party regulatory claims ourselves, the vault holds one asset and does not convert, and what an audit covered is the auditor's to say."
+        "where_body": "Update, 1 Dec 2026: this post describes what we presented in May. Treasury was tested only with the team's own funds and was discontinued on 30 Nov 2026. Today Nirium runs Audit Trail, Reporting and x402 on Stellar mainnet, receive-only and non-custodial; MPP is experimental. Updated 21 Oct 2026: 'regulated partners' now reads 'regulated third parties'. Updated 16 Nov 2026: 'regulated' now reads 'independent' where this post described Etherfuse and other third parties, because we have not checked their regulatory status ourselves. We also removed an unsourced \"roughly 10% a year to inflation\"."
       },
       "x402-outage-verify-it-yourself": {
         "tag": "Settlement",
@@ -388,16 +299,13 @@
       }
     }
   },
-  "footer": {
-    "scf_verified": "SCF INSTAWARD RECIPIENT"
-  },
   "home": {
     "institutional_use_cases": {
       "startup_ideas": {
         "badge": "FOUNDERS · WEEKEND BUILDS",
         "title": "What you can build",
         "title_span": "with Nirium",
-        "subtitle": "Twelve product ideas you can prototype on our stack. Most of the pieces run on Stellar Testnet today. Two (marked Invite-Only) touch an open legal question, with no written legal opinion yet, and are not open for general use.",
+        "subtitle": "Six product ideas you can prototype on our stack. Most of the pieces run on Stellar Testnet today.",
         "items": {
           "global_payroll": {
             "name": "Global Contractor Payouts",
@@ -407,7 +315,7 @@
               "Vault",
               "Fiat Ramp (sandbox)"
             ],
-            "time": "Non-Custodial"
+            "time": "Paused on mainnet"
           },
           "m2m_exchange": {
             "name": "M2M Inference Market",
@@ -440,10 +348,9 @@
           },
           "grant_distributor": {
             "name": "Autonomous Grants",
-            "tagline": "Agents verify on-chain milestones and propose a release; the DAO's own vault and signers authorize it - same non-custodial pattern as Treasury Rebalance, where the agent can propose but structurally can't redirect funds.",
+            "tagline": "An agent checks a public milestone and proposes an unsigned payment from the DAO; two of its three signers sign it before it is sent. The agent can propose but never moves the funds.",
             "stack": [
-              "Vault",
-              "Execute"
+              "Multisig"
             ],
             "time": "Governance"
           },
@@ -452,8 +359,7 @@
             "tagline": "Pay logistics providers the moment a delivery is IoT-verified. Uses x402 for instant settlement on Stellar.",
             "stack": [
               "x402",
-              "Webhooks",
-              "Execute"
+              "Audit Trail"
             ],
             "time": "B2B Hybrid"
           },
@@ -462,19 +368,18 @@
             "tagline": "M2M micro-payments between solar panels and storage units. Automates energy trading with x402 and IoT sensors.",
             "stack": [
               "x402",
-              "Webhooks",
               "mcp"
             ],
             "time": "M2M Green"
           },
           "rwa_market": {
             "name": "Institutional RWA",
-            "tagline": "B2B infrastructure for sovereign-instrument routing (CETES via Etherfuse) - the operator sets the mandate; agents execute it within that mandate, never taking custody. This is the real Treasury Rebalance node - invite-only while it is an open question whether it falls under fraction XVI of article 17 of the LFPIORPI (as article 24 Bis 4 of its Reglas defines it), with no written legal opinion yet.",
+            "tagline": "B2B infrastructure for sovereign-instrument routing (CETES via Etherfuse) - the operator sets the mandate; agents execute it within that mandate, never taking custody. This is the real Treasury Rebalance node - paused while it is an open question whether it falls under fraction XVI of article 17 of the LFPIORPI (as article 24 Bis 4 of its Reglas defines it), with no written legal opinion yet.",
             "stack": [
               "Vault",
               "Execute"
             ],
-            "time": "Invite-Only"
+            "time": "Paused on Mainnet"
           },
           "defi_insurance": {
             "name": "Risk Mitigation Vaults",
@@ -501,7 +406,6 @@
             "tagline": "Agents that fetch real-world data and push it to Soroban smart contracts, monetizing their accuracy via x402 fees.",
             "stack": [
               "Skills",
-              "Execute",
               "x402"
             ],
             "time": "Data Infra"
@@ -513,20 +417,20 @@
               "Vault",
               "Execute"
             ],
-            "time": "Invite-Only"
+            "time": "Paused on Mainnet"
           }
         },
         "stack_label": "Built on",
         "time_label": "Time to ship",
         "blueprint": "Read the docs",
         "cta_title": "Have a different idea?",
-        "cta_subtitle": "Every primitive is public. Mix vaults, agents, x402 and MPP however you need.",
+        "cta_subtitle": "Every primitive is public. Mix receipts, agents, x402 and MPP however you need.",
         "cta_button": "Start building",
         "cta_discord": "Talk to the team"
       },
       "api_hub": {
         "title": "Build with Nirium",
-        "subtitle": "Everything you need to ship on Stellar - APIs, SDKs, MCP servers and a visual studio.",
+        "subtitle": "Everything you need to ship on Stellar - APIs, SDKs and MCP servers.",
         "badge": "DEVELOPER PLATFORM",
         "endpoints_title": "Unified API",
         "sdk_title": "Official SDKs",
@@ -564,7 +468,7 @@
           },
           "vault": {
             "label": "Treasury Vaults",
-            "desc": "Deploy, deposit, withdraw - client signs every tx. On mainnet, deploy and deposit are invite-only."
+            "desc": "Deploy, deposit, withdraw - client signs every tx. On mainnet, deploy and deposit are paused."
           },
           "audit": {
             "label": "Audit Trail",
@@ -572,7 +476,7 @@
           },
           "payroll": {
             "label": "Payouts",
-            "desc": "Builds a batch payment you sign yourself."
+            "desc": "Build a batch payment that you sign. Paused on mainnet."
           },
           "webhooks": {
             "label": "Webhooks",
@@ -584,7 +488,7 @@
             "name": "TypeScript SDK",
             "sub": "NPM · nirium",
             "cmd": "npm install nirium",
-            "badge": "v0.20.0"
+            "badge": "v0.21.0"
           },
           "py": {
             "name": "Python SDK",
@@ -596,7 +500,7 @@
             "name": "MCP Server",
             "sub": "Claude Desktop · Cursor · any MCP client",
             "cmd": "npx nirium-mcp",
-            "badge": "v0.6.13"
+            "badge": "v0.8.0"
           },
           "rest": {
             "name": "REST API",
@@ -608,7 +512,7 @@
             "name": "Treasury Builder",
             "sub": "No-code rebalance rule drafts",
             "cmd": "Open in browser",
-            "badge": "Beta"
+            "badge": "Paused on mainnet"
           }
         },
         "code_tabs": {
@@ -631,7 +535,7 @@
   },
   "dashboard": {
     "title": "OPERATOR DASHBOARD",
-    "version_live": "v0.20.0",
+    "version_live": "v0.21.0",
     "loading_dashboard": "Loading dashboard...",
     "no_helpers": "No active execution nodes.",
     "no_helpers_desc": "Initialize your vault and delegate the agent to activate autonomous rebalancing.",
@@ -744,8 +648,7 @@
       "non_financial": "NON-FINANCIAL ADVICE // REFERENCE DATA",
       "sdex_spread": "SDEX SPREAD"
     },
-    "non_custodial": "Non-Custodial",
-    "scf_7": "TWO SCF INSTAWARDS"
+    "non_custodial": "Non-Custodial"
   },
   "toasts": {
     "broadcast_failed": "Could not complete it"
@@ -753,44 +656,44 @@
   "terms": {
     "title": "Terms of Service",
     "badge": "Terms of service",
-    "last_updated": "Last updated: November 25, 2026",
+    "last_updated": "Last updated: December 1, 2026",
     "footer": "If you use Nirium, these terms apply together with the Privacy Notice, the Risk Disclosure and the Legal Disclaimers. Nothing here limits the rights the law gives you.",
     "sections": {
       "nature": {
         "title": "1. What Nirium is",
-        "content": "Nirium is software. It runs nodes and an API on Stellar to charge per call (x402), anchor receipts (Audit Trail), report, build batch payouts that the client signs (Payouts) and rebalance the client's own vault (Treasury). Nirium never custodies client funds. Issuing, holding and redeeming real-world assets such as CETES is done by third parties under their own terms, such as Etherfuse."
+        "content": "Nirium is software. It runs nodes and an API on Stellar to charge per call (x402), anchor receipts (Audit Trail) and report. On Solana and Avalanche it offers first versions: libraries that run in your own code, receipts anchored on its node, and a market that sells each chain's network data through x402. On Base and Arbitrum, since 1 Dec 2026, it runs the same market and anchors and reports receipts from those chains. Nirium never custodies client funds. Update, 30 Nov 2026: Payouts and Treasury, tested only with the team's own funds, were discontinued. Update, 27 Nov 2026: this section spoke only of Stellar."
       },
       "no_guarantees": {
         "title": "2. No guarantee of returns",
-        "content": "Nirium does not guarantee returns or the liquidity of any asset or market. Rates and metrics shown on the site are for information only. Nirium is software and is not offered as an investment. Funds stay under the client's own keys."
+        "content": "Nirium does not guarantee returns or the liquidity of any asset or market. Reference data Nirium returns, such as network fees, and the site's metrics are for information only. Nirium is software and is not offered as an investment. Funds stay under the client's own keys."
       },
       "ai_liability": {
         "title": "3. Automation",
-        "content": "If you enable autonomous rebalancing, you authorize Nirium's agent to sign, with its own key, moves between your DeFindex vault and its strategies, following the thresholds you set. That role cannot withdraw funds, and you can revoke it at any time. The role you hand over also allows swaps inside the vault; Nirium's code does not send them, and no instruction allows taking funds out of the vault. Automated systems, data sources and external APIs can fail, be late or return wrong data; the risks are described in the Risk Disclosure."
+        "content": "Nirium's automation is limited to software you run or call: a pre-sign policy that runs in your own client and can only refuse to sign, and receipts you choose to anchor. Automated systems, data sources and external APIs can fail, be late or return wrong data; the risks are described in the Risk Disclosure. Update, 30 Nov 2026: this section described autonomous rebalancing of a DeFindex vault, archived with Treasury that day."
       },
       "rwa_disclaimer": {
-        "title": "4. Tokenized assets (USDC, CETES)",
-        "content": "USDC is issued by Circle; tokenized CETES are issued by Etherfuse. Their value and redemption depend on those issuers and, for CETES, on the Mexican government bonds that, according to Etherfuse, back them. Nirium does not issue, hold or redeem either. On mainnet, CETES exposure happens through DeFindex vaults the client owns (invite-only until there is a written legal opinion); on testnet, also through Nirium's own NiriumVault contract, as a proof of concept."
+        "title": "4. Tokenized assets (USDC)",
+        "content": "USDC is issued by Circle; its value and redemption depend on Circle. Nirium does not issue, hold or redeem it. Update, 30 Nov 2026: this section also covered tokenized CETES, which Nirium only reached through Treasury, archived that day."
       },
       "dispute": {
         "title": "5. Governing law and disputes",
-        "content": "These terms are governed by the federal laws of Mexico. Disputes go to the competent courts of Mexico City, unless both parties agree in writing to arbitration, in which case the written agreement names the institution and rules. For Payouts, its own terms apply. Nothing here takes away rights the law gives you as a consumer."
+        "content": "These terms are governed by the federal laws of Mexico. Disputes go to the competent courts of Mexico City, unless both parties agree in writing to arbitration, in which case the written agreement names the institution and rules. Nothing here takes away rights the law gives you as a consumer."
       },
       "infrastructure": {
         "title": "6. Availability",
-        "content": "The software is provided as is. We do not guarantee it is always available: it depends on the Stellar network and on providers such as Fly.io, Vercel, Supabase, IPFS gateways and the x402 facilitator. We are not liable for losses caused by failures of the network or of those third parties, except for intentional misconduct (dolo) or to the extent the law does not allow that liability to be excluded."
+        "content": "The software is provided as is. We do not guarantee it is always available: it depends on the Stellar, Solana, Avalanche, Base and Arbitrum networks and on providers such as Fly.io, Vercel, Supabase, IPFS gateways and the x402 facilitators (OpenZeppelin on Stellar, PayAI on Solana, Avalanche, Base and Arbitrum). We are not liable for losses caused by failures of the networks or of those third parties, except for intentional misconduct (dolo) or to the extent the law does not allow that liability to be excluded."
       },
       "reverse_solicitation": {
         "title": "7. What Nirium does not do",
-        "content": "Nirium holds no financial authorization. Whether autonomous rebalancing and Payouts fall under fraction XVI of article 17 of the LFPIORPI is an open question, and so is whether a tokenized CETES counts as a security (valor); there is no written legal opinion on either yet. Meanwhile autonomous rebalancing and Payouts are invite-only on mainnet. Each party complies, for its own clients, with the financial, sanctions and anti-money-laundering laws that apply to it. Update, 25 Nov 2026: this section said Nirium \"does not offer securities to the public\" and \"is not a financial entity\", and section 2 that it is not \"a security\". No lawyer has reviewed those statements, so they were removed."
+        "content": "Nirium holds no financial authorization. Treasury and Payouts, the two pieces whose fit under fraction XVI of article 17 of the LFPIORPI was an open question with no written legal opinion, were archived on 30 Nov 2026 and are not offered on any network. Each party complies, for its own clients, with the financial, sanctions and anti-money-laundering laws that apply to it. Update, 25 Nov 2026: this section said Nirium \"does not offer securities to the public\" and \"is not a financial entity\", and section 2 that it is not \"a security\". No lawyer has reviewed those statements, so they were removed."
       },
       "restricted_jurisdictions": {
         "title": "8. Restricted jurisdictions and sanctions",
-        "content": "Nirium Protocol operates from Mexico, run by its founders, with no incorporated legal entity to date, and seeks not to offer services where they would be regulated activity without the corresponding authorization; that is why, until it has a written legal opinion, Payouts and Treasury on mainnet are invite-only. Access is prohibited from comprehensively sanctioned jurisdictions, jurisdictions under a FATF call for action, and mainland China. In the European Economic Area, the United Kingdom and the United States, pending a written legal opinion, Payouts and the Treasury node are not offered on mainnet; on testnet both stay available as a demonstration, and withdrawing from a vault you already own is never restricted there. By using any Nirium service you represent, each time, that you are not located in or resident of a prohibited jurisdiction and are not a sanctioned person or acting for one. Nirium may block access by technical means, including IP geolocation, and may refuse or end service. Because Nirium never holds funds, ending service never strands assets: your keys, accounts and vaults keep working without us. The full policy governs: /legal/restricted-jurisdictions-v1.md.\n\nUpdate, 21 Nov 2026: this section said Nirium \"does not offer its services into jurisdictions where they would be regulated activity, however the software is built\". Read that way it claimed Nirium already knows its services are not regulated in Mexico, which is the open question in section 7. Section 3 also described the rebalance role without saying it allows swaps inside the vault."
+        "content": "Nirium Protocol operates from Mexico, run by its founders, with no incorporated legal entity to date, and seeks not to offer services where they would be regulated activity without the corresponding authorization. Access is prohibited from comprehensively sanctioned jurisdictions, jurisdictions under a FATF call for action, and mainland China. By using any Nirium service you represent, each time, that you are not located in or resident of a prohibited jurisdiction and are not a sanctioned person or acting for one. Nirium may block access by technical means, including IP geolocation, and may refuse or end service. Because Nirium never holds funds, ending service never strands assets: your keys and accounts keep working without us. The full policy governs: /legal/restricted-jurisdictions-v1.md.\n\nUpdate, 30 Nov 2026: Treasury and Payouts, tested only with the team's own funds, were discontinued; the sentences about their pause on mainnet were removed. Update, 21 Nov 2026: this section said Nirium \"does not offer its services into jurisdictions where they would be regulated activity, however the software is built\". Read that way it claimed Nirium already knows its services are not regulated in Mexico, which is the open question in section 7. Section 3 also described the rebalance role without saying it allows swaps inside the vault."
       },
       "intellectual_property": {
         "title": "9. Open source and brand",
-        "content": "Nirium's code (contracts, packages, MCP, agent API and the interface) is published under the Apache 2.0 license, which lets you use, modify and redistribute it on that license's terms. That license does not cover the Nirium name or logo. Using the nodes Nirium runs (API keys, hosted endpoints) is governed by these terms and can be limited or suspended for abuse, under the jurisdictions policy, or to protect the service."
+        "content": "Nirium's open-source code (contracts, packages, MCP and the interface) is published under the Apache 2.0 license, which lets you use, modify and redistribute it on that license's terms. That license does not cover the Nirium name or logo. Using the nodes Nirium runs (API keys, hosted endpoints) is governed by these terms and can be limited or suspended for abuse, under the jurisdictions policy, or to protect the service. The code of the nodes Nirium hosts is not public; the receipts they anchor can be checked without it. Update, 1 Dec 2026: this section listed the agent API as published under Apache 2.0."
       },
       "stellar_code": {
         "title": "10. Stellar Code of Conduct",
@@ -805,7 +708,7 @@
     "item_non_custodial": "You understand that Nirium is a software provider and never holds your keys or funds: custody stays with you or the provider you choose.",
     "item_elo_historical": "You acknowledge that routing simulations do not imply or guarantee future settlement rates or availability.",
     "item_systemic_risk": "You accept the systemic technological risk inherent in smart contracts, oracle latency, and third-party APIs (SLA).",
-    "item_liability": "You release Nirium Software from all legal liability for network failures, bugs in automation logic, or interruptions in CETES settlement.",
+    "item_liability": "You release Nirium Software from all legal liability for network failures, bugs in automation logic, or interruptions in third-party settlement.",
     "item_scf_coc": "The institution commits to respecting the Stellar Code of Conduct and the ecosystem's B2B transparency standards.",
     "button_sign": "SIGN B2B SOFTWARE AGREEMENT",
     "button_signing": "AWAITING WALLET SIGNATURE...",
@@ -815,24 +718,24 @@
   "risk_disclosure": {
     "title": "Risk Disclosure",
     "badge": "Risk notice",
-    "last_updated": "Last updated: November 21, 2026",
-    "mandatory": "Read this before using Nirium: it is experimental open-source software on Stellar. You sign your own transactions, and you can lose funds.",
+    "last_updated": "Last updated: December 1, 2026",
+    "mandatory": "Read this before using Nirium: it is experimental software on Stellar, with first versions on Solana, Avalanche, Base and Arbitrum; its packages are open source. You sign your own transactions, and you can lose funds.",
     "sections": {
       "execution": {
-        "title": "1. Autonomous rebalancing (Treasury)",
-        "content": "If you enable autonomous rebalancing, you name Nirium's agent as the RebalanceManager of your own DeFindex vault. That role can only move funds between your vault and its strategies: it cannot withdraw them, and you can revoke it at any time. It can still act at a bad moment: the agent can decide wrongly, run late or stop, and the nodes that run it can go down. Someone who obtained the agent's key could move funds between your vault and its strategies, or swap inside the vault (the role allows it; Nirium's code never sends one), and lose value to slippage, but never take funds out of the vault. On mainnet this is invite-only, and so is deploying or funding a vault from this site; withdrawing from a vault you already own is never restricted."
+        "title": "1. Pre-sign policy and automation",
+        "content": "A pre-sign policy runs in your own client and decides whether your own wallet signs a payment. It can decide wrongly or fail: a payment it should have refused can be signed, or one it should have allowed can be refused. Test your rules before relying on them. Update, 30 Nov 2026: this section described autonomous rebalancing (Treasury), discontinued that day."
       },
       "contracts": {
         "title": "2. Smart contracts and third-party protocols",
-        "content": "Vaults are DeFindex contracts, and their strategies lend through Blend. Both have third-party audits (DeFindex by OtterSec, March 2025; Blend, a Code4rena audit and two Certora reports, marked as draft), but an audit does not remove risk and does not cover each vault's configuration. Taking funds out of a lending strategy depends on that pool having enough liquidity at that moment. Nirium's own contracts (NiriumVault, NiriumProtocol) are not audited and run on testnet only. On testnet, Nirium's admin key can pause NiriumVault in an emergency; while paused nobody can withdraw until it is resumed. Pausing moves no funds."
+        "content": "Payments use contracts and services Nirium does not control, such as the USDC contract on each network and third-party x402 facilitators; an audit, where one exists, does not remove risk. Nirium's own contracts (NiriumVault, NiriumProtocol) are not audited, ran on testnet only and are archived with Treasury. Update, 30 Nov 2026: this section described DeFindex vaults and Blend strategies, archived with Treasury that day."
       },
       "sovereign_assets": {
-        "title": "3. Tokenized assets (USDC, CETES)",
-        "content": "USDC is issued by Circle; tokenized CETES are issued by Etherfuse. Their value and redemption depend on those issuers and, for CETES, on the Mexican government bonds that, according to Etherfuse, back them. Nirium does not issue, hold or redeem either. Whether a tokenized CETES counts as a security (valor) under Mexico's Securities Market Law is an open legal question. Rates shown on this site are reference data, not a promise of return.\n\nUpdate, 21 Nov 2026: this section stated as fact that tokenized CETES are backed by bonds; it now attributes that to Etherfuse. Nirium does not answer for a third party's reserves."
+        "title": "3. Tokenized assets (USDC)",
+        "content": "USDC is issued by Circle; its value and redemption depend on Circle. Nirium does not issue, hold or redeem it. Reference data Nirium returns, such as network fees, is not a promise of return. Update, 30 Nov 2026: this section also covered tokenized CETES, which Nirium only reached through Treasury, archived that day."
       },
       "payments": {
-        "title": "4. Payments and Payouts",
-        "content": "Stellar transactions are final: a payment sent to a wrong address cannot be reversed by Nirium or by anyone else. You sign every payout with your own wallet, so check each recipient before signing. x402 payments settle through a third-party facilitator; if it is unavailable, the paid call fails. It can also happen the other way round: the payment settles on the network, the facilitator answers with an error, and the call is not delivered. We saw it with OpenZeppelin's facilitator on testnet on 9 Nov 2026. If it happens to you, the payment is visible on the network with its hash."
+        "title": "4. Payments",
+        "content": "Transactions on Stellar, Solana, Avalanche, Base and Arbitrum are final: a payment sent to a wrong address cannot be reversed by Nirium or by anyone else. You sign every payment with your own wallet, so check the recipient before signing. x402 payments settle through a third-party facilitator (OpenZeppelin on Stellar, PayAI on Solana, Avalanche, Base and Arbitrum); if it is unavailable, the paid call fails. It can also happen the other way round: the payment settles on the network, the facilitator answers with an error, and the call is not delivered. We saw it with OpenZeppelin's facilitator on testnet on 9 Nov 2026. If it happens to you, the payment is visible on the network with its hash. Update, 27 Nov 2026: this section spoke only of Stellar."
       },
       "data": {
         "title": "5. Audit Trail records",
@@ -840,7 +743,7 @@
       },
       "governance": {
         "title": "6. Legal and regulatory",
-        "content": "Nirium provides software and does not custody funds. Whether autonomous rebalancing and Payouts fall under fraction XVI of article 17 of the LFPIORPI (virtual assets) is an open question, with no written legal opinion yet; both stay invite-only on mainnet until it is answered. Each party complies with the law for its own clients: this page does not move anyone's legal obligations onto someone else. Access is prohibited from comprehensively sanctioned jurisdictions, jurisdictions under a FATF call for action, and mainland China. In the EEA, the UK and the US, Payouts and Treasury are not offered on mainnet; on testnet they stay available as a demonstration. Full policy: /legal/restricted-jurisdictions-v1.md. This is not legal or financial advice."
+        "content": "Nirium provides software and does not custody funds. Treasury and Payouts, the pieces whose fit under fraction XVI of article 17 of the LFPIORPI (virtual assets) was an open question with no written legal opinion, were archived on 30 Nov 2026 and are not offered on any network. Each party complies with the law for its own clients: this page does not move anyone's legal obligations onto someone else. Access is prohibited from comprehensively sanctioned jurisdictions, jurisdictions under a FATF call for action, and mainland China. Full policy: /legal/restricted-jurisdictions-v1.md. This is not legal or financial advice."
       }
     },
     "footer": "Using Nirium means you have read these risks. Nothing on this page limits the rights the law gives you."
@@ -999,18 +902,18 @@
   },
   "strategy_builder": {
     "upgrade_banner": {
-      "preview": "Preview mode - the canvas composes the schema; execution runs in the node. The autonomous treasury is already deployed on mainnet over a DeFindex vault structured for you to own (today's is our own, self-funded), invite-only until we have a written legal opinion. NiriumVault, our own contract, stays on testnet until the external audit.",
+      "preview": "Preview mode - the canvas composes the schema; execution runs in the node. The autonomous treasury is already deployed on mainnet over a DeFindex vault structured for you to own (today's is our own, self-funded), paused until we have a written legal opinion. NiriumVault, our own contract, stays on testnet until the external audit.",
       "upgrade": "Request access"
     },
     "deploy_gate": {
-      "title": "Preview only · mainnet is invite-only",
+      "title": "Preview only · mainnet is paused",
       "plan": "Request access"
     }
   },
   "ramp": {
     "header": {
       "badge": "CETES via Etherfuse - independent operator",
-      "title": "Get CETES through Etherfuse",
+      "title": "CETES via Etherfuse · demo in its test environment",
       "subtitle": "Transfer MXN via SPEI to a CLABE. Etherfuse - an independent operator - converts it to tokenized CETES on Stellar at the quote Etherfuse returns for each order. KYC/KYB required. Test environment active - no real funds are moved."
     },
     "component": {
@@ -1088,7 +991,7 @@
     "hero": {
       "title": "Audit Trail",
       "tagline": "Receipts anyone can verify",
-      "subtitle": "Any node action you choose to record gets a SHA-256 hash of its content and is anchored on IPFS when you ask (each Payouts run anchors its own receipt automatically). Anyone with the CID can check it on /verify, without an account."
+      "subtitle": "Any node action you choose to record gets a SHA-256 hash of its content and is anchored on IPFS when you ask. Anyone with the CID can check it on /verify, without an account."
     },
     "layers": {
       "title": "Five pieces of every record",
@@ -1106,7 +1009,7 @@
       },
       "cnbv": {
         "title": "Export (CSV or JSON)",
-        "desc": "`nirium report export` lists payouts, payments and anchors with date and network, plus the transaction when there is one. The public export carries no CIDs: a record's CID belongs to whoever made it."
+        "desc": "`nirium report export` lists payments and anchors with date and network, plus the transaction when there is one. The public export carries no CIDs: a record's CID belongs to whoever made it."
       },
       "lcp": {
         "title": "Legal context (LCP): not active yet",
@@ -1139,7 +1042,7 @@
       "integrity": "Real output, mainnet, 21 Nov 2026",
       "note": "The first three rows the command returned on 21 Nov 2026. The export carries no CIDs."
     },
-    "disclaimer": "Nirium solely provides the technical software infrastructure. We do not provide legal advice. The interpretation, generation, and submission of reports to regulatory authorities (such as the CNBV or the UIF) is the exclusive responsibility of the financial operator utilizing the API.",
+    "disclaimer": "Nirium solely provides the technical software infrastructure. We do not provide legal advice. The interpretation, generation, and submission of reports to regulatory authorities (such as the CNBV or the UIF) is the exclusive responsibility of whoever uses the API.",
     "cta": {
       "title": "Try it on testnet",
       "subtitle": "Anchor a record, then check its CID on /verify.",
@@ -1154,7 +1057,7 @@
     },
     "quickstart": {
       "title": "Quickstart",
-      "subtitle": "Read market data, list the nodes and anchor a receipt. Free on testnet."
+      "subtitle": "Anchor a receipt, read the Reporting summary and list the nodes. Free on testnet."
     },
     "agentic_payments": {
       "title": "Pay and charge per request",
@@ -1179,18 +1082,18 @@
     },
     "mcp": {
       "title": "MCP server",
-      "subtitle": "Connect Claude Desktop or Cursor to Nirium's nodes: market data, Audit Trail anchors, Reporting and Treasury tools. Free tools work without a key; Treasury and loop control need an API key, and autonomous rebalancing on mainnet is invite-only.",
-      "tools_count": "25 tools (nirium-mcp 0.6.13)"
+      "subtitle": "Connect Claude Desktop or Cursor to Nirium's nodes: Audit Trail receipts, Reporting, market data and x402. Free tools work without a key. Listed in the official MCP Registry.",
+      "tools_count": "14 tools (nirium-mcp 0.8.0)"
     },
     "hub": {
       "title": "API reference",
-      "subtitle": "Every route below exists on both nodes, checked on 21 Nov 2026: 200 where it is public, 400 or 401 where it needs parameters or a key, 402 where it needs payment, 501 where the mainnet node does not offer it, 451 for Payouts and Treasury from a jurisdiction where they are not offered (for the EEA, the UK and the US, only on mainnet since 18 Nov 2026).",
+      "subtitle": "Every route below exists on both nodes, checked on 21 Nov 2026: 200 where it is public, 400 or 401 where it needs parameters or a key, 402 where it needs payment, 501 where the mainnet node does not offer it.",
       "infrastructure": "Main routes",
       "explorer": "By area"
     },
     "nodes": {
       "title": "Testnet contracts",
-      "subtitle": "Soroban contracts on Stellar testnet. The mainnet Treasury node runs on DeFindex vaults, not on these."
+      "subtitle": "The contract the x402 endpoints charge in on Stellar testnet."
     },
     "resources": {
       "view_docs": "Open"
@@ -1206,8 +1109,8 @@
       "badge": "A DeFindex vault you own",
       "title": "Treasury Node",
       "subtitle": "Moves your vault's idle funds (USDC or CETES) into its Blend strategy and back when the yield crosses the thresholds you set. The vault is yours; Nirium only holds the role that rebalances inside it.",
-      "invite_note": "On mainnet, autonomous rebalancing and deploying or funding a vault from this site or the API are invite-only until we have a written legal opinion. On testnet you can deploy, deposit and ask for moves without an invitation.",
-      "invite_badge": "Invite-only",
+      "invite_note": "On mainnet, autonomous rebalancing and deploying or funding a vault from this site or the API are paused until we have a written legal opinion. On testnet you can deploy, deposit and ask for moves without an invitation.",
+      "invite_badge": "Paused on mainnet",
       "request_access": "Request access →"
     },
     "how_it_works": {
@@ -1222,7 +1125,7 @@
       },
       "step3": {
         "title": "The agent signs inside your vault",
-        "body": "When the yield crosses a threshold, the agent signs Invest or Unwind with its own key. Those calls only move money between the vault and its strategy: they take no destination address, so nothing can leave the vault. Our code only sends Invest and Unwind. The DeFindex role also allows swaps inside the vault, never out of it: see /security. On testnet you ask for it with a button in the console and the agent signs inside your vault; on mainnet it decides on its own, every 10 minutes, invite-only, in the vaults their owner authorized (today, one: ours)."
+        "body": "When the yield crosses a threshold, the agent signs Invest or Unwind with its own key. Those calls only move money between the vault and its strategy: they take no destination address, so nothing can leave the vault. Our code only sends Invest and Unwind. The DeFindex role also allows swaps inside the vault, never out of it: see /security. On testnet you ask for it with a button in the console and the agent signs inside your vault; on mainnet it decides on its own, every 10 minutes, in the vaults their owner authorized (today, one: ours), and it is paused there since 27 Nov 2026."
       },
       "step4": {
         "title": "Settles on Stellar",
@@ -1259,7 +1162,7 @@
       "title": "Two ways to use it",
       "path1": {
         "label": "Flow 1",
-        "title": "Get CETES via Etherfuse",
+        "title": "CETES via Etherfuse (test environment)",
         "desc": "If you start from pesos: you contract directly with Etherfuse, an independent operator, send MXN by SPEI and receive the token in your wallet. Nirium only shows you the instructions. Today this runs against Etherfuse's test environment.",
         "item1": "KYC is performed by Etherfuse, not Nirium",
         "item2": "You contract with and transfer directly to Etherfuse",
@@ -1268,7 +1171,7 @@
       "path2": {
         "label": "Flow 2",
         "title": "If you already hold USDC or CETES",
-        "desc": "Deploy your vault from the console, deposit, and hand the rebalance role to Nirium once you have access. Open on testnet; invite-only on mainnet. The node also has an API.",
+        "desc": "Deploy your vault from the console, deposit, and hand the rebalance role to Nirium once you have access. Open on testnet; paused on mainnet. The node also has an API.",
         "item1": "You sign deposits and withdrawals",
         "item2": "The agent only rebalances inside the vault",
         "item3": "You can remove the agent at any time"
@@ -1298,15 +1201,15 @@
       "ipfs": "IPFS receipt",
       "lcp": "LCP · legal opinion pending",
       "testnet": "Testnet",
-      "mainnet": "Mainnet · invite-only"
+      "mainnet": "Mainnet · paused"
     },
     "network": {
       "label": "Network",
       "testnet": "Testnet",
       "mainnet": "Mainnet",
-      "earlyAccess": "invite-only",
+      "earlyAccess": "paused",
       "freighterHint": "Mainnet uses real funds. Switch Freighter to the Public network before signing.",
-      "privateAccessNote": "Payouts on mainnet uses real funds, signed by the company, and is invite-only. Invited companies run it through the API with an API key Nirium authorizes; it can't be run from this page. Recipients can still add their USDC trustline below."
+      "privateAccessNote": "Payouts on mainnet is paused since 28 Nov 2026, for every API key, until there is a written legal opinion. It can't be run from this page; you can try it on testnet. Recipients can still add their USDC trustline below."
     },
     "pricing": {
       "label": "Pricing (after the beta)",
@@ -1419,9 +1322,9 @@
     "external_title": "Recognized upstream, not just self-reported",
     "external_note": "Four use-case contributions to Trustless Work's own escrow research repo, merged the same night - acknowledged directly by their CEO on GitHub.",
     "tw1_title": "Bounded-authority milestone payouts + x402",
-    "tw1_desc": "Use case: an agent that can release a milestone payment, but never redirect where it goes - the pattern behind Nirium's Payouts escrow integration, tested end to end on testnet.",
+    "tw1_desc": "Use case: an agent that can release a milestone payment but never redirect where it goes, tested end to end on testnet.",
     "tw2_title": "Authority by missing parameter (Treasury rebalancing)",
-    "tw2_desc": "Use case built from Nirium's own Treasury RebalanceManager role: DeFindex's rebalance() call has no destination parameter at all, so redirecting funds isn't restricted - it's unwritable.",
+    "tw2_desc": "Use case: DeFindex's rebalance() call has no destination parameter at all, so redirecting funds isn't restricted - it's unwritable.",
     "tw3_title": "Direct x402 payment without escrow (verified live settlement)",
     "tw3_desc": "Authored by Monse - cites Nirium Play's own live testnet settlement as evidence for when a milestone-based escrow is the wrong tool.",
     "tw4_title": "Production evidence for the agent-facing tool schema",

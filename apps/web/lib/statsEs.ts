@@ -41,8 +41,8 @@ const ES: Record<string, string> = {
     'public URL responds 200': 'la URL pública responde 200',
     'game build is served': 'el build del juego se sirve',
     'x402 gate answers 402 and advertises its network': 'la compuerta x402 responde 402 y anuncia su red',
-    'A Unity game where each action goes through an x402 payment gate on Stellar.':
-        'Un juego en Unity donde cada acción pasa por una compuerta de pago x402 en Stellar.',
+    'A Unity game where each action went through an x402 payment gate on Stellar testnet. The payment gate has been paused since 27 Nov 2026; the game page still loads.':
+        'Un juego en Unity donde cada acción pasaba por una compuerta de pago x402 en Stellar testnet. La compuerta de pago está en pausa desde el 27 nov 2026; la página del juego sigue cargando.',
     'Built by Nirium · Stellar testnet': 'Construido por Nirium · Stellar testnet',
     'gate health': 'salud de la compuerta',
     'The x402 gate for Unity came out of GrantFox campaign issue #70; the community PR that solved it was merged.':

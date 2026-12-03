@@ -14,7 +14,7 @@ import { useLanguage } from "@/context/LanguageContext";
 // /docs — Audit Trail: Verifiable Receipts
 // ═══════════════════════════════════════════════════════════════
 //
-// Rewritten 29-oct-2026 as a single-focus reference for SCF Build Award #46
+// Rewritten 29-oct-2026 as a single-focus reference for
 // reviewers: what a Nirium receipt is, how to get one, and how to check it
 // yourself without trusting Nirium. Every command, hash and CID below was
 // run live against nirium-agent.fly.dev (testnet) and
@@ -300,8 +300,8 @@ function DocsContent() {
                                 )}
                                 <code>POST /api/audit/log</code>{" "}
                                 {lang(
-                                    "currently accepts requests with no key at all during the open beta - rate-limited to 20 requests/minute per IP on each box - so this step is optional right now and will matter once audit pricing goes live. Payouts does require one. The x402 and MPP routes don't: the payment itself is the access.",
-                                    "hoy acepta solicitudes sin ninguna key durante la beta abierta (con límite de 20 solicitudes por minuto por IP en cada servidor), así que este paso es opcional por ahora y va a importar cuando el cobro del audit entre en vigor. Payouts sí la requiere. Las rutas x402 y MPP no: el pago mismo es el acceso."
+                                    "currently accepts requests with no key at all during the open beta - rate-limited to 20 requests/minute per IP on each box - so this step is optional right now and will matter once audit pricing goes live. The x402 and MPP routes don't: the payment itself is the access.",
+                                    "hoy acepta solicitudes sin ninguna key durante la beta abierta (con límite de 20 solicitudes por minuto por IP en cada servidor), así que este paso es opcional por ahora y va a importar cuando el cobro del audit entre en vigor. Las rutas x402 y MPP no: el pago mismo es el acceso."
                                 )}
                             </p>
 
@@ -502,6 +502,30 @@ CID:            QmehRz7Xab8Cg27fypBiffVgW11Yoac6BJcgd3g1pH5V7m
                                 <code>signMessage</code>{" "}
                                 {lang("both work.", "de una wallet funcionan.")}
                             </p>
+                            <p>
+                                {lang(
+                                    "You don't have to build it by hand: ",
+                                    "No tienes que armarla a mano: "
+                                )}
+                                <code>nirium</code> 0.21.0 {lang("signs with ", "firma con ")}
+                                <code>anchorAuditRecord(&#123; record, signer &#125;)</code>
+                                {lang(", the MCP tool ", ", la herramienta del MCP ")}
+                                <code>anchor_audit_record</code> {lang("with ", "con ")}
+                                <code>sign: true</code> (<code>nirium-mcp</code> 0.8.0)
+                                {lang(", and the Pollar adapter with ", ", y el adaptador de Pollar con ")}
+                                <code>attester</code> (0.7.0).{" "}
+                                {lang(
+                                    "Put the context of the payment (order or quote id, amount, asset, who approved it) inside ",
+                                    "Pon el contexto del pago (id de orden o cotización, monto, activo, quién lo aprobó) dentro de "
+                                )}
+                                <code>record</code>
+                                {lang(": ", ": ")}
+                                <code>txHash</code>{lang(" and ", " y ")}<code>tag</code>
+                                {lang(
+                                    " are node metadata, outside the hash and the signature.",
+                                    " son metadatos del nodo, fuera del hash y de la firma."
+                                )}
+                            </p>
                         </Section>
 
                         <Section id="verifying" kicker={lang("04 · Reference", "04 · Referencia")} title={lang("Verifying a Receipt", "Verificar un recibo")} icon={ShieldCheck}>
@@ -613,6 +637,13 @@ $ npx nirium-cli verify QmaofB6naeySxZsgA4R4p8YWzz3fujTitAa1ndJ1PQjbme --evidenc
                                     "Guarda tu propia copia. Un recibo sigue en IPFS solo mientras alguien lo mantenga fijado. Hoy Nirium fija cada recibo en Pinata; una segunda copia en Filebase ya está construida pero no está activa hasta que esa cuenta pase a un plan de pago (GET /api/audit/info muestra el estado en vivo). La respuesta del anclaje incluye el documento exacto que se fijó: nirium anchor --save receipt.json lo guarda, nirium cid receipt.json --expect <CID> muestra que es el original (nirium-cli 3.2.7 o más nuevo), y volver a subir esos bytes a IPFS da el mismo CID."
                                 )}
                             </p>
+                            <p>
+                                {lang(
+                                    "Receipts from Solana, Avalanche, Base and Arbitrum (payments bound to the exact USDC transfer, and policy decisions) use their own format and verifier: check them on nirium.xyz/solana, nirium.xyz/avalanche, nirium.xyz/base and nirium.xyz/arbitrum, or with npx -p nirium-solana nirium-verify-svm and npx -p nirium-avalanche nirium-verify-evm. /verify recognizes them and sends you there.",
+                                    "Los recibos de Solana, Avalanche, Base y Arbitrum (pagos ligados a la transferencia exacta de USDC, y decisiones de la política) usan su propio formato y verificador: compruébalos en nirium.xyz/solana, nirium.xyz/avalanche, nirium.xyz/base y nirium.xyz/arbitrum, o con npx -p nirium-solana nirium-verify-svm y npx -p nirium-avalanche nirium-verify-evm. /verify los reconoce y te manda ahí."
+                                )}{" "}
+                                <a href="/chains">{lang("What works on each chain", "Qué funciona en cada red")}</a>
+                            </p>
 
                             <p className="!mb-2 !mt-8"><strong className="text-white">{lang("Anchor from the terminal (nirium-cli 3.1.0+).", "Anclar desde la terminal (nirium-cli 3.1.0 o más nuevo).")}</strong></p>
                             <p>
@@ -668,8 +699,8 @@ $ npx nirium-cli verify QmS1dJaMat4yWfMJ2HwYGkNMUxQD2fF7unUgFTnuLmRPfh \\
                         <Section id="reporting" kicker={lang("05 · Reference", "05 · Referencia")} title={lang("Reporting", "Reportes")} icon={BarChart3}>
                             <p>
                                 {lang(
-                                    "The Reporting node is a read-only summary of what the Nirium agent already records: Audit Trail anchors, payment receipts from Nirium's own x402 endpoint, and Payouts runs. It holds no funds and no keys, and it needs no API key. Requests are rate-limited.",
-                                    "El nodo de Reporting es un resumen de solo lectura de lo que el agente de Nirium ya registra: anclajes de Audit Trail, recibos de pago del endpoint x402 propio de Nirium y corridas de Payouts. No guarda fondos ni llaves, y no necesita API key. Las peticiones tienen límite de frecuencia."
+                                    "The Reporting node is a read-only summary of what the Nirium agent already records: Audit Trail anchors, and payment receipts from Nirium's own x402 endpoint. It holds no funds and no keys, and it needs no API key. Requests are rate-limited.",
+                                    "El nodo de Reporting es un resumen de solo lectura de lo que el agente de Nirium ya registra: anclajes de Audit Trail, y recibos de pago del endpoint x402 propio de Nirium. No guarda fondos ni llaves, y no necesita API key. Las peticiones tienen límite de frecuencia."
                                 )}
                             </p>
                             <p>
@@ -692,8 +723,8 @@ $ npx nirium-cli verify QmS1dJaMat4yWfMJ2HwYGkNMUxQD2fF7unUgFTnuLmRPfh \\
 
                             <p className="!mb-2"><strong className="text-white">{lang("Endpoints", "Endpoints")}</strong></p>
                             <ul>
-                                <li><code>GET /api/reporting/summary</code> - {lang("totals for a period: Payouts runs, payment receipts, anchors and when the last anchor happened.", "totales de un periodo: corridas de Payouts, recibos de pago, anclajes y cuándo fue el último anclaje.")}</li>
-                                <li><code>GET /api/reporting/export?type=anchors|payments|payroll&amp;format=csv|json</code> - {lang("the rows behind those totals, as CSV or JSON. No CIDs and no Payouts run ids: those belong to whoever anchored or paid.", "las filas detrás de esos totales, en CSV o JSON. Sin CIDs ni ids de corrida de Payouts: son de quien ancló o pagó.")}</li>
+                                <li><code>GET /api/reporting/summary</code> - {lang("totals for a period: payment receipts, anchors and when the last anchor happened.", "totales de un periodo: recibos de pago, anclajes y cuándo fue el último anclaje.")}</li>
+                                <li><code>GET /api/reporting/export?type=anchors|payments&amp;format=csv|json</code> - {lang("the rows behind those totals, as CSV or JSON. No CIDs: those belong to whoever anchored or paid.", "las filas detrás de esos totales, en CSV o JSON. Sin CIDs: son de quien ancló o pagó.")}</li>
                                 <li><code>GET /api/reporting/info</code> - {lang("node metadata and the list of endpoints.", "metadatos del nodo y la lista de endpoints.")}</li>
                             </ul>
                             <p>
@@ -868,8 +899,8 @@ app.use('/premium', x402Serve({
                                 {lang("To test an x402 client against a real seller, point it at ", "Para probar un cliente x402 contra un vendedor real, apúntalo a ")}
                                 <code>GET /api/v1/premium/market</code>
                                 {lang(
-                                    ". It answers 402 for 0.05 USDC and, once paid, returns Stellar network state: the base fee, the Blend rate when the node can read it, and the fixed CETES reference (read 12 Nov 2026). It is a test target, not a data product: much of what it returns is fixed or public. On testnet it costs test USDC; on mainnet it charges real USDC. Who has paid it so far is in Evidence (§9). The other two premium routes answer 501 on mainnet without charging, because that box runs no signal loop and holds no signing key.",
-                                    ". Responde 402 por 0.05 USDC y, una vez pagado, devuelve el estado de la red Stellar: la comisión base, la tasa de Blend cuando el nodo puede leerla y la referencia fija de CETES (leída el 12 de noviembre de 2026). Es un endpoint de prueba, no un producto de datos: buena parte de lo que devuelve es fijo o público. En testnet cuesta USDC de prueba; en mainnet cobra USDC real. Quién lo ha pagado hasta hoy está en Evidencia (§9). Las otras dos rutas premium responden 501 en mainnet sin cobrar, porque ese servidor no corre el loop de señales ni tiene llave para firmar."
+                                    ". It answers 402 for 0.05 USDC and, once paid, returns Stellar network state: the base fee, the Blend rate when the node can read it, and the fixed CETES reference (read 12 Nov 2026). It is a test target, not a data product: much of what it returns is fixed or public. On testnet it costs test USDC; on mainnet it charges real USDC. Who has paid it so far is in Evidence (§9). On mainnet, signals answers 501 without charging, because that box runs no signal loop; execute is no longer available (410).",
+                                    ". Responde 402 por 0.05 USDC y, una vez pagado, devuelve el estado de la red Stellar: la comisión base, la tasa de Blend cuando el nodo puede leerla y la referencia fija de CETES (leída el 12 de noviembre de 2026). Es un endpoint de prueba, no un producto de datos: buena parte de lo que devuelve es fijo o público. En testnet cuesta USDC de prueba; en mainnet cobra USDC real. Quién lo ha pagado hasta hoy está en Evidencia (§9). En mainnet, signals responde 501 sin cobrar, porque ese servidor no corre el loop de señales; execute ya no está disponible (410)."
                                 )}
                             </p>
                             <CodeBlock label={lang("real output, testnet, 8 Nov 2026", "salida real, testnet, 8 nov 2026")}>{`
@@ -1048,13 +1079,15 @@ payment-required: eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIi...
                                 { proves: lang("Same integration, fifth receipt - TIA's second key, tag niriumtober", "Misma integración, quinto recibo - la segunda llave de TIA, etiqueta niriumtober"), ref: "QmPS1snVHEzXaQe9YmXyDFrm5XfCXLWLAD6v59chSJqZby", date: "2026-11-06", link: "https://gateway.pinata.cloud/ipfs/QmPS1snVHEzXaQe9YmXyDFrm5XfCXLWLAD6v59chSJqZby" },
                                 { proves: lang("Same integration, sixth receipt - same call, 2 s later, tag tia-route", "Misma integración, sexto recibo - misma llamada, 2 s después, etiqueta tia-route"), ref: "QmXT33ZyUvwxzamEMeGYyUxpAWt86bsPpRkFFu4D1fPkso", date: "2026-11-06", link: "https://gateway.pinata.cloud/ipfs/QmXT33ZyUvwxzamEMeGYyUxpAWt86bsPpRkFFu4D1fPkso" },
                                 { proves: lang("Same integration, seventh anchored receipt", "Misma integración, séptimo recibo anclado"), ref: "QmZ9bQxXLqoCvAQ6AtRChd18MS9YkjBF6MbT9k5e84PTTv", date: "2026-11-12", link: "https://gateway.pinata.cloud/ipfs/QmZ9bQxXLqoCvAQ6AtRChd18MS9YkjBF6MbT9k5e84PTTv" },
+                                { proves: lang("Same integration, eighth receipt - 2 Nov, 22:02 UTC, tag tia-route. Found in our 25 Nov 2026 recount; earlier versions of this list showed seven", "Misma integración, octavo recibo - 2 nov, 22:02 UTC, etiqueta tia-route. Lo encontramos al recontar el 25 nov 2026; antes esta lista mostraba siete"), ref: "QmXnUQxWdzCBKN2rEi4JPYirVyhu3Rebt2mtyoXuJRAL18", date: "2026-11-02", link: "https://gateway.pinata.cloud/ipfs/QmXnUQxWdzCBKN2rEi4JPYirVyhu3Rebt2mtyoXuJRAL18" },
                                 { proves: lang("x402 payment, our own test of nirium 0.20.0 - the most recent of the 40", "Pago x402, prueba propia de nirium 0.20.0; el más reciente de los 40"), ref: "786db50b8cba033f56f987adb113e53d2dee7d8a08066ed9e5664fc41f3ec336", date: "2026-11-24", link: "https://stellar.expert/explorer/public/tx/786db50b8cba033f56f987adb113e53d2dee7d8a08066ed9e5664fc41f3ec336" },
                                 { proves: lang("AgentRail's receipt, signed with its own agent key, for a 0.001 XLM payment to its own treasury - a test by its founder", "Recibo de AgentRail, firmado con la llave de su agente, de un pago de 0.001 XLM a su propia tesorería; una prueba de su fundador"), ref: "QmdJowsxyyDjv8UxwgceawgpZN4zsDUDaKeSiqDpQX3p8a", date: "2026-11-24", link: "https://gateway.pinata.cloud/ipfs/QmdJowsxyyDjv8UxwgceawgpZN4zsDUDaKeSiqDpQX3p8a" },
+                                { proves: lang("AgentRail's correction of that receipt: the record listed a wrong contractId; same transaction, same agent key, hash-only", "Corrección de AgentRail a ese recibo: el registro traía un contractId equivocado; misma transacción, misma llave del agente, solo hash"), ref: "QmSKQP8gHc7yQNs1dqhS8dTWYBj5MpF7V5NMkFKxeZ3mEe", date: "2026-11-30", link: "https://gateway.pinata.cloud/ipfs/QmSKQP8gHc7yQNs1dqhS8dTWYBj5MpF7V5NMkFKxeZ3mEe" },
                                 { proves: lang("Our own notice: the hash of our Restricted Jurisdictions policy v1.5, signed with a Nirium test key (own use)", "Aviso propio: el hash de nuestra política de Jurisdicciones Restringidas v1.5, firmado con una llave de pruebas de Nirium (uso propio)"), ref: "Qmd7yun1FUDZ3p2DK36BxRpLaAA2EQjjWfZ1S77R4Z1v4F", date: "2026-11-25", link: "https://gateway.pinata.cloud/ipfs/Qmd7yun1FUDZ3p2DK36BxRpLaAA2EQjjWfZ1S77R4Z1v4F" },
                                 { proves: lang("Trustless Work escrow, full lifecycle, own-funds test (0.50 USDC)", "Escrow de Trustless Work, ciclo completo, prueba con fondos propios (0.50 USDC)"), ref: "0c533088ab6326a78b9f79c197b7636ca4662a0d72562968ddea37f370a8192b", date: "2026-09-03", link: "https://stellar.expert/explorer/public/tx/0c533088ab6326a78b9f79c197b7636ca4662a0d72562968ddea37f370a8192b" },
                             ]} />
                             <p className="text-sm">
-                                {lang("The seven TIA receipts are signed with two TIA keys: five by ", "Los siete recibos de TIA están firmados con dos llaves de TIA: cinco con ")}
+                                {lang("The eight TIA receipts are signed with two TIA keys: six by ", "Los ocho recibos de TIA están firmados con dos llaves de TIA: seis con ")}
                                 <code className="break-all">GATT3MOLOCTDOUGS3FDNZUYV3UKDLIQE4PN7JJ4JYZBYJOOXBVJV4KXI</code>{" "}
                                 {lang("(quotes and routes) and two by ", "(cotizaciones y rutas) y dos con ")}
                                 <code className="break-all">GBMCX53NIDNHE6WL3FJGROYWTSGOQMWD6R7Y2ORBWR2G2SCLEKM376DY</code>{" "}
@@ -1159,12 +1192,6 @@ payment-required: eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIi...
                                     {lang("A free key from ", "Una key gratis de ")}<Link href="/keys">/keys</Link>{" "}
                                     {lang("is self-service and wallet-signed, scoped to the free tier by default.", "es de autoservicio y se firma con wallet, limitada al nivel gratis por default.")}
                                 </li>
-                                <li>
-                                    {lang(
-                                        "Free keys cannot trigger mainnet Payouts, or deploy, deposit into or rebalance a Treasury vault on mainnet - those stay invite-only (institutional/enterprise tier, assigned manually). Withdrawing from your own vault stays open to any key.",
-                                        "Las keys gratis no pueden disparar Payouts en mainnet, ni desplegar, depositar o rebalancear una bóveda de Treasury en mainnet: eso se queda por invitación (nivel institucional/enterprise, asignado a mano). Retirar de tu propia bóveda sigue abierto para cualquier key."
-                                    )}
-                                </li>
                             </ul>
                             <p className="!mb-2 !mt-6"><strong className="text-white">{lang("Known limits, stated plainly:", "Límites conocidos, dichos de frente:")}</strong></p>
                             <ul className="list-disc pl-5 space-y-2">
@@ -1183,17 +1210,14 @@ payment-required: eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIi...
                                     )}
                                 </li>
                             </ul>
-                            <p className="!mt-8 text-sm text-gray-500">
-                                {lang("Treasury and Payouts are separate, invite-only modules, not covered here.", "Treasury y Payouts son módulos aparte, por invitación, que no se cubren aquí.")}
-                            </p>
                         </Section>
 
                         <Section id="roadmap" kicker={lang("11 · Roadmap", "11 · Hoja de ruta")} title={lang("Roadmap", "Hoja de ruta")} icon={MapIcon}>
                             <p>
                                 <strong className="text-white">{lang("Planned, not live:", "Planeado, no en vivo:")}</strong>{" "}
                                 {lang(
-                                    "batching anchored receipts into a Soroban registry contract, so a receipt's existence can be checked on-chain directly instead of only via an IPFS CID. No date set yet.",
-                                    "agrupar recibos anclados en un contrato de registro en Soroban, para que la existencia de un recibo se pueda comprobar directo en cadena, no solo vía un CID de IPFS. Todavía sin fecha."
+                                    "a receipt bound to the payment: the verifier checks the receipt against the transfer on Stellar (a classic payment or a contract transfer event), and a classic payment can carry the receipt's hash as its memo, which gives the record the ledger's time instead of our server's clock. An on-chain registry contract is not planned until a user needs it.",
+                                    "un recibo ligado al pago: el verificador compara el recibo con la transferencia en Stellar (un pago clásico o el evento de transferencia de un contrato), y un pago clásico puede llevar el hash del recibo como memo, lo que le da al registro la hora del ledger y no la de nuestro servidor. Un contrato de registro en la cadena no está planeado hasta que un usuario lo necesite."
                                 )}
                             </p>
                             <p>
@@ -1203,8 +1227,8 @@ payment-required: eyJ4NDAyVmVyc2lvbiI6MiwiZXJyb3IiOiJQYXltZW50IHJlcXVpcmVkIi...
                                 )}
                                 <code>ReceiptRegistry</code>{" "}
                                 {lang(
-                                    "prototype was measured on testnet on 29 Oct 2026 - a cost check, not a launch: contract",
-                                    "se midió en testnet el 29 de octubre de 2026, una revisión de costo, no un lanzamiento: contrato"
+                                    "prototype was measured on testnet on 29 Oct 2026 - a cost check, not a launch, and not on the plan above: contract",
+                                    "se midió en testnet el 29 de octubre de 2026, una revisión de costo, no un lanzamiento, y no está en el plan de arriba: contrato"
                                 )}{" "}
                                 <a href="https://stellar.expert/explorer/testnet/contract/CBK7GBTO32ZFARQP4D2LVPLR3AOFZZJZXQSMZJWRUPPU7OYIDFPIWQBG" target="_blank" rel="noopener noreferrer" className="break-all">CBK7GBTO32ZFARQP4D2LVPLR3AOFZZJZXQSMZJWRUPPU7OYIDFPIWQBG</a>,{" "}
                                 {lang(

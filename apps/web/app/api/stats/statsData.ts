@@ -894,48 +894,33 @@ async function getPollarIntegration(): Promise<Integration> {
 async function getNiriumPlayIntegration(): Promise<Integration> {
     const pageUrl = 'https://nirium.xyz/nirium-play/';
     const gameUrl = 'https://nirium.xyz/nirium-play/game/';
-    const gateBase = 'https://nirium-play-backend.fly.dev';
-    const gateUrl = `${gateBase}/api/v1/actions/reveal-loot`;
-
     const status = async (u: string) => {
         try { return (await fetch(u, { signal: AbortSignal.timeout(8000), redirect: 'follow' })).status; } catch { return null; }
     };
-    const [pageStatus, gameStatus, gate, issue70, pr82] = await Promise.all([
+    const [pageStatus, gameStatus, issue70, pr82] = await Promise.all([
         status(pageUrl),
         status(gameUrl),
-        (async () => {
-            try {
-                // Unauthenticated POST with no payment: the gate answers 402 and
-                // advertises its network. No side effects.
-                const r = await fetch(gateUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(8000) });
-                const header = r.headers.get('payment-required');
-                const acc = header ? JSON.parse(Buffer.from(header, 'base64').toString('utf8'))?.accepts?.[0] : null;
-                return { status: r.status, network: (acc?.network as string | undefined) ?? null, amount: acc?.amount as string | undefined };
-            } catch { return { status: null as number | null, network: null as string | null, amount: undefined }; }
-        })(),
         ghJson('https://api.github.com/repos/nirium-protocol/nirium/issues/70'),
         ghJson('https://api.github.com/repos/nirium-protocol/nirium/pulls/82'),
     ]);
 
-    const network: Integration['network'] = gate.network === 'stellar:testnet' ? 'testnet' : gate.network === 'stellar:pubnet' ? 'mainnet' : 'unknown';
+    // 1-dic-2026: the payment gate (nirium-play-backend on Fly) was turned off on
+    // purpose on 27 Nov 2026, so it is no longer probed; the card says it is paused
+    // instead of showing a failed check. It always ran on testnet only.
+    const network: Integration['network'] = 'testnet';
     const items: Check[] = [
         { label: 'public URL responds 200', ok: pageStatus === 200, detail: String(pageStatus) },
         { label: 'game build is served', ok: gameStatus === 200, detail: String(gameStatus) },
-        {
-            label: 'x402 gate answers 402 and advertises its network',
-            ok: gate.status === 402 && network !== 'unknown',
-            detail: gate.status === 402 ? `${gate.network}${gate.amount ? ` · ${(Number(gate.amount) / 1e7).toFixed(2)} USDC` : ''}` : String(gate.status),
-        },
     ];
     const issueStatus = issue70.ok ? `${issue70.data.state}${issue70.data.state_reason ? ` · ${issue70.data.state_reason}` : ''}` : null;
     const prStatus = pr82.ok ? (pr82.data.merged ? `merged${pr82.data.user?.login ? ` · @${pr82.data.user.login}` : ''}` : pr82.data.state) : null;
     return {
         name: 'Nirium Play',
-        description: 'A Unity game where each action goes through an x402 payment gate on Stellar.',
+        description: 'A Unity game where each action went through an x402 payment gate on Stellar testnet. The payment gate has been paused since 27 Nov 2026; the game page still loads.',
         demoUrl: pageUrl,
         badge: 'Built by Nirium · Stellar testnet',
         network,
-        links: [{ label: 'gate health', url: `${gateBase}/health` }],
+        links: [],
         origin: {
             text: 'The x402 gate for Unity came out of GrantFox campaign issue #70; the community PR that solved it was merged.',
             links: [

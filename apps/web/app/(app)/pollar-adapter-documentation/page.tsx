@@ -91,7 +91,7 @@ export default function PollarAdapterDocumentationPage() {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-white/10 border border-white/10 rounded-xl overflow-hidden mb-6">
                         <div className="bg-black p-4">
                             <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-1.5">npm</p>
-                            <p className="font-mono text-sm">nirium-pollar-adapter@0.6.6</p>
+                            <p className="font-mono text-sm">nirium-pollar-adapter@0.7.0</p>
                         </div>
                         <div className="bg-black p-4">
                             <p className="text-[10px] uppercase tracking-widest text-gray-500 mb-1.5">Peer requerido</p>
@@ -139,6 +139,11 @@ export default function PollarAdapterDocumentationPage() {
 
                     <p className="text-gray-400 leading-relaxed mt-6">
                         El adaptador ya corre en la propia app de Nirium: el login social de Pollar está integrado en el navbar y en la consola de API keys, y cualquier persona puede probarlo hoy sin instalar nada.
+                    </p>
+
+                    <p className="text-gray-400 leading-relaxed mt-4">
+                        Desde la 0.7.0 (29 de noviembre de 2026), el recibo de cada pago puede llevar adentro su contexto: qué orden, qué cotización, quién lo aprobó. Va dentro del registro firmado, no al lado, y si la app activa la opción y no da contexto, no se emite recibo. La app firma con su propia llave, nunca con la del usuario, y puede guardar el contexto para sí y poner en el recibo solo su huella. La propuesta para que cada app nueva de Pollar lo traiga por defecto está en{' '}
+                        <a href="https://github.com/pollar-xyz/pollar/issues/95" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">pollar-xyz/pollar#95</a>.
                     </p>
                 </section>
 
@@ -218,7 +223,7 @@ export default function PollarAdapterDocumentationPage() {
                     <p className="text-[11px] font-mono uppercase tracking-widest text-stellar-teal mb-3">06 · Lo que ya está abierto</p>
                     <h2 className="text-2xl sm:text-3xl font-bold mb-3">Sin acceso especial que pedir</h2>
                     <p className="text-gray-400 leading-relaxed mb-6">
-                        Audit Trail y Reporting ya son públicos en mainnet: cualquiera ancla y verifica recibos, y consulta los resúmenes, sin pedir acceso. Los recibos que ancla cada quien se quedan con quien los hizo; Nirium no los comparte con terceros. Treasury y Payouts siguen solo por invitación hasta tener una opinión legal por escrito.
+                        Audit Trail y Reporting ya son públicos en mainnet: cualquiera ancla y verifica recibos, y consulta los resúmenes, sin pedir acceso. Los recibos que ancla cada quien se quedan con quien los hizo; Nirium no los comparte con terceros. Treasury y Payouts están en pausa en mainnet hasta tener una opinión legal por escrito.
                     </p>
                 </section>
 
@@ -229,7 +234,7 @@ export default function PollarAdapterDocumentationPage() {
                         <a href="https://github.com/nirium-protocol/nirium-pollar-adapter" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">GitHub</a>
                         <a href="/" className="hover:text-white transition-colors">nirium.xyz</a>
                     </div>
-                    <span className="text-xs font-mono text-gray-600">nirium-pollar-adapter v0.6.6</span>
+                    <span className="text-xs font-mono text-gray-600">nirium-pollar-adapter v0.7.0</span>
                 </footer>
 
             </div>

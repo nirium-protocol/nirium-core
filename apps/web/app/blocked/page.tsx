@@ -31,7 +31,7 @@ export default async function BlockedPage({
             title: 'Nirium is not available in your jurisdiction',
             restricted: <>Access from {country ? <strong>{country}</strong> : 'your location'} is restricted under our Restricted Jurisdictions &amp; Sanctions Policy. Nirium is a software provider operated from Mexico by its founders, and does not offer its services into comprehensively sanctioned jurisdictions, jurisdictions subject to a Financial Action Task Force call for action, or mainland China.</>,
             notYou: 'This is a restriction on who we serve, not a judgement about you, and it is not a statement that you have done anything wrong. If you believe it applies to you in error - geolocation is imperfect - write to us and we will look at it.',
-            funds: 'Nirium never holds user funds. If you already hold a Stellar account, a DeFindex vault or any asset, it is entirely outside our control and remains fully usable without us. Nothing here strands anything of yours.',
+            funds: 'Nirium never holds user funds. If you already hold a Stellar account or any asset, it is entirely outside our control and remains fully usable without us. Nothing here strands anything of yours.',
             policy: 'Read the full policy →',
         },
         {
@@ -39,7 +39,7 @@ export default async function BlockedPage({
             title: 'Nirium no está disponible en tu jurisdicción',
             restricted: <>El acceso desde {country ? <strong>{country}</strong> : 'tu ubicación'} está restringido por nuestra Política de Jurisdicciones Restringidas y Sanciones. Nirium es un proveedor de software que sus fundadores operan desde México, y no ofrece sus servicios en jurisdicciones con sanciones integrales, jurisdicciones sujetas a un llamado a la acción del Grupo de Acción Financiera Internacional (GAFI) ni en China continental.</>,
             notYou: 'Es una restricción sobre a quién atendemos, no un juicio sobre ti, y no dice que hayas hecho nada malo. Si crees que te aplica por error (la geolocalización no es perfecta), escríbenos y lo revisamos.',
-            funds: 'Nirium nunca guarda fondos de usuarios. Si ya tienes una cuenta de Stellar, una bóveda de DeFindex o cualquier activo, está totalmente fuera de nuestro control y sigue funcionando sin nosotros. Nada de esto deja atrapado nada tuyo.',
+            funds: 'Nirium nunca guarda fondos de usuarios. Si ya tienes una cuenta de Stellar o cualquier activo, está totalmente fuera de nuestro control y sigue funcionando sin nosotros. Nada de esto deja atrapado nada tuyo.',
             policy: 'Leer la política completa (en inglés) →',
         },
     ];

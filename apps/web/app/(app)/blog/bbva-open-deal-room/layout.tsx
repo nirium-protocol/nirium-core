@@ -4,7 +4,7 @@ import { pageMetadata } from "@/lib/pageMetadata";
 export const metadata = pageMetadata({
     path: "/blog/bbva-open-deal-room",
     title: "Nirium at The Open Deal Room by Stellar",
-    description: "We were one of six Stellar startups featured at La Arena inside BBVA Tower CDMX. Here is what we showed, who was in the room, and why an autonomous treasury agent belongs in front of institutional investors.",
+    description: "We were one of six Stellar startups featured at La Arena inside BBVA Tower CDMX. Here is what we showed and who was in the room.",
 });
 
 export default function BbvaOpenDealRoomLayout({ children }: { children: React.ReactNode }) {

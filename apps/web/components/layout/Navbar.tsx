@@ -5,8 +5,9 @@ import { usePathname } from "next/navigation";
 import { useFreighter } from "@/hooks/useFreighter";
 import {
     Menu, X, Zap, Shield, Activity,
-    LogOut, CreditCard, Building2, Code2, ArrowUpRight, Newspaper, KeyRound, Mail,
-    ChevronDown, Send, ShieldCheck, Cpu, Network, FileCheck, BookOpen
+    LogOut, CreditCard, Code2, ArrowUpRight, Newspaper, KeyRound, Mail,
+    ChevronDown, ShieldCheck, Cpu, Network, FileCheck, BookOpen,
+    LayoutDashboard, Globe2, Hammer
 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -50,39 +51,36 @@ export default function Navbar() {
         return () => window.removeEventListener("scroll", handleScroll);
     }, [handleScroll]);
 
-    // Marketing nav - mismas 3 categorías que el sidebar de la app (CORE /
-    // TREASURY / DEVELOPER), para que quien entra por la home y quien entra
-    // por la app tengan el mismo mapa mental del producto. Precios y Blog
-    // no tienen equivalente en la app (son marketing-only) y quedan aparte.
-    // Logo → / | "Launch app" → /dashboard
+    // 1-dic-2026: el menú Producto quedó con 2 grupos en una rejilla de 3 (columna vacía) desde que
+    // salió Tesorería. Ahora son 3 grupos con una línea que dice para qué es cada página:
+    // Producto (lo que usas), Confianza (lo que puedes comprobar) y Desarrolladores.
+    const d = (en: string, es: string) => (language === "es" ? es : en);
     const productGroups = [
         {
-            label: t.nav.group_core,
+            label: d("Product", "Producto"),
             items: [
-                { name: t.nav.verifyAudit, href: "/verify",    icon: FileCheck },
-                { name: t.nav.agents,     href: "/agents",     icon: Cpu },
-                { name: t.nav.payroll,    href: "/payouts",    icon: Send },
-                { name: t.nav.security,   href: "/security",   icon: ShieldCheck },
-                { name: t.nav.compliance, href: "/compliance", icon: Shield },
-                { name: t.nav.ecosystem,  href: "/ecosystem",  icon: Network },
-                { name: t.nav.stats,      href: "/stats",      icon: Activity },
+                { name: t.nav.verifyAudit, href: "/verify",     icon: FileCheck,       desc: d("Paste a CID and check it yourself", "Pega un CID y compruébalo tú") },
+                { name: t.nav.compliance,  href: "/compliance", icon: Shield,          desc: d("Record the document behind a payment", "Registra el documento detrás de un pago") },
+                { name: t.nav.analytics,   href: "/analytics",  icon: Activity,        desc: d("Payments and receipts, as CSV or JSON", "Pagos y recibos, en CSV o JSON") },
+                { name: t.nav.agents,      href: "/agents",     icon: Cpu,             desc: d("Who signs what, node by node", "Quién firma qué, nodo por nodo") },
+                { name: t.nav.dashboard,   href: "/dashboard",  icon: LayoutDashboard, desc: d("Live activity per node", "Actividad en vivo por nodo") },
             ],
         },
         {
-            label: t.nav.group_treasury,
+            label: d("Trust", "Confianza"),
             items: [
-                { name: t.nav.treasury, href: "/treasury",         icon: Building2 },
-                { name: t.nav.vault,    href: "/treasury/vault",   icon: ShieldCheck },
-                { name: t.nav.builder,  href: "/treasury/builder", icon: Zap },
-                { name: t.nav.ramp,     href: "/ramp",             icon: Globe },
+                { name: t.nav.chains,    href: "/chains",    icon: Network,     desc: d("What works on each of the five chains", "Qué funciona en cada una de las cinco redes") },
+                { name: t.nav.security,  href: "/security",  icon: ShieldCheck, desc: d("Who holds the keys", "Quién controla las llaves") },
+                { name: t.nav.stats,     href: "/stats",     icon: Activity,    desc: d("Live numbers, never typed by hand", "Números en vivo, nunca escritos a mano") },
+                { name: t.nav.ecosystem, href: "/ecosystem", icon: Globe2,      desc: d("Integrations and what Nirium uses", "Integraciones y de qué depende Nirium") },
             ],
         },
         {
             label: t.nav.group_developer,
             items: [
-                { name: t.nav.docs,       href: "/docs",       icon: Newspaper },
-                { name: t.nav.developers, href: "/developers", icon: Code2 },
-                { name: t.nav.api,        href: "/keys",       icon: KeyRound },
+                { name: t.nav.docs,       href: "/docs",       icon: Newspaper, desc: d("Quick start and reference", "Inicio rápido y referencia") },
+                { name: t.nav.developers, href: "/developers", icon: Code2,     desc: d("Packages, API and MCP", "Paquetes, API y MCP") },
+                { name: t.nav.api,        href: "/keys",       icon: KeyRound,  desc: d("Your free API key", "Tu API key gratis") },
             ],
         },
     ];
@@ -160,28 +158,37 @@ export default function Navbar() {
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: 4 }}
                                     transition={{ duration: 0.15 }}
-                                    className="absolute left-0 top-full pt-2 w-[560px]"
+                                    className="absolute left-0 top-full pt-2 w-[780px]"
                                 >
-                                    <div className="grid grid-cols-3 gap-4 p-4 rounded-2xl bg-black/95 border border-white/10 backdrop-blur-2xl shadow-2xl">
+                                    <div className="grid grid-cols-3 gap-2 p-3 rounded-2xl bg-[#0a0a0a] border border-white/10 shadow-2xl shadow-black/60">
                                         {productGroups.map((group) => (
                                             <div key={group.label}>
-                                                <p className="px-2 mb-1.5 text-[9px] font-black uppercase tracking-[0.2em] text-white/25">
+                                                <p className="px-2 pt-1 mb-1 text-[9px] font-black uppercase tracking-[0.2em] text-white/30">
                                                     {group.label}
                                                 </p>
                                                 <ul className="space-y-0.5">
-                                                    {group.items.map(({ href, name, icon: Icon }) => (
+                                                    {group.items.map(({ href, name, icon: Icon, desc }) => (
                                                         <li key={href}>
                                                             <Link
                                                                 href={href}
                                                                 onClick={() => setIsProductOpen(false)}
-                                                                className={`flex items-center gap-2 px-2 py-1.5 rounded-lg text-[12px] font-medium transition-colors ${
+                                                                className={`group/item flex items-start gap-2.5 px-2 py-2 rounded-xl transition-colors ${
                                                                     pathname === href
-                                                                        ? "text-white bg-white/8"
-                                                                        : "text-white/60 hover:text-white hover:bg-white/5"
+                                                                        ? "bg-white/8"
+                                                                        : "hover:bg-white/5"
                                                                 }`}
                                                             >
-                                                                <Icon className="w-3.5 h-3.5 shrink-0" />
-                                                                <span className="truncate">{name}</span>
+                                                                <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border transition-colors ${
+                                                                    pathname === href
+                                                                        ? "border-stellar-teal/40 bg-stellar-teal/10 text-stellar-teal"
+                                                                        : "border-white/10 bg-white/[0.03] text-white/50 group-hover/item:text-stellar-teal group-hover/item:border-stellar-teal/30"
+                                                                }`}>
+                                                                    <Icon className="w-3.5 h-3.5" />
+                                                                </span>
+                                                                <span className="min-w-0">
+                                                                    <span className={`block text-[12px] font-semibold leading-tight ${pathname === href ? "text-white" : "text-white/80 group-hover/item:text-white"}`}>{name}</span>
+                                                                    <span className="block mt-0.5 text-[10.5px] leading-snug text-white/40">{desc}</span>
+                                                                </span>
                                                             </Link>
                                                         </li>
                                                     ))}
@@ -218,7 +225,8 @@ export default function Navbar() {
                         { href: "/",           Icon: Home,       name: t.nav.home       },
                         { href: "/developers", Icon: Code2,      name: t.nav.developers },
                         { href: "/docs",       Icon: Newspaper,  name: t.nav.docs       },
-                        { href: "/treasury",   Icon: Building2,  name: t.nav.treasury   },
+                        { href: "/verify",     Icon: FileCheck,  name: t.nav.verifyAudit },
+                        { href: "/build",      Icon: Hammer,     name: t.nav.build      },
                         { href: "/keys",       Icon: KeyRound,   name: t.nav.api        },
                         { href: "/pricing",    Icon: CreditCard, name: t.nav.pricing    },
                         // Docs ya usa Newspaper; en este tamaño solo hay íconos,
@@ -363,9 +371,9 @@ export default function Navbar() {
                         </div>
                     )}
 
-                    {/* ── Launch app - primary CTA ── */}
+                    {/* ── Launch app - primary CTA. 27-nov-2026: goes to /verify, the product anyone can use with no wallet or key; Dashboard stays in the menu ── */}
                     <Link
-                        href="/dashboard"
+                        href="/verify"
                         className="hidden sm:flex items-center gap-1.5 h-8 sm:h-9 px-4 sm:px-5 bg-white text-black text-[10px] sm:text-[11px] font-bold rounded-full hover:bg-stellar-yellow transition-all uppercase tracking-tight shadow-[0_4px_16px_rgba(255,255,255,0.12)]"
                     >
                         {t.nav.launch_app}
@@ -477,9 +485,9 @@ export default function Navbar() {
                                 );
                             })}
 
-                            {/* Launch app - prominent in mobile */}
+                            {/* Launch app - prominent in mobile (to /verify, as above) */}
                             <Link
-                                href="/dashboard"
+                                href="/verify"
                                 onClick={() => setIsMobileMenuOpen(false)}
                                 className="mt-2 flex items-center justify-center gap-2 px-4 py-4 rounded-xl bg-stellar-yellow text-[#0b0b0b] text-sm font-black uppercase tracking-tight"
                             >
@@ -541,15 +549,6 @@ export default function Navbar() {
                                 </div>
                             )}
 
-                            {/* Status strip. Decía "SYSTEM READY v0.18.0": un estado que
-                                nadie comprobaba y una versión escrita a mano que se
-                                desfasa en cada release. Queda solo lo verificable. */}
-                            <div className="mt-3 pt-4 border-t border-white/5 flex items-center justify-center text-[9px] font-mono text-white/20 uppercase tracking-widest">
-                                <div className="flex items-center gap-1 text-stellar-teal/60">
-                                    <Shield className="w-2.5 h-2.5" />
-                                    {t.footer.scf_verified}
-                                </div>
-                            </div>
                         </div>
                     </motion.div>
                 )}

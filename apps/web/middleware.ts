@@ -107,6 +107,20 @@ export function middleware(request: NextRequest) {
         'max-age=31536000; includeSubDomains; preload'
     )
 
+    // The chain demos (nirium.xyz/solana, /avalanche, /base, /arbitrum, rewritten to their own Vercel
+    // projects) fetch receipts from public IPFS gateways and read the chains' RPCs, on Solana mainnet an
+    // RPC the visitor types, so they get their own policy. Same value as their block in vercel.json.
+    if (/^\/(solana|avalanche|base|arbitrum)(\/|$)/.test(path)) {
+        response.headers.set(
+            'Content-Security-Policy',
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; " +
+            "font-src 'self' data:; img-src 'self' data:; connect-src 'self' https:; " +
+            "frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+        )
+        response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), interest-cohort=()')
+        return response
+    }
+
     // Content Security Policy - Strict policy with necessary exceptions
     response.headers.set(
         'Content-Security-Policy',

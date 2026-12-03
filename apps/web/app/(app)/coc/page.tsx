@@ -14,8 +14,8 @@ export default function CocPage() {
     {
       title: t("1. Transparency", "1. Transparencia"),
       body: t(
-        <>We build in the open. Payments and rebalances settle on-chain, and anyone can check them on <a href="https://stellar.expert/explorer/public" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">Stellar Expert</a>. Audit Trail receipts can be checked by anyone at <Link href="/verify" className="text-stellar-teal hover:underline">/verify</Link> (it recalculates the CID and the hash in your browser and checks the signature on our server) or, without depending on us at all, with <code>npx nirium-cli verify &lt;CID&gt;</code>.</>,
-        <>Construimos a la vista. Los pagos y rebalanceos se liquidan on-chain y cualquiera puede revisarlos en <a href="https://stellar.expert/explorer/public" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">Stellar Expert</a>. Los recibos de Audit Trail los puede comprobar cualquiera en <Link href="/verify" className="text-stellar-teal hover:underline">/verify</Link> (recalcula el CID y el hash en tu navegador y revisa la firma en nuestro servidor) o, sin depender de nosotros para nada, con <code>npx nirium-cli verify &lt;CID&gt;</code>.</>
+        <>We build in the open. Payments settle on-chain, and anyone can check them on each network's public explorer, such as <a href="https://stellar.expert/explorer/public" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">Stellar Expert</a>. Audit Trail receipts can be checked by anyone at <Link href="/verify" className="text-stellar-teal hover:underline">/verify</Link> (it recalculates the CID and the hash in your browser and checks the signature on our server) or, without depending on us at all, with <code>npx nirium-cli verify &lt;CID&gt;</code>.</>,
+        <>Construimos a la vista. Los pagos se liquidan on-chain y cualquiera puede revisarlos en el explorador público de cada red, como <a href="https://stellar.expert/explorer/public" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">Stellar Expert</a>. Los recibos de Audit Trail los puede comprobar cualquiera en <Link href="/verify" className="text-stellar-teal hover:underline">/verify</Link> (recalcula el CID y el hash en tu navegador y revisa la firma en nuestro servidor) o, sin depender de nosotros para nada, con <code>npx nirium-cli verify &lt;CID&gt;</code>.</>
       ),
     },
     {
@@ -24,15 +24,15 @@ export default function CocPage() {
         // 9-nov-2026: decía "El LLM sugiere, el contrato decide". El firmante de
         // mainnet no usa un LLM (reglas fijas, ver rebalanceDecision.ts) y sí firma
         // Invest/Unwind; el loop con IA es la demo de testnet.
-        <>We do not use deceptive practices, hype marketing or front-running. Where Nirium automates something, the contract sets the limits: the agent can only do what its on-chain role allows. The mainnet rebalancer follows fixed rules set by the vault owner, not an AI model, and its role cannot take funds out of the vault.</>,
-        <>No usamos prácticas engañosas, marketing exagerado ni front-running. Donde Nirium automatiza algo, el contrato pone los límites: el agente solo puede hacer lo que su rol on-chain permite. El rebalanceador de mainnet sigue reglas fijas que pone el dueño de la bóveda, no un modelo de IA, y su rol no puede sacar fondos de la bóveda.</>
+        <>We do not use deceptive practices, hype marketing or front-running. A pre-sign policy runs in the payer's own client and can only refuse to sign.</>,
+        <>No usamos prácticas engañosas, marketing exagerado ni front-running. Una política antes de firmar corre en el propio cliente del pagador y solo puede negarse a firmar.</>
       ),
     },
     {
       title: t("3. Safety", "3. Seguridad"),
       body: t(
-        "User protection comes first. Nirium is non-custodial: it never holds client keys, and the only role it can hold on a client vault cannot withdraw funds. Clients sign with their own wallet and keep their own keys.",
-        "La protección del usuario va primero. Nirium es no custodial: nunca guarda las llaves del cliente, y el único rol que puede tener en una bóveda de un cliente no puede retirar fondos. Los clientes firman con su propia wallet y conservan sus llaves."
+        "User protection comes first. Nirium is non-custodial: it never holds client keys or client funds. Clients sign with their own wallet and keep their own keys.",
+        "La protección del usuario va primero. Nirium es no custodial: nunca guarda las llaves ni los fondos del cliente. Los clientes firman con su propia wallet y conservan sus llaves."
       ),
     },
     {
@@ -45,8 +45,8 @@ export default function CocPage() {
     {
       title: t("5. Open Source", "5. Código abierto"),
       body: t(
-        "We contribute back to the ecosystem. Our core smart contracts, SDK, MCP (Model Context Protocol) server and Agent API are published under the permissive Apache 2.0 license.",
-        "Le regresamos al ecosistema. Nuestros contratos inteligentes principales, el SDK, el servidor MCP (Model Context Protocol) y la API del agente se publican con la licencia permisiva Apache 2.0."
+        "We contribute back to the ecosystem. Our smart contracts, packages, MCP (Model Context Protocol) server and site interface are published under the permissive Apache 2.0 license.",
+        "Le regresamos al ecosistema. Nuestros contratos inteligentes, paquetes, el servidor MCP (Model Context Protocol) y la interfaz del sitio se publican con la licencia permisiva Apache 2.0."
       ),
     },
   ];
@@ -61,7 +61,7 @@ export default function CocPage() {
           <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-4">
             {t("Code of Conduct", "Código de Conducta")}
           </h1>
-          <p className="text-sm font-mono text-zinc-500">{t("Last updated: November 21, 2026", "Última actualización: 21 de noviembre de 2026")}</p>
+          <p className="text-sm font-mono text-zinc-500">{t("Last updated: December 1, 2026", "Última actualización: 1 de diciembre de 2026")}</p>
         </div>
 
         <div className="prose prose-invert prose-zinc max-w-none [&_ul]:list-disc [&_ul]:pl-6 [&_li]:my-1">
@@ -74,6 +74,12 @@ export default function CocPage() {
               {t(
                 <>The Nirium Protocol community, developers and ecosystem follow the <strong>Stellar Code of Conduct</strong>. We want a welcoming, professional and transparent environment for everyone.</>,
                 <>La comunidad, los desarrolladores y el ecosistema de Nirium Protocol siguen el <strong>Código de Conducta de Stellar</strong>. Queremos un ambiente acogedor, profesional y transparente para todos.</>
+              )}
+            </p>
+            <p className="mt-4 text-zinc-400">
+              {t(
+                "Nirium also runs on Solana, Avalanche, Base and Arbitrum. In each ecosystem's own spaces (its Discord, forums and events) we follow that ecosystem's rules too; in Nirium's own spaces, the five principles below apply on every chain.",
+                "Nirium también corre en Solana, Avalanche, Base y Arbitrum. En los espacios de cada ecosistema (su Discord, sus foros y eventos) seguimos además sus propias reglas; en los espacios de Nirium aplican los cinco principios de abajo, en todas las redes."
               )}
             </p>
             <a
@@ -111,8 +117,8 @@ export default function CocPage() {
             {t("Nirium Community Standards", "Normas de la comunidad de Nirium")}
           </h2>
           <p>{t(
-            <>When taking part in our <a href="https://discord.gg/gAAznKrSQZ" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">Discord</a>, our GitHub repositories, our events (such as Código 402) or our social channels, everyone is expected to:</>,
-            <>Al participar en nuestro <a href="https://discord.gg/gAAznKrSQZ" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">Discord</a>, en nuestros repositorios de GitHub, en nuestros eventos (como Código 402) o en nuestras redes, se espera que cada persona:</>
+            <>When taking part in our <a href="https://discord.gg/gAAznKrSQZ" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">Discord</a>, our GitHub repositories, our events or our social channels, everyone is expected to:</>,
+            <>Al participar en nuestro <a href="https://discord.gg/gAAznKrSQZ" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">Discord</a>, en nuestros repositorios de GitHub, en nuestros eventos o en nuestras redes, se espera que cada persona:</>
           )}</p>
           <ul>
             <li>{t("Use welcoming and inclusive language.", "Use un lenguaje acogedor e inclusivo.")}</li>

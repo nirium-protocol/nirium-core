@@ -7,7 +7,7 @@ import {
     Code2, Terminal, Zap, ArrowRight, CheckCircle2,
     Copy, Sparkles, Package, Cpu, Globe, ChevronRight,
     Server, Boxes, Layers, Shield, ExternalLink, Activity, 
-    Lock, TrendingUp, Layers as LayersIcon, Send
+    Lock, Layers as LayersIcon, Send
 } from "lucide-react";
 import { ComplianceBanner } from "@/components/ui/ComplianceBanner";
 import { PollarPayCard } from "@/components/shared/PollarPayCard";
@@ -55,15 +55,15 @@ const agent = new Agent({
   baseUrl: "https://nirium-agent.fly.dev", // mainnet: https://nirium-agent-mainnet.fly.dev
 });
 
-// Live market data - rates attributed to their source
-const market = await agent.getMarket();
-
-// The node catalog: what runs, on which network
-const nodes = await agent.getNodes();
-
 // Anchor evidence to IPFS and get a verifiable CID back
 const { cid, document } = await agent.anchorAuditRecord({ hash: "<sha256>" });
-// keep \`document\`: receiptCid(document) === cid, even if IPFS loses it`;
+// keep \`document\`: receiptCid(document) === cid, even if IPFS loses it
+
+// Reporting: payments and receipts for a network and period
+const summary = await agent.getReportingSummary({ network: "testnet" });
+
+// The node catalog: what runs, on which network
+const nodes = await agent.getNodes();`;
 
 const X402_CODE = `import { Agent } from "nirium";
 
@@ -141,12 +141,14 @@ const MCP_CODE = `// Claude Desktop: claude_desktop_config.json
 // esas filas devolvía 404 en la página que un desarrollador abre primero.
 const ENDPOINTS = [
     // Público
+    // 27-nov-2026: Audit Trail y Reporting primero, como en el resto del sitio.
+    { method: 'POST', path: '/api/audit/log',             desc_en: 'Anchor a record or hash to IPFS',          desc_es: 'Ancla un registro o un hash en IPFS' },
+    { method: 'GET',  path: '/api/reporting/summary',     desc_en: 'Payments and receipts by period',    desc_es: 'Pagos y recibos por periodo' },
+    { method: 'POST', path: '/api/audit/binding',         desc_en: 'Receipts from Solana, Avalanche, Base and Arbitrum (payments and decisions)', desc_es: 'Recibos de Solana, Avalanche, Base y Arbitrum (pagos y decisiones)' },
     { method: 'GET',  path: '/health',                    desc_en: 'Liveness probe',                          desc_es: 'Sonda de disponibilidad' },
     { method: 'GET',  path: '/api/info',                  desc_en: 'Agent metadata, network and version',     desc_es: 'Metadatos del agente, red y versión' },
-    { method: 'GET',  path: '/api/tickers',               desc_en: 'CETES + Blend reference rates',           desc_es: 'Tasas de referencia CETES + Blend' },
     { method: 'GET',  path: '/api/nodes',                 desc_en: 'Execution Node catalog (status + custody)', desc_es: 'Catálogo de Execution Nodes (estado + custodia)' },
     { method: 'GET',  path: '/api/loop/status',           desc_en: 'Autonomous loop state + last decision',   desc_es: 'Estado del loop autónomo + última decisión' },
-    { method: 'POST', path: '/api/execute-demo',          desc_en: 'Run a demo rebalance - no key required',  desc_es: 'Corre un rebalanceo demo - sin llave' },
 
     // Auth
     { method: 'POST', path: '/api/auth/token',            desc_en: 'Exchange credentials for a JWT',          desc_es: 'Cambia credenciales por un JWT' },
@@ -159,14 +161,12 @@ const ENDPOINTS = [
     // responden 501 como si fueran igual de reales que market.
     { method: 'GET',  path: '/api/v1/premium/signals',    desc_en: 'Premium signals - $0.02 USDC (x402, testnet only)',     desc_es: 'Señales premium - $0.02 USDC (x402, solo testnet)' },
     { method: 'GET',  path: '/api/v1/premium/market',     desc_en: 'Enriched market state - $0.05 USDC (x402, mainnet + testnet)', desc_es: 'Estado de mercado - $0.05 USDC (x402, mainnet + testnet)' },
-    { method: 'POST', path: '/api/v1/premium/execute',    desc_en: 'Paid strategy execution - $0.25 USDC (x402, testnet only)', desc_es: 'Ejecución pagada - $0.25 USDC (x402, solo testnet)' },
 
     // MPP Charge - mismo patrón: signals/execute 501 en el box de mainnet
     // (verificado en vivo), solo market corre en las dos redes.
     // signals y execute de MPP responden 501 en el nodo de mainnet (revisado 9-nov-2026), igual que en x402.
     { method: 'GET',  path: '/api/v1/mpp/signals',        desc_en: 'Premium signals - $0.02 USDC per call (testnet only; verified 15 Oct 2026)',  desc_es: 'Señales premium - $0.02 USDC por llamada (solo testnet; verificado el 15-oct-2026)' },
     { method: 'GET',  path: '/api/v1/mpp/market',         desc_en: 'Enriched market state - $0.05 USDC (testnet: verified 15 Oct 2026 · mainnet: not tested)',     desc_es: 'Estado de mercado enriquecido - $0.05 USDC (testnet: verificado el 15-oct-2026 · mainnet: sin probar)' },
-    { method: 'POST', path: '/api/v1/mpp/execute',        desc_en: 'Paid strategy execution - $0.25 USDC (testnet only; implemented, not tested)',   desc_es: 'Ejecución de estrategia pagada - $0.25 USDC (solo testnet; implementado, sin probar)' },
     { method: 'GET',  path: '/api/v1/mpp/info',           desc_en: 'Active mode, routes and pricing',        desc_es: 'Modo activo, rutas y precios' },
 
     // Audit Trail
@@ -177,24 +177,19 @@ const ENDPOINTS = [
     { method: 'GET',  path: '/api/reporting/summary',     desc_en: 'Consolidated summary by period and network', desc_es: 'Sumario consolidado por periodo y red' },
     { method: 'GET',  path: '/api/reporting/export',      desc_en: 'The rows behind the summary (CSV / JSON), no CIDs', desc_es: 'Las filas detrás del resumen (CSV / JSON), sin CIDs' },
 
-    // Payouts
-    { method: 'POST', path: '/api/payroll/run',          desc_en: 'Build a batch payout (unsigned XDR)',   desc_es: 'Arma un pago batch (XDR sin firmar)' },
-    { method: 'POST', path: '/api/payroll/submit',       desc_en: 'Broadcast company-signed payout',       desc_es: 'Transmite el pago firmado por la empresa' },
-    { method: 'POST', path: '/api/payroll/onboard',      desc_en: 'Add a USDC trustline (self-signed)',    desc_es: 'Agrega trustline USDC (self-signed)' },
-    { method: 'GET',  path: '/api/payroll/runs',         desc_en: 'Payout history: amount, recipient count, tx',    desc_es: 'Historial de pagos: monto, destinatarios, tx' },
 ];
 
 // Descripciones tomadas de nirium-mcp 0.6.4 (server.tool). Antes la lista tenía 11 de 25
 // y dejaba fuera anchor_audit_record, que es el producto principal.
+// 28-nov-2026: desde nirium-mcp 0.7.0 las 11 de tesorería vienen apagadas (opt-in, solo testnet),
+// así que aquí solo van herramientas que carga por defecto (14).
 const MCP_TOOLS = [
     { name: 'anchor_audit_record',   desc_en: 'Anchor evidence to IPFS and get back a CID. Free', desc_es: 'Ancla evidencia en IPFS y regresa un CID. Gratis' },
-    { name: 'get_reporting_summary', desc_en: 'Summary of settled payouts, x402 receipts and IPFS anchors for a period', desc_es: 'Resumen de pagos liquidados, recibos x402 y anclajes en IPFS de un periodo' },
+    { name: 'get_reporting_summary', desc_en: 'Summary of x402 receipts and IPFS anchors for a period', desc_es: 'Resumen de recibos x402 y anclajes en IPFS de un periodo' },
     { name: 'get_nodes',             desc_en: 'Nirium nodes with live status, custody model and network. Free', desc_es: 'Nodos de Nirium con estado en vivo, modelo de custodia y red. Gratis' },
     { name: 'get_market_state',      desc_en: 'XLM/USDC price, SDEX spread, base fee, Blend rate, CETES rate. Free', desc_es: 'Precio XLM/USDC, spread del SDEX, base fee, tasa de Blend y de CETES. Gratis' },
     { name: 'get_premium_market',    desc_en: 'Market state with sourced reference rates, paid via x402 ($0.05 USDC). Data, not advice', desc_es: 'Estado de mercado con tasas y su fuente, pagado vía x402 ($0.05 USDC). Datos, no consejo' },
-    { name: 'get_treasury_info',     desc_en: 'What role Nirium holds on DeFindex vaults and what it cannot do. Free', desc_es: 'Qué rol tiene Nirium en las bóvedas de DeFindex y qué no puede hacer. Gratis' },
-    { name: 'get_treasury_vault',    desc_en: "A DeFindex vault's roles, assets and managed funds. Free", desc_es: 'Roles, activos y fondos de una bóveda de DeFindex. Gratis' },
-    { name: 'execute_demo',          desc_en: 'Dry-run a strategy via Soroban simulation, no real transaction. Free', desc_es: 'Simula una estrategia en Soroban, sin transacción real. Gratis' },
+    { name: 'get_wallet_info',       desc_en: 'The wallet and payment setup of this MCP session. Free', desc_es: 'La wallet y la configuración de pagos de esta sesión MCP. Gratis' },
 ];
 
 
@@ -271,6 +266,12 @@ export default function DevelopersPage() {
                                     pip ↗
                                 </a>
                             </div>
+                            <p className="mt-3 text-center text-[11px] text-gray-500">
+                                {lang('On Solana or Avalanche? Charge, pay and bind the receipt to the transfer with ', '¿En Solana o Avalanche? Cobra, paga y liga el recibo a la transferencia con ')}
+                                <a href="https://www.npmjs.com/package/nirium-solana" target="_blank" rel="noopener noreferrer" className="font-mono text-gray-400 hover:text-white">nirium-solana</a>{lang(' or ', ' o ')}
+                                <a href="https://www.npmjs.com/package/nirium-avalanche" target="_blank" rel="noopener noreferrer" className="font-mono text-gray-400 hover:text-white">nirium-avalanche</a>{lang(': tested examples on ', ': ejemplos probados en ')}
+                                <a href="/chains#dev-title" className="text-stellar-teal hover:underline">/chains</a>.
+                            </p>
                         </motion.div>
                     </div>
                 </section>
@@ -291,8 +292,8 @@ export default function DevelopersPage() {
                             </h2>
                             <p className="text-gray-500 font-mono text-sm uppercase tracking-widest">
                                 {isMain
-                                    ? lang('Read market data, list the nodes and anchor a receipt. Same code on mainnet with your API key; prices are on /pricing.',
-                                        'Lee datos de mercado, lista los nodos y ancla un recibo. El mismo código en mainnet con tu API key; los precios están en /pricing.')
+                                    ? lang('Anchor a receipt, read the Reporting summary and list the nodes. Same code on mainnet with your API key; prices are on /pricing.',
+                                        'Ancla un recibo, lee el resumen de Reporting y lista los nodos. El mismo código en mainnet con tu API key; los precios están en /pricing.')
                                     : t.developers_page.quickstart.subtitle}
                             </p>
                         </div>
@@ -361,8 +362,8 @@ export default function DevelopersPage() {
                                 </div>
                                 <CodeBlock code={MPP_CODE} lang="typescript" />
                                 <NetworkScopeNote className="mt-4" mainnet={{
-                                    en: "MPP Charge is tested on testnet only, so this example stays on testnet. For paid access on mainnet, use x402. For now, use nirium@0.19.8 for MPP: on 0.20.0 the MPP client fails until @stellar/mpp ships a release for stellar-sdk 17 (checked 23 Nov 2026).",
-                                    es: "MPP Charge solo está probado en testnet, así que este ejemplo se queda en testnet. Para acceso de pago en mainnet, usa x402. Por ahora, para MPP usa nirium@0.19.8: en la 0.20.0 el cliente MPP falla hasta que @stellar/mpp publique una versión para stellar-sdk 17 (revisado el 23 de noviembre de 2026).",
+                                    en: "MPP Charge is tested on testnet only, so this example stays on testnet. For paid access on mainnet, use x402. For now, use nirium@0.19.8 for MPP: on 0.20.0 and 0.21.0 the MPP client fails until @stellar/mpp ships a release for stellar-sdk 17 (checked 29 Nov 2026: @stellar/mpp is still 0.7.1).",
+                                    es: "MPP Charge solo está probado en testnet, así que este ejemplo se queda en testnet. Para acceso de pago en mainnet, usa x402. Por ahora, para MPP usa nirium@0.19.8: en la 0.20.0 y la 0.21.0 el cliente MPP falla hasta que @stellar/mpp publique una versión para stellar-sdk 17 (revisado el 29 de noviembre de 2026: @stellar/mpp sigue en 0.7.1).",
                                 }} />
                                 <div className="mt-6 flex items-center gap-4 text-[10px] font-mono text-gray-500 uppercase tracking-widest">
                                     <span className="px-2 py-0.5 rounded border border-white/10">{lang('No facilitator', 'Sin facilitador')}</span>
@@ -401,12 +402,6 @@ export default function DevelopersPage() {
                                             why: null,
                                         },
                                         {
-                                            ep: 'POST /api/v1/premium/execute',
-                                            price: '$0.25',
-                                            avail: lang('Testnet only', 'Solo testnet'),
-                                            why: lang('needs a signing key the mainnet box deliberately does not hold', 'necesita una llave firmante que el box de mainnet deliberadamente no tiene'),
-                                        },
-                                        {
                                             ep: 'GET /api/v1/mpp/signals',
                                             price: '$0.02',
                                             avail: lang('Testnet only (verified 15 Oct 2026)', 'Solo testnet (verificado el 15-oct-2026)'),
@@ -417,12 +412,6 @@ export default function DevelopersPage() {
                                             price: '$0.05',
                                             avail: lang('testnet: verified 15 Oct 2026 · mainnet: not tested', 'testnet: verificado el 15-oct-2026 · mainnet: sin probar'),
                                             why: lang('settled payments on Horizon testnet; for paid access on mainnet, use x402', 'pagos liquidados en Horizon testnet; para acceso pagado en mainnet, usa x402'),
-                                        },
-                                        {
-                                            ep: 'POST /api/v1/mpp/execute',
-                                            price: '$0.25',
-                                            avail: lang('Testnet only; implemented, not tested', 'Solo testnet; implementado, sin probar'),
-                                            why: lang('no MPP payment has been sent to this route yet; use x402', 'todavía no se ha enviado un pago MPP a esta ruta; usa x402'),
                                         },
                                     ].map((row) => (
                                         <tr key={row.ep} className="hover:bg-white/[0.02] transition-colors">
@@ -514,7 +503,8 @@ export default function DevelopersPage() {
                                             </div>
                                         ))}
                                         <div className="text-center pt-2">
-                                            <a href="https://www.npmjs.com/package/nirium-mcp" target="_blank" rel="noopener noreferrer" className="text-[10px] font-black text-gray-500 hover:text-stellar-teal uppercase tracking-widest">{lang('+ 17 more tools in the package README ↗', '+ 17 herramientas más en el README del paquete ↗')}</a>
+                                            <a href="https://www.npmjs.com/package/nirium-mcp" target="_blank" rel="noopener noreferrer" className="text-[10px] font-black text-gray-500 hover:text-stellar-teal uppercase tracking-widest">{lang('+ 8 more tools in the package README ↗', '+ 8 herramientas más en el README del paquete ↗')}</a>
+                                            <a href="https://registry.modelcontextprotocol.io/?q=io.github.nirium-protocol%2Fnirium-mcp" target="_blank" rel="noopener noreferrer" className="block mt-2 text-[10px] font-black text-gray-500 hover:text-stellar-teal uppercase tracking-widest">{lang('In the official MCP Registry ↗', 'En el registro oficial de MCP ↗')}</a>
                                         </div>
                                     </div>
                                 </div>
@@ -537,7 +527,7 @@ export default function DevelopersPage() {
                                 className="mb-6 px-4 py-1.5 rounded-full bg-stellar-teal/10 border border-stellar-teal/30 flex items-center gap-2"
                             >
                                 <Activity className="w-3 h-3 text-stellar-teal animate-pulse" />
-                                <span className="text-[10px] font-black text-stellar-teal uppercase tracking-[0.2em]">{lang('25 tools in nirium-mcp 0.6.13', '25 herramientas en nirium-mcp 0.6.13')}</span>
+                                <span className="text-[10px] font-black text-stellar-teal uppercase tracking-[0.2em]">{lang('14 tools in nirium-mcp 0.8.0', '14 herramientas en nirium-mcp 0.8.0')}</span>
                             </motion.div>
                             
                             <h2 className="text-4xl sm:text-7xl font-black uppercase italic tracking-tighter text-white mb-6 leading-none">
@@ -600,6 +590,18 @@ export default function DevelopersPage() {
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                                 {[
                                     { 
+                                        cat: language === 'es' ? 'Audit Trail y Reporting' : 'Audit Trail & Reporting',
+                                        icon: Shield,
+                                        eps: [
+                                            { m: 'POST', p: '/api/audit/log', d: 'Anchor a record to IPFS, optionally agent-signed. Limit 20 per minute; since 21 Nov 2026 it also returns the exact document pinned (document)', de: 'Ancla un registro en IPFS, con firma opcional del agente. Límite 20 por minuto; desde el 21 nov 2026 devuelve también el documento exacto fijado (document)', s: 'PUBLIC' },
+                                            { m: 'GET', p: '/api/audit/info', d: 'Audit node metadata and limits', de: 'Datos y límites del nodo de auditoría', s: 'PUBLIC' },
+                                            { m: 'GET', p: '/api/reporting/summary', d: 'Summary by period and network', de: 'Resumen por periodo y red', s: 'PUBLIC' },
+                                            { m: 'GET', p: '/api/reporting/info', d: 'What Reporting exposes and its limits', de: 'Qué expone Reporting y sus límites', s: 'PUBLIC' },
+                                            { m: 'GET', p: '/api/reporting/export', d: 'Rows behind the summary, no CIDs', de: 'Filas detrás del resumen, sin CIDs', s: 'PUBLIC' },
+            { m: 'POST', p: '/api/audit/binding', d: 'Anchor a payer-signed receipt from Solana or Avalanche: a payment bound to its USDC transfer, or a policy decision. Since 27 Nov 2026', de: 'Ancla un recibo firmado por quien paga en Solana o Avalanche: un pago ligado a su transferencia de USDC, o una decisión de la política. Desde el 27 nov 2026', s: 'PUBLIC' },
+                                        ]
+                                    },
+                                    { 
                                         cat: language === 'es' ? 'Seguridad y Auth' : 'Auth & Security', 
                                         icon: Lock,
                                         eps: [
@@ -609,47 +611,11 @@ export default function DevelopersPage() {
                                             { m: 'POST', p: '/api/public/authenticate', d: 'Wallet-signature verification', de: 'Verificación con firma de wallet', s: 'PUBLIC' },
                                         ]
                                     },
-                                    { 
-                                        // Este loop es la demo de testnet (escanea y cotiza); el firmante real de
-                                        // Treasury en mainnet es otro proceso y no se controla desde aquí.
-                                        cat: language === 'es' ? 'Loop de escaneo (demo de testnet)' : 'Scan loop (testnet demo)',
-                                        icon: Cpu,
-                                        eps: [
-                                            { m: 'POST', p: '/api/loop/start', d: 'Start the scan loop', de: 'Arranca el loop de escaneo', s: 'KEY' },
-                                            { m: 'POST', p: '/api/loop/stop', d: 'Stop the scan loop', de: 'Detiene el loop de escaneo', s: 'KEY' },
-                                            { m: 'POST', p: '/api/execute', d: 'Run one strategy step', de: 'Corre un paso de estrategia', s: 'KEY' },
-                                            { m: 'GET', p: '/api/loop/status', d: 'Loop state and last decision', de: 'Estado del loop y última decisión', s: 'PUBLIC' },
-                                        ]
-                                    },
-                                    { 
-                                        cat: language === 'es' ? 'Audit Trail y Reporting' : 'Audit Trail & Reporting',
-                                        icon: Shield,
-                                        eps: [
-                                            { m: 'POST', p: '/api/audit/log', d: 'Anchor a record to IPFS, optionally agent-signed. Limit 20 per minute; since 21 Nov 2026 it also returns the exact document pinned (document)', de: 'Ancla un registro en IPFS, con firma opcional del agente. Límite 20 por minuto; desde el 21 nov 2026 devuelve también el documento exacto fijado (document)', s: 'PUBLIC' },
-                                            { m: 'GET', p: '/api/audit/info', d: 'Audit node metadata and limits', de: 'Datos y límites del nodo de auditoría', s: 'PUBLIC' },
-                                            { m: 'GET', p: '/api/reporting/summary', d: 'Summary by period and network', de: 'Resumen por periodo y red', s: 'PUBLIC' },
-                                            { m: 'GET', p: '/api/reporting/info', d: 'What Reporting exposes and its limits', de: 'Qué expone Reporting y sus límites', s: 'PUBLIC' },
-                                            { m: 'GET', p: '/api/reporting/export', d: 'Rows behind the summary, no CIDs', de: 'Filas detrás del resumen, sin CIDs', s: 'PUBLIC' },
-                                        ]
-                                    },
-                                    { 
-                                        cat: language === 'es' ? 'Datos de mercado' : 'Market data',
-                                        icon: TrendingUp,
-                                        eps: [
-                                            { m: 'GET', p: '/api/market', d: 'Market state and reference rates', de: 'Estado del mercado y tasas de referencia', s: 'KEY' },
-                                            { m: 'GET', p: '/api/tickers', d: 'CETES and Blend reference rates', de: 'Tasas de referencia de CETES y Blend', s: 'PUBLIC' },
-                                            { m: 'GET', p: '/api/strategies', d: 'Built-in strategy catalog (testnet)', de: 'Catálogo de estrategias incluidas (testnet)', s: 'PUBLIC' },
-                                            { m: 'GET', p: '/api/signals/recent', d: 'Recent signals from the scan loop (testnet)', de: 'Señales recientes del loop de escaneo (testnet)', s: 'PUBLIC' },
-                                        ]
-                                    },
                                     {
-                                        cat: language === 'es' ? 'Payouts y nodos' : 'Payouts & nodes',
+                                        cat: language === 'es' ? 'Nodos' : 'Nodes',
                                         icon: Send,
                                         eps: [
                                             { m: 'GET', p: '/api/nodes', d: 'Node catalog', de: 'Catálogo de nodos', s: 'PUBLIC' },
-                                            { m: 'POST', p: '/api/payroll/run', d: 'Build a batch payout (unsigned)', de: 'Arma una dispersión en lote (sin firmar)', s: 'KEY' },
-                                            { m: 'POST', p: '/api/payroll/submit', d: 'Broadcast a signed payout', de: 'Transmite una dispersión firmada', s: 'KEY' },
-                                            { m: 'POST', p: '/api/payroll/onboard', d: 'Self-signed USDC trustline', de: 'Trustline de USDC que firmas tú', s: 'KEY' },
                                         ]
                                     },
                                 ].map((group, gIdx) => (
@@ -721,8 +687,6 @@ export default function DevelopersPage() {
 
                         <div className="grid gap-4">
                             {[
-                                { name: 'NiriumVault', id: 'CDMFURE6MYROTA2A6DLD4TN2S4QTN64L2FZ2I2RY2AREONX6DUQOI2S2', desc_en: 'Vaults and agent delegation; supports a 2-of-3 pause, no cosigners registered yet', desc_es: 'Bóvedas y delegación a agentes; soporta pausa 2-de-3, sin cosignatarios registrados todavía' },
-                                { name: 'CETES (testnet)', id: 'CC72F57YTPX76HAA64JQOEGHQAPSADQWSY5DWVBR66JINPFDLNCQYHIC', desc_en: 'Etherfuse CETES token used by the testnet Treasury strategies', desc_es: 'Token CETES de Etherfuse que usan las estrategias de Treasury en testnet' },
                                 { name: 'USDC (testnet SAC)', id: 'CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA', desc_en: 'USDC the x402 endpoints charge on testnet', desc_es: 'USDC que cobran los endpoints x402 en testnet' },
                             ].map((contract) => (
                                 <div key={contract.name} className="p-5 sm:p-8 rounded-3xl border border-white/10 bg-black/40 backdrop-blur-md group hover:border-stellar-teal/40 transition-all min-w-0">
@@ -783,7 +747,6 @@ export default function DevelopersPage() {
                                 <div className="space-y-3 text-xs font-mono">
                                     {[
                                         { k: 'x402Settlements', d: lang('Mainnet payments - totals, distinct payers, each labeled internal/external', 'Pagos mainnet - totales, pagadores distintos, cada uno etiquetado interno/externo') },
-                                        { k: 'treasuryRebalances', d: lang('Treasury Node rebalance() calls, mainnet', 'Llamadas rebalance() del Treasury Node, mainnet') },
                                         { k: 'auditTrailAnchors', d: lang('IPFS anchor count from our own reporting API', 'Conteo de anclajes IPFS desde nuestra propia API de reportería') },
                                         { k: 'npm / pypi', d: lang('Download counts, read live from npmjs.org / pypistats.org', 'Descargas, leídas en vivo de npmjs.org / pypistats.org') },
                                         { k: 'externalMergedPRs', d: lang('PRs merged by maintainers we don’t control', 'PRs mergeadas por maintainers que no controlamos') },

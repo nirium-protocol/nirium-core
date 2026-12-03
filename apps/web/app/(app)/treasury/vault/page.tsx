@@ -148,10 +148,13 @@ export default function TreasuryVaultConsole() {
     const [acknowledged, setAcknowledged] = useState(false);
     // En mainnet el dueño decide a quién nombra encargado; el nodo no lo
     // rellena. No es que no podamos -el firmante existe y corre- es que el
-    // rebalanceo autónomo con dinero de terceros es invite-only mientras cierra
-    // la revisión legal, y rellenar el campo prometería un servicio que hoy no
+    // rebalanceo autónomo con dinero de terceros es invite-only mientras no haya
+    // una opinión legal por escrito, y rellenar el campo prometería un servicio que hoy no
     // se presta.
     const nodeFillsRole = network !== 'mainnet';
+    // 30-nov-2026 (decidido por Giovanny): Tesorería archivada. En todas las redes
+    // esta página solo sirve para salir: revisar, retirar y quitarle el rol a Nirium.
+    const exitOnly = true;
 
     // Bóvedas desplegadas desde ESTE navegador. No es un índice on-chain: el
     // factory no permite listar por manager sin recorrer las ~200 existentes.
@@ -296,7 +299,7 @@ export default function TreasuryVaultConsole() {
     };
 
     const deposit = async () => {
-        if (network === 'mainnet') { setError(lang('On mainnet, depositing from this page is invite-only until we have a written legal opinion.', 'En mainnet, depositar desde esta página es solo por invitación hasta tener una opinión legal por escrito.')); return; }
+        if (exitOnly) { setError(lang('Treasury is archived: depositing from this page is off. You can still check and withdraw.', 'Tesorería está archivada: depositar desde esta página está apagado. Todavía puedes revisar y retirar.')); return; }
         if (!vault?.vault) return;
         const stroops = toStroops(amount);
         if (!stroops) { setError(lang('Enter a positive amount.', 'Escribe un monto positivo.')); return; }
@@ -387,7 +390,7 @@ export default function TreasuryVaultConsole() {
     }, [network]);
 
     const deploy = async () => {
-        if (network === 'mainnet') { setError(lang('On mainnet, deploying a vault from this page is invite-only until we have a written legal opinion.', 'En mainnet, desplegar una bóveda desde esta página es solo por invitación hasta tener una opinión legal por escrito.')); return; }
+        if (exitOnly) { setError(lang('Treasury is archived: deploying a vault from this page is off.', 'Tesorería está archivada: desplegar una bóveda desde esta página está apagado.')); return; }
         if (!isConnected || !address) { await connect(); return; }
         setError(null); setDeployed(null);
         try {
@@ -560,13 +563,20 @@ export default function TreasuryVaultConsole() {
                         }`}>{network}</span>
                     </div>
                     <p className="text-white/55 text-sm leading-relaxed max-w-2xl">
-                        {network === 'mainnet'
+                        {exitOnly
                             ? lang(
-                                'Check or withdraw from a DeFindex vault you own. On mainnet, deploying and depositing here are invite-only. Nirium takes only the RebalanceManager role - it can move funds between the strategies inside your vault, and nothing else.',
-                                'Revisa o retira de una bóveda de DeFindex que es tuya. En mainnet, desplegar y depositar aquí es solo por invitación. Nirium toma únicamente el rol de RebalanceManager: puede mover fondos entre las estrategias de tu bóveda, y nada más.')
+                                'Treasury was discontinued on 30 Nov 2026. This page only checks a vault and withdraws from it.',
+                                'Tesorería se descontinuó el 30-nov-2026. Esta página solo revisa una bóveda y retira de ella.')
+                            : network === 'mainnet'
+                            ? lang(
+                                'Check or withdraw from a DeFindex vault you own. On mainnet, deploying and depositing here are paused. Nirium takes only the RebalanceManager role - it can move funds between the strategies inside your vault, and nothing else.',
+                                'Revisa o retira de una bóveda de DeFindex que es tuya. En mainnet, desplegar y depositar aquí está en pausa. Nirium toma únicamente el rol de RebalanceManager: puede mover fondos entre las estrategias de tu bóveda, y nada más.')
                             : lang(
                                 'Deploy a DeFindex vault that you own. Nirium takes only the RebalanceManager role - it can move funds between the strategies inside your vault, and nothing else.',
                                 'Despliega una bóveda de DeFindex que tú posees. Nirium toma únicamente el rol de RebalanceManager: puede mover fondos entre las estrategias de tu bóveda, y nada más.')}
+                    </p>
+                    <p className="mt-3 inline-block rounded-lg border border-stellar-yellow/25 bg-stellar-yellow/[0.05] px-3 py-1.5 text-xs text-stellar-yellow/90">
+                        {lang('Discontinued', 'Descontinuada')}
                     </p>
                 </header>
 
@@ -603,18 +613,32 @@ export default function TreasuryVaultConsole() {
                 )}
 
                 {/* Desplegar. 16-nov-2026 (decidido por Giovanny): en mainnet, desplegar y
-                    fondear desde este sitio es solo por invitación, igual que Payouts, hasta
+                    fondear desde este sitio está en pausa, igual que Payouts, hasta
                     tener una opinión legal por escrito. Retirar de una bóveda propia sigue
                     abierto siempre (política de jurisdicciones). Testnet sin cambios. */}
-                {network === 'mainnet' ? (
-                <section className="rounded-2xl border border-amber-400/25 bg-amber-400/[0.04] p-6 space-y-3">
-                    <h2 className="text-[10px] font-black uppercase tracking-[0.25em] text-amber-400/90">
-                        {lang('Mainnet · invite-only', 'Mainnet · solo por invitación')}
+                {exitOnly ? (
+                <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-3">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.25em] text-gray-500">
+                        {lang('Discontinued', 'Descontinuada')}
                     </h2>
                     <p className="text-sm text-white/70 leading-relaxed">
                         {lang(
-                            'On mainnet, deploying and funding a vault from this page is invite-only until we have a written legal opinion, the same as Payouts and autonomous rebalancing. On testnet everything stays open: switch to TEST in the menu to try it. If you already own a vault, you can always check it and withdraw below.',
-                            'En mainnet, desplegar y fondear una bóveda desde esta página es solo por invitación hasta tener una opinión legal por escrito, igual que Payouts y el rebalanceo autónomo. En testnet todo sigue abierto: cambia a TEST en el menú para probarlo. Si ya tienes una bóveda, siempre puedes revisarla y retirar abajo.')}
+                            'Treasury was tested only with the team\'s own funds and discontinued on 30 Nov 2026.',
+                            'Tesorería solo se probó con fondos del propio equipo y se descontinuó el 30-nov-2026.')}
+                    </p>
+                    <Link href="/treasury" className="inline-flex items-center gap-1 text-sm font-bold text-stellar-teal hover:underline">
+                        {lang('More →', 'Más →')}
+                    </Link>
+                </section>
+                ) : network === 'mainnet' ? (
+                <section className="rounded-2xl border border-amber-400/25 bg-amber-400/[0.04] p-6 space-y-3">
+                    <h2 className="text-[10px] font-black uppercase tracking-[0.25em] text-amber-400/90">
+                        {lang('Mainnet · paused', 'Mainnet · en pausa')}
+                    </h2>
+                    <p className="text-sm text-white/70 leading-relaxed">
+                        {lang(
+                            'On mainnet, deploying and funding a vault from this page is paused until we have a written legal opinion, as are Payouts and autonomous rebalancing. On testnet everything stays open: switch to TEST in the menu to try it. If you already own a vault, you can always check it and withdraw below.',
+                            'En mainnet, desplegar y fondear una bóveda desde esta página está en pausa hasta tener una opinión legal por escrito, igual que Payouts y el rebalanceo autónomo. En testnet todo sigue abierto: cambia a TEST en el menú para probarlo. Si ya tienes una bóveda, siempre puedes revisarla y retirar abajo.')}
                     </p>
                     <a
                         href="mailto:niriumprotocol@gmail.com?subject=Treasury%20on%20mainnet%20%E2%80%94%20request%20access"
@@ -676,8 +700,8 @@ export default function TreasuryVaultConsole() {
                         <div className="rounded-xl border border-amber-400/25 bg-amber-400/[0.05] p-4 space-y-3">
                             <p className="text-[11px] text-amber-400/90 leading-relaxed">
                                 {lang(
-                                    'This vault is yours end to end: name an address you control as RebalanceManager. Nirium\u2019s autonomous rebalancing on mainnet is invite-only until we have a written legal opinion - when it opens, you hand the role over with set_rebalance_manager, and you can take it back the same way.',
-                                    'Esta b\u00f3veda es tuya de punta a punta: pon una direcci\u00f3n tuya como RebalanceManager. El rebalanceo aut\u00f3nomo de Nirium en mainnet es solo por invitaci\u00f3n hasta tener una opini\u00f3n legal por escrito - cuando abra, le entregas el rol con set_rebalance_manager, y te lo puedes quedar de vuelta igual.')}
+                                    'This vault is yours end to end: name an address you control as RebalanceManager. Nirium\u2019s autonomous rebalancing on mainnet is paused until we have a written legal opinion - when it opens, you hand the role over with set_rebalance_manager, and you can take it back the same way.',
+                                    'Esta b\u00f3veda es tuya de punta a punta: pon una direcci\u00f3n tuya como RebalanceManager. El rebalanceo aut\u00f3nomo de Nirium en mainnet est\u00e1 en pausa hasta tener una opini\u00f3n legal por escrito - cuando abra, le entregas el rol con set_rebalance_manager, y te lo puedes quedar de vuelta igual.')}
                                 {" "}
                                 <a
                                     href="mailto:niriumprotocol@gmail.com?subject=Treasury%20autonomous%20rebalancing%20%E2%80%94%20request%20access"
@@ -752,7 +776,7 @@ export default function TreasuryVaultConsole() {
                 {/* Inspeccionar */}
                 <section className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 space-y-4">
                     <h2 className="text-[10px] font-black uppercase tracking-[0.25em] text-gray-500">
-                        {network === 'mainnet' ? lang('Check your vault or withdraw', 'Revisa tu bóveda o retira') : lang('2 · Verify, deposit and rebalance', '2 · Verifica, deposita y rebalancea')}
+                        {exitOnly || network === 'mainnet' ? lang('Check your vault or withdraw', 'Revisa tu bóveda o retira') : lang('2 · Verify, deposit and rebalance', '2 · Verifica, deposita y rebalancea')}
                     </h2>
                     <div className="flex gap-2">
                         <input value={lookup} onChange={(e) => setLookup(e.target.value)} spellCheck={false}
@@ -821,7 +845,20 @@ export default function TreasuryVaultConsole() {
                                 La misma puerta sirve para quitárnoslo: si el nodo
                                 pudiera nombrarse a sí mismo, "puedes botarnos"
                                 dejaría de ser cierto. */}
-                            {info?.role?.address
+                            {exitOnly && address
+                                && vault.roles.manager === address
+                                && vault.roles.rebalanceManager !== address && (
+                                <button
+                                    onClick={() => handOverRole(address)}
+                                    disabled={!!busy}
+                                    className="mt-3 w-full px-3 py-2 rounded-lg border border-white/15 text-white/80 text-[11px] font-bold hover:bg-white/5 disabled:opacity-40 transition-colors"
+                                >
+                                    {busy === 'role'
+                                        ? lang('Taking it back…', 'Recuperando…')
+                                        : lang('Take the rebalance role back (you sign)', 'Recuperar el rol de rebalanceo (firmas tú)')}
+                                </button>
+                            )}
+                            {!exitOnly && info?.role?.address
                                 && vault.roles.manager === address
                                 && vault.roles.rebalanceManager !== info.role.address && (
                                 <button
@@ -870,7 +907,7 @@ export default function TreasuryVaultConsole() {
                         hasta cargar una bóveda hacía que no se supiera que existen. */}
                     {!vault?.ok && (
                         <p className="text-[11px] text-white/35 leading-relaxed pt-2 border-t border-white/5">
-                            {network === 'mainnet'
+                            {exitOnly || network === 'mainnet'
                                 ? lang(
                                     'Paste the id of a vault you own in the box above to check it or withdraw.',
                                     'Pega el id de una bóveda tuya en el cuadro de arriba para revisarla o retirar.')
@@ -892,7 +929,7 @@ export default function TreasuryVaultConsole() {
 
                             {/* Decirlo ANTES de firmar. Sin saldo, el contrato
                                 responde Error(#10) enterrado en 10 eventos. */}
-                            {network !== 'mainnet' && vault.holderBalance !== undefined && (
+                            {!exitOnly && network !== 'mainnet' && vault.holderBalance !== undefined && (
                                 <div className={`rounded-xl border px-4 py-2.5 text-[11px] ${
                                     Number(vault.holderBalance) > 0
                                         ? 'border-white/10 bg-white/[0.02] text-white/50'
@@ -909,7 +946,7 @@ export default function TreasuryVaultConsole() {
                             )}
 
                             <div className="flex flex-wrap gap-2">
-                                {network !== 'mainnet' && (
+                                {!exitOnly && network !== 'mainnet' && (
                                 <button onClick={deposit} disabled={!acknowledged || !!busy}
                                     className="px-4 py-2 rounded-xl bg-stellar-teal/10 border border-stellar-teal/30 text-stellar-teal text-xs font-bold hover:bg-stellar-teal/20 disabled:opacity-40 transition-colors inline-flex items-center gap-2">
                                     {busy === 'deposit' && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
@@ -927,7 +964,7 @@ export default function TreasuryVaultConsole() {
                                     pudiera dispararlo, no sería autónomo. En testnet sí
                                     van, porque ahí el agente firma a demanda y esa ES la
                                     demostración. */}
-                                {network !== 'mainnet' && (
+                                {!exitOnly && network !== 'mainnet' && (
                                     <>
                                         <button onClick={() => runRebalance('Invest')} disabled={!!busy || !strategyOf(funds)}
                                             className="px-4 py-2 rounded-xl border border-white/15 text-xs font-bold text-white/70 hover:text-white hover:bg-white/5 disabled:opacity-40 transition-colors inline-flex items-center gap-2">
@@ -943,7 +980,7 @@ export default function TreasuryVaultConsole() {
                                 )}
                             </div>
 
-                            {network === 'mainnet' && vault?.autonomousRebalancing !== 'not-managed-by-nirium' && (
+                            {!exitOnly && network === 'mainnet' && vault?.autonomousRebalancing !== 'not-managed-by-nirium' && (
                                 <div className={`rounded-xl border p-4 text-[11px] leading-relaxed ${
                                     vault?.autonomousRebalancing === 'enabled'
                                         ? 'border-emerald-400/25 bg-emerald-400/[0.04] text-emerald-400/90'
@@ -951,12 +988,12 @@ export default function TreasuryVaultConsole() {
                                 }`}>
                                     {vault?.autonomousRebalancing === 'enabled'
                                         ? lang(
-                                            'Autonomous rebalancing is on for this vault. Nirium’s signer decides on its own every 10 minutes - there is no button here because if you could trigger it, it would not be autonomous.',
-                                            'El rebalanceo autónomo está encendido para esta bóveda. El firmante de Nirium decide por su cuenta cada 10 minutos - aquí no hay botón porque si pudieras dispararlo tú, no sería autónomo.')
+                                            'Autonomous rebalancing is on for this vault. Nirium’s signer decides on its own every 10 minutes - there is no button here because if you could trigger it, it would not be autonomous. The rebalancer has been paused on mainnet since 27 Nov 2026, so for now it makes no decisions.',
+                                            'El rebalanceo autónomo está encendido para esta bóveda. El firmante de Nirium decide por su cuenta cada 10 minutos - aquí no hay botón porque si pudieras dispararlo tú, no sería autónomo. El rebalanceador está en pausa en mainnet desde el 27-nov-2026, así que por ahora no toma decisiones.')
                                         : <>
                                             {lang(
-                                                'This vault names Nirium as rebalance manager, but autonomous rebalancing is not enabled for it - being named is not the same as being enabled. On mainnet it is invite-only until we have a written legal opinion, and enabling a vault takes a commit to the repository, with author and date.',
-                                                'Esta bóveda nombra a Nirium como rebalance manager, pero el rebalanceo autónomo no está habilitado para ella - nombrarnos no es lo mismo que habilitarla. En mainnet es invite-only hasta tener una opinión legal por escrito, y habilitar una bóveda requiere un commit al repositorio, con autor y fecha.')}
+                                                'This vault names Nirium as rebalance manager, but autonomous rebalancing is not enabled for it - being named is not the same as being enabled. On mainnet it is paused until we have a written legal opinion, and enabling a vault takes a commit to the repository, with author and date.',
+                                                'Esta bóveda nombra a Nirium como rebalance manager, pero el rebalanceo autónomo no está habilitado para ella - nombrarnos no es lo mismo que habilitarla. En mainnet está en pausa hasta tener una opinión legal por escrito, y habilitar una bóveda requiere un commit al repositorio, con autor y fecha.')}
                                             {" "}
                                             <a
                                                 href="mailto:niriumprotocol@gmail.com?subject=Treasury%20autonomous%20rebalancing%20%E2%80%94%20request%20access"
@@ -982,10 +1019,14 @@ export default function TreasuryVaultConsole() {
                             )}
 
                             <p className="text-[11px] text-white/40 leading-relaxed">
-                                {network === 'mainnet'
+                                {exitOnly
                                     ? lang(
-                                        'Withdraw moves your tokens from the vault back to your wallet, and you sign it. Depositing from this page on mainnet is invite-only until we have a written legal opinion.',
-                                        'Retirar mueve tus tokens de la bóveda de regreso a tu wallet, y lo firmas tú. Depositar desde esta página en mainnet es solo por invitación hasta tener una opinión legal por escrito.')
+                                        'Withdraw moves your tokens from the vault back to your wallet, and you sign it. Taking the rebalance role back removes Nirium from your vault; you sign that too.',
+                                        'Retirar mueve tus tokens de la bóveda de regreso a tu wallet, y lo firmas tú. Recuperar el rol de rebalanceo saca a Nirium de tu bóveda; eso también lo firmas tú.')
+                                    : network === 'mainnet'
+                                    ? lang(
+                                        'Withdraw moves your tokens from the vault back to your wallet, and you sign it. Depositing from this page on mainnet is paused until we have a written legal opinion.',
+                                        'Retirar mueve tus tokens de la bóveda de regreso a tu wallet, y lo firmas tú. Depositar desde esta página en mainnet está en pausa hasta tener una opinión legal por escrito.')
                                     : lang(
                                         'Deposit moves your tokens into the vault. Invest and Unwind (to the vault) are signed by the agent with its own key - and neither can send anything outside the vault.',
                                         'Depositar mueve tus tokens a la bóveda. Invertir y Sacar de la estrategia los firma el agente con su propia llave - y ninguno puede mandar nada fuera de la bóveda.')}
@@ -1013,15 +1054,19 @@ export default function TreasuryVaultConsole() {
                 <p className="text-[11px] text-white/30 leading-relaxed">
                     {/* Antes decía "no se dispara desde aquí" también en testnet, donde sí
                         están los botones Invertir / Sacar de la estrategia. */}
-                    {network === 'mainnet'
+                    {exitOnly
+                        ? lang(
+                            'Nobody rebalances vaults from this site anymore: the mainnet rebalancer is stopped and the testnet demo is off.',
+                            'Ya nadie rebalancea bóvedas desde este sitio: el rebalanceador de mainnet está detenido y la demo de testnet está apagada.')
+                        : network === 'mainnet'
                         ? lang(
                             'On mainnet, rebalancing is not triggered from here. It is called by the RebalanceManager - the agent, with its own key - and it can only move funds between the strategies already inside your vault.',
                             'En mainnet el rebalanceo no se dispara desde aquí. Lo llama el RebalanceManager - el agente, con su propia llave - y solo puede mover fondos entre las estrategias que ya están dentro de tu bóveda.')
                         : lang(
-                            'On testnet you can ask the agent to Invest or Unwind with the buttons above, to see it work. It signs with its own key and can only move funds between the vault and its strategy. On mainnet there is no button: the agent decides on its own, only on vaults where autonomous rebalancing is switched on, which on mainnet is invite-only.',
-                            'En testnet puedes pedirle al agente Invertir o Sacar de la estrategia con los botones de arriba, para verlo funcionar. Firma con su propia llave y solo puede mover fondos entre la bóveda y su estrategia. En mainnet no hay botón: el agente decide solo, únicamente en bóvedas donde el rebalanceo autónomo está encendido, y en mainnet eso es por invitación.')}{' '}
+                            'On testnet you can ask the agent to Invest or Unwind with the buttons above, to see it work. It signs with its own key and can only move funds between the vault and its strategy. On mainnet there is no button: the agent decides on its own, only on vaults where autonomous rebalancing is switched on, which on mainnet is paused.',
+                            'En testnet puedes pedirle al agente Invertir o Sacar de la estrategia con los botones de arriba, para verlo funcionar. Firma con su propia llave y solo puede mover fondos entre la bóveda y su estrategia. En mainnet no hay botón: el agente decide solo, únicamente en bóvedas donde el rebalanceo autónomo está encendido, y en mainnet eso está en pausa.')}{' '}
                     <Link href="/treasury" className="text-stellar-teal hover:underline">
-                        {lang('How the node works', 'Cómo funciona el nodo')}
+                        {lang('More', 'Más')}
                     </Link>
                 </p>
             </div>

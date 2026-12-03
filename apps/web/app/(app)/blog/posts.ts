@@ -10,14 +10,11 @@ export interface BlogPostMeta {
     readMinutes: number;
     /** Entries that live outside /blog/<slug> (21-nov-2026, NAV2: the workshop recap). */
     href?: string;
+    /** Kept for its own page (reachable by URL) but left out of the blog list and the sitemap. */
+    hidden?: boolean;
 }
 
 export const posts: BlogPostMeta[] = [
-    {
-        slug: "codigo-402-agentes-que-pagan",
-        date: "2026-11-06",
-        readMinutes: 4,
-    },
     {
         slug: "workshop-audit-trail-recap",
         date: "2026-10-30",
@@ -33,11 +30,6 @@ export const posts: BlogPostMeta[] = [
         slug: "x402-outage-verify-it-yourself",
         date: "2026-09-14",
         readMinutes: 6,
-    },
-    {
-        slug: "treasury-node-verify-it-yourself",
-        date: "2026-08-31",
-        readMinutes: 7,
     },
     {
         slug: "bbva-open-deal-room",

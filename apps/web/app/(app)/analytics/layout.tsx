@@ -2,8 +2,8 @@ import { pageMetadata } from "@/lib/pageMetadata";
 
 export const metadata = pageMetadata({
     path: "/analytics",
-    title: "Network Telemetry",
-    description: "Receipts, settlements and node activity on Stellar, with links to the transactions behind them. Panels with sample data are labeled.",
+    title: "Reporting",
+    description: "Payments, receipts and what you can download: public data from mainnet and testnet as CSV or JSON, with links to the transactions behind them.",
 });
 
 export default function AnalyticsLayout({ children }: { children: React.ReactNode }) {

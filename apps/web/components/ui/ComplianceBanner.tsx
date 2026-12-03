@@ -1,5 +1,5 @@
 'use client';
-import { Shield, CheckCircle, Heart } from 'lucide-react';
+import { Shield, CheckCircle } from 'lucide-react';
 import { useLanguage } from "@/context/LanguageContext";
 
 export function ComplianceBanner() {
@@ -19,7 +19,6 @@ export function ComplianceBanner() {
             <div className="grid grid-cols-2 gap-4">
                 {[
                     { label: t.common.non_custodial, icon: Shield, color: 'text-stellar-teal' },
-                    { label: t.common.scf_7, icon: Heart, color: 'text-pink-400' },
                 ].map((item, i) => (
                     <div key={i} className="flex items-center gap-2 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
                         <item.icon size={12} className={item.color} />

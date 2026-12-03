@@ -29,7 +29,7 @@ export default function NetworkSwitchModal({ open, onConfirm, onCancel }: Props)
 
     const rows: { label: string; testnet: React.ReactNode; mainnet: React.ReactNode }[] = [
         {
-            label: lang("Settlement - x402", "Liquidación - x402"),
+            label: lang("x402 payments", "Pagos x402"),
             testnet: yes,
             mainnet: (
                 <span className="text-[10px] font-bold text-emerald-400">
@@ -43,49 +43,9 @@ export default function NetworkSwitchModal({ open, onConfirm, onCancel }: Props)
             mainnet: yes,
         },
         {
-            label: lang("Reporting", "Reportería"),
+            label: lang("Reporting", "Reporting"),
             testnet: yes,
             mainnet: yes,
-        },
-        {
-            label: lang("Payouts - self-custody batch", "Payouts - lote sin custodia"),
-            testnet: (
-                <span className="text-[10px] font-bold text-white/50">
-                    {lang("open", "abierto")}
-                </span>
-            ),
-            mainnet: (
-                <span className="text-[10px] font-bold text-amber-400">
-                    {lang("invite-only", "por invitación")}
-                </span>
-            ),
-        },
-        {
-            label: lang(
-                "Treasury vault + autonomous rebalance",
-                "Vault de tesorería + rebalanceo autónomo"),
-            // "live 24/7" era una etiqueta fija, no una lectura: nada en este
-            // modal comprueba que el rebalanceador de testnet esté corriendo.
-            // "open" dice lo que sí es cierto: cualquiera puede usarlo.
-            // 21-nov-2026 (M1): en testnet no corre ningún rebalanceo autónomo; el botón
-            // Invertir/Sacar de la consola lo pide el dueño (requiere #238 desplegado).
-            testnet: (
-                <span className="text-[10px] font-bold text-white/50 leading-tight inline-block">
-                    {lang("deploy and deposit: open · rebalance: you ask for it", "desplegar y depositar: abierto · rebalanceo: lo pides tú")}
-                </span>
-            ),
-            // Dejó de ser "espera auditoría" el 5-ago: la tesorería autónoma
-            // está desplegada en mainnet sobre una bóveda DeFindex del cliente
-            // -contrato ajeno ya auditado- y lo que sigue esperando auditoría
-            // es NiriumVault, que es otra cosa. Decía "live", pero el propio
-            // sitio (docs.overview.network_scope, legal.disclaimer_full) dice
-            // que solo ha corrido con fondos del equipo: 4 rebalanceos el
-            // 6-ago-2026. "Desplegado" es lo que se puede respaldar.
-            mainnet: (
-                <span className="text-[10px] font-bold text-amber-400">
-                    {lang("deployed · invite-only", "desplegado · por invitación")}
-                </span>
-            ),
         },
         {
             // Antes "Agent signing key in the box": jerga, y en español quedaba
@@ -101,7 +61,7 @@ export default function NetworkSwitchModal({ open, onConfirm, onCancel }: Props)
             // de rebalanceo de DeFindex (fly.rebalancer.toml). Mismo ajuste que /security.
             mainnet: (
                 <span className="text-[10px] font-bold text-emerald-400 leading-tight inline-block">
-                    {lang("API: none · rebalancer: rebalance only", "API: ninguna · rebalanceador: solo rebalancea")}
+                    {lang("none", "ninguna")}
                 </span>
             ),
         },
@@ -127,8 +87,8 @@ export default function NetworkSwitchModal({ open, onConfirm, onCancel }: Props)
                 <div className="p-6 space-y-5">
                     <p className="text-sm text-white/60 leading-relaxed">
                         {lang(
-                            "You're about to point the console at real Stellar mainnet data. Settlement there moves real USDC, signed by your own wallet - Nirium never holds it. The autonomous treasury is deployed on mainnet over a DeFindex vault you own - invite-only until we have a written legal opinion. Nirium's own NiriumVault stays on testnet until an external audit.",
-                            "Estás por apuntar la consola a datos reales de Stellar mainnet. Ahí la liquidación mueve USDC real, firmado por tu propia wallet - Nirium nunca lo custodia. La tesorería autónoma está desplegada en mainnet sobre una bóveda DeFindex que tú posees - por invitación hasta tener una opinión legal por escrito. NiriumVault, el contrato propio de Nirium, se queda en testnet hasta una auditoría externa.")}
+                            "You're about to point the console at real Stellar mainnet data. There, x402 payments move real USDC: your own wallet signs and an independent facilitator settles. Nirium never holds it.",
+                            "Estás por apuntar la consola a datos reales de Stellar mainnet. Ahí los pagos x402 mueven USDC real: firma tu propia wallet y liquida un facilitador independiente. Nirium nunca lo custodia.")}
                     </p>
 
                     <div className="rounded-xl border border-white/10 overflow-hidden">
@@ -148,12 +108,6 @@ export default function NetworkSwitchModal({ open, onConfirm, onCancel }: Props)
                             </div>
                         ))}
                     </div>
-                    {/* 21-nov-2026 (M2): política v1.4 (451 en la API). */}
-                    <p className="text-[11px] text-white/50 leading-relaxed -mt-2">
-                        {lang(
-                            "On mainnet, Payouts and Treasury are not offered in the EEA, the United Kingdom or the United States; on testnet they are, as a demonstration.",
-                            "En mainnet, Payouts y Tesorería no se ofrecen en el EEE, el Reino Unido ni Estados Unidos; en testnet sí, como demostración.")}
-                    </p>
 
                     {/* El feed sale de una tabla de Supabase compartida por los dos
                         boxes, así que no se filtra por red - decirlo evita que un

@@ -8,8 +8,8 @@ import {
     LayoutDashboard, BarChart2,
     Shield, ShieldCheck, Code2, BookOpen,
     Menu, X, ChevronRight, ChevronDown, Activity, Zap, Globe, Mail,
-    Cpu, Send, Building2
-, KeyRound, Home, FileCheck
+    Cpu
+, KeyRound, Home, FileCheck, Network
 } from "lucide-react";
 import { useFreighter } from "@/hooks/useFreighter";
 import { usePollarBridge } from "@/context/PollarBridge";
@@ -33,28 +33,22 @@ export function AppSidebar({ onClose }: { onClose?: () => void }) {
         {
             label: "CORE",
             items: [
+                // 27-nov-2026: Audit Trail, Reporting y redes primero. 30-nov-2026: Tesorería y Payouts archivados.
                 { href: "/",                 label: t.nav.home,        icon: Home,            accent: "#3B82F6" },
                 { href: "/verify",           label: t.nav.verifyAudit, icon: FileCheck,       accent: "#10B981" },
-                { href: "/dashboard",        label: t.nav.dashboard,   icon: LayoutDashboard, accent: "#2DEBE8" },
-                { href: "/analytics",        label: t.nav.analytics,   icon: BarChart2,       accent: "#2DEBE8", badge: "BETA" },
-                { href: "/agents",           label: t.nav.agents,      icon: Cpu,             accent: "#FFD700" },
-                { href: "/payouts",          label: t.nav.payroll,     icon: Send,            accent: "#2DEBE8" },
-                { href: "/security",         label: t.nav.security,    icon: ShieldCheck,     accent: "#10B981" },
                 { href: "/compliance",       label: t.nav.compliance,  icon: Shield,          accent: "#2DEBE8" },
+                { href: "/analytics",        label: t.nav.analytics,   icon: BarChart2,       accent: "#2DEBE8" },
+                { href: "/chains",           label: t.nav.chains,      icon: Network,         accent: "#9945FF" },
+                { href: "/dashboard",        label: t.nav.dashboard,   icon: LayoutDashboard, accent: "#2DEBE8" },
+                { href: "/agents",           label: t.nav.agents,      icon: Cpu,             accent: "#FFD700" },
+                { href: "/security",         label: t.nav.security,    icon: ShieldCheck,     accent: "#10B981" },
+                { href: "/ecosystem",        label: t.nav.ecosystem,   icon: Network,         accent: "#9945FF" },
                 { href: "/stats",            label: t.nav.stats,       icon: Activity,        accent: "#10B981" },
             ]
         },
+        // 30-nov-2026: el grupo de Tesorería se quitó (Tesorería y Payouts archivados; /treasury es la página de archivo).
         {
-            label: "TREASURY",
-            items: [
-                { href: "/treasury",         label: t.nav.treasury,    icon: Building2,       accent: "#3B82F6" },
-                { href: "/treasury/vault",   label: t.nav.vault,       icon: ShieldCheck,     accent: "#2DEBE8" },
-                { href: "/treasury/builder", label: t.nav.builder,    icon: Zap,             accent: "#A78BFA", badge: "BETA" },
-                { href: "/ramp",             label: t.nav.ramp,        icon: Globe,           accent: "#EC4899" },
-            ]
-        },
-        {
-            label: "DEVELOPER",
+            label: t.nav.group_developer,
             items: [
                 { href: "/docs",             label: t.nav.docs,        icon: BookOpen,        accent: "#8B5CF6" },
                 { href: "/developers",       label: t.nav.developers,  icon: Code2,           accent: "#6366F1" },
@@ -139,7 +133,7 @@ export function AppSidebar({ onClose }: { onClose?: () => void }) {
             </nav>
 
             {/* 9-nov-2026: aquí había una lista de qué corre en cada red. El aviso de red de
-                arriba ya lo dice completo (Payouts y Treasury por invitación), así que
+                arriba ya lo dice completo (Payouts y Treasury en pausa), así que
                 queda solo el selector de red. */}
             <div className="px-3 pb-3 shrink-0">
                 <div className="flex flex-col gap-1.5 px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.06]">
@@ -262,7 +256,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="min-h-screen bg-black text-white flex">
             {/* Desktop sidebar. --banner-h = altura del aviso de red (TestnetBanner),
                 0 si está cerrado; sin sumarla, el aviso tapaba el logo al hacer scroll. */}
-            <div className="hidden lg:block w-64 shrink-0 sticky top-[calc(2.25rem_+_var(--banner-h,0px))] h-[calc(100vh_-_36px_-_var(--banner-h,0px))]">
+            <div className="hidden lg:block w-64 shrink-0 sticky top-[var(--banner-h,0px)] h-[calc(100vh_-_var(--banner-h,0px))]">
                 <AppSidebar />
             </div>
 
@@ -290,9 +284,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 )}
             </AnimatePresence>
 
-            {/* Content. pt-9 = la barra de mercado (fixed, 2.25rem); el body ya baja
-                --banner-h, pero no esa barra, y tapaba el borde de arriba de cada página. */}
-            <div className="flex-1 flex flex-col min-w-0 pt-9">
+            {/* Content. El body ya baja --banner-h; la barra de mercado se quitó el 1-dic-2026. */}
+            <div className="flex-1 flex flex-col min-w-0">
                 {/* Mobile top bar */}
                 <header className="lg:hidden sticky top-[var(--top-chrome)] z-20 flex items-center gap-3 px-4 py-3 bg-black/90 backdrop-blur-xl border-b border-white/[0.06]">
                     <button
@@ -309,7 +302,8 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
                 <main className="flex-1 overflow-auto">
                     {children}
-                    <Footer />
+                    {/* /chains is shared with programs on other chains and has its own footer. */}
+                    {pathname !== "/chains" && <Footer />}
                 </main>
             </div>
         </div>

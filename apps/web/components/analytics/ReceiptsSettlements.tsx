@@ -1,7 +1,7 @@
 "use client";
 
 /* Recibos, cobros y reporting (16-nov-2026). Va arriba en /dashboard y /analytics:
- * el producto que se pide en SCF #46 son los recibos, y antes estas páginas
+ * el producto principal son los recibos, y antes estas páginas
  * eran casi solo Treasury.
  *
  * Mismas fuentes que NodeActivity, sin backend nuevo:
@@ -219,10 +219,13 @@ export default function ReceiptsSettlements({ language, children }: { language: 
                 <Panel tag="Reporting" accent="bg-blue-500/10 text-blue-400 border-blue-500/20" title="Reporting">
                     <p className="text-[11px] text-gray-400 leading-snug">
                         {L(
-                            "Public, read-only summaries of payments, receipts and payout runs. The numbers on this page come from them, and anyone can query the same endpoints.",
-                            "Resúmenes públicos, de solo lectura, de pagos, recibos y lotes de pago. Los números de esta página salen de ahí, y cualquiera puede consultar los mismos endpoints.")}
+                            "Public, read-only summaries of payments and receipts. The numbers on this page come from them, and anyone can query the same endpoints.",
+                            "Resúmenes públicos, de solo lectura, de pagos y recibos. Los números de esta página salen de ahí, y cualquiera puede consultar los mismos endpoints.")}
                     </p>
                     <div className="flex flex-col gap-2">
+                        <LinkRow href="https://nirium-agent-mainnet.fly.dev/api/reporting/export?type=payments&format=csv&network=mainnet">{L("Download payments · CSV · mainnet", "Descargar pagos · CSV · mainnet")}</LinkRow>
+                        <LinkRow href="https://nirium-agent-mainnet.fly.dev/api/reporting/export?type=anchors&format=csv&network=mainnet">{L("Download receipts · CSV · mainnet", "Descargar recibos · CSV · mainnet")}</LinkRow>
+                        <LinkRow href="https://nirium-agent-mainnet.fly.dev/api/reporting/export?type=payments&format=json&network=mainnet">{L("The same as JSON", "Lo mismo en JSON")}</LinkRow>
                         <LinkRow href={summaryUrl("mainnet")}>{L("Summary API · mainnet", "API de resumen · mainnet")}</LinkRow>
                         <LinkRow href={summaryUrl("testnet")}>{L("Summary API · testnet", "API de resumen · testnet")}</LinkRow>
                         <LinkRow href="/stats">{L("Full breakdown on /stats", "Desglose completo en /stats")}</LinkRow>

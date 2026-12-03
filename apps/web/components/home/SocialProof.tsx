@@ -29,7 +29,7 @@ export default function SocialProof() {
     }, []);
 
     return (
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-white/50">
+        <div className="mt-6 flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1 text-xs text-white/50">
             {thousands !== null && (
                 <>
                     <Link href="/stats" className="text-stellar-teal/80 hover:text-stellar-teal underline underline-offset-2">
@@ -38,8 +38,6 @@ export default function SocialProof() {
                     <span aria-hidden="true">·</span>
                 </>
             )}
-            <span>2 SCF Instawards</span>
-            <span aria-hidden="true">·</span>
             <Link href="/stats" className="text-stellar-teal/80 hover:text-stellar-teal underline underline-offset-2">
                 {es ? "Uso en vivo: nirium.xyz/stats" : "Live usage: nirium.xyz/stats"}
             </Link>

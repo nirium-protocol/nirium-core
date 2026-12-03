@@ -7,8 +7,7 @@
 'use client';
 
 import Link from "next/link";
-import { ArrowRight, Building2, ChevronRight, FileCheck, Lock, TrendingUp } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { Building2, ChevronRight, FileCheck, Lock, TrendingUp } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
 export default function TreasuryPlainTerms() {
@@ -63,8 +62,8 @@ export default function TreasuryPlainTerms() {
                             </h3>
                             <p className="text-sm text-white/55 leading-relaxed">
                                 {lang(
-                                    'No. Once your vault has autonomous rebalancing turned on, it works like a standing order at your bank: "if the yield goes above X, invest; if it drops below Y, pull it back". The agent checks every 10 minutes and every move is a public transaction anyone can look up. On mainnet it is invite-only today.',
-                                    'No. Cuando tu bóveda tiene el rebalanceo autónomo encendido, funciona como una orden permanente en tu banco: "si el rendimiento sube de X, invierte; si baja de Y, sácalo". El agente revisa cada 10 minutos y cada movimiento es una transacción pública que cualquiera puede consultar. En mainnet hoy es por invitación.')}
+                                    'No. Once your vault has autonomous rebalancing turned on, it works like a standing order at your bank: "if the yield goes above X, invest; if it drops below Y, pull it back". The agent checks every 10 minutes and every move is a public transaction anyone can look up. On mainnet it is paused today.',
+                                    'No. Cuando tu bóveda tiene el rebalanceo autónomo encendido, funciona como una orden permanente en tu banco: "si el rendimiento sube de X, invierte; si baja de Y, sácalo". El agente revisa cada 10 minutos y cada movimiento es una transacción pública que cualquiera puede consultar. En mainnet hoy está en pausa.')}
                             </p>
                         </div>
                         <div className="p-6 rounded-xl border border-white/10 bg-black/40">
@@ -82,19 +81,7 @@ export default function TreasuryPlainTerms() {
                         </div>
                     </div>
 
-                    <div className="mt-10 text-center">
-                        <p className="text-sm text-white/40 max-w-lg mx-auto mb-5">
-                            {lang(
-                                "Curious what this looks like for your specific case? We'll walk you through it in plain language - no blockchain knowledge required on your end.",
-                                '¿Quieres ver cómo aplica esto a tu caso? Te lo explicamos en español llano - no necesitas saber nada de blockchain de tu lado.')}
-                        </p>
-                        <a href="mailto:niriumprotocol@gmail.com">
-                            <Button size="lg" variant="outline" className="border-white/20 hover:bg-white/5">
-                                {lang('Talk to us in plain terms', 'Habla con nosotros, sin jerga')}
-                                <ArrowRight className="ml-2 w-4 h-4" />
-                            </Button>
-                        </a>
-                    </div>
+                    {/* 27-nov-2026: sin botón de venta mientras Tesorería está guardada (por invitación). */}
                 </div>
             </section>
 
