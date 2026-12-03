@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         '/dashboard',
         '/docs',
         '/verify',
+        '/chains',
         '/ecosystem',
         '/stats',
         '/nirium-play',
@@ -24,8 +25,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         '/analytics',
         '/blog/audit-trail-verify-it-yourself',
         '/blog/bbva-open-deal-room',
-        '/blog/codigo-402-agentes-que-pagan',
-        '/blog/treasury-node-verify-it-yourself',
         '/blog/x402-outage-verify-it-yourself',
         '/workshop-audit-trail-recap',
         '/privacy',
@@ -38,13 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         '/developers',
         '/disclaimers',
         '/keys',
-        '/payouts',
         '/pricing',
-        '/ramp',
         '/security',
-        '/treasury',
-        '/treasury/builder',
-        '/treasury/vault',
     ].map((route) => {
         const changeFrequency: "daily" | "weekly" = route === '' || route === '/dashboard' || route === '/docs' ? 'daily' : 'weekly';
         return {

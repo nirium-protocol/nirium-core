@@ -125,17 +125,6 @@ interface StatsResponse {
         };
 }
 
-const INSTAWARDS = [
-    {
-        label: { en: 'Instaward #1', es: 'Instaward #1' },
-        hash: 'fd0f7469ae78b76ca5c4186cd7e1b24c081c407758a92cff3a56f376d01e91d1',
-    },
-    {
-        label: { en: 'Instaward #2', es: 'Instaward #2' },
-        hash: '7784ad6eb2b27ace75ce2fe4b7290fb1b8241da425331bfbda2e939b47759b7e',
-    },
-];
-
 function fmtDate(iso: string | null, lang: (en: string, es: string) => string): string {
     if (!iso) return lang('never', 'nunca');
     return new Date(iso).toLocaleDateString(lang('en-US', 'es-MX'), { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -259,8 +248,8 @@ export default function StatsClient({ initialData }: { initialData: StatsRespons
                     </h1>
                     <p className="mt-6 text-lg text-white/60 max-w-2xl">
                         {lang(
-                            'Every number below is fetched live when you load this page: from Horizon, npm, PyPI and GitHub, and, for Audit Trail and Payouts, from our own public reporting API (labeled on each card). No number is typed in by hand. Each card links to the exact query that produced it.',
-                            'Cada número de abajo se lee en vivo al cargar esta página: de Horizon, npm, PyPI y GitHub y, para Audit Trail y Payouts, de nuestra propia API pública de reporting (marcado en cada tarjeta). Ningún número se escribe a mano. Cada tarjeta enlaza a la consulta exacta que lo produjo.')}
+                            'Every number below is fetched live when you load this page: from Horizon, npm, PyPI and GitHub, and, for Audit Trail, from our own public reporting API (labeled on each card). No number is typed in by hand. Each card links to the exact query that produced it.',
+                            'Cada número de abajo se lee en vivo al cargar esta página: de Horizon, npm, PyPI y GitHub y, para Audit Trail, de nuestra propia API pública de reporting (marcado en cada tarjeta). Ningún número se escribe a mano. Cada tarjeta enlaza a la consulta exacta que lo produjo.')}
                     </p>
                     {/* 15-nov-2026: el bloque de testnet ya no depende del selector TEST/MAIN.
                         NetworkContext arranca en 'testnet' y luego lee la elección guardada, así que
@@ -345,18 +334,6 @@ export default function StatsClient({ initialData }: { initialData: StatsRespons
                                     }
                                 />
                                 <StatCard
-                                    label={lang('Treasury Node rebalances', 'Rebalanceos del Treasury Node')}
-                                    value={data?.treasuryRebalances ? rb.total : '-'}
-                                    sourceUrl={rb.explorer}
-                                    sourceLabel="stellar.expert"
-                                    footnote={
-                                        <span className="text-xs text-white/40">
-                                            {data?.treasuryRebalances && <>{lang('last', 'último')}: {fmtDate(rb.lastAt, lang)}</>}
-                                            <Stale f={F?.rebalances} lang={lang} />
-                                        </span>
-                                    }
-                                />
-                                <StatCard
                                     label={lang(`Audit Trail anchors - mainnet, since ${data.auditTrailAnchors.since}`, `Anclajes de Audit Trail - mainnet, desde ${data.auditTrailAnchors.since}`)}
                                     value={data.auditTrailAnchors.count ?? '-'}
                                     sourceUrl={data.auditTrailAnchors.source}
@@ -378,13 +355,6 @@ export default function StatsClient({ initialData }: { initialData: StatsRespons
                                             )}
                                         </span>
                                     }
-                                />
-                                <StatCard
-                                    label={lang(`Payouts runs, since ${data.payoutsSettledRuns.since}`, `Corridas de Payouts, desde ${data.payoutsSettledRuns.since}`)}
-                                    value={data.payoutsSettledRuns.count ?? '-'}
-                                    sourceUrl={data.payoutsSettledRuns.source}
-                                    sourceLabel={lang("Nirium's own live API", 'API propia de Nirium, en vivo')}
-                                    footnote={<span className="text-xs text-white/40">{lang('What the Payouts node registers (mainnet-labeled). Mainnet is invite-only.', 'Lo que el nodo de Payouts registra (etiquetado mainnet). Mainnet es solo por invitación.')}<Stale f={F?.reporting} lang={lang} /></span>}
                                 />
                                 <StatCard
                                     label={lang('Milestone releases via Trustless Work escrow (mainnet)', 'Liberaciones de milestone vía escrow de Trustless Work (mainnet)')}
@@ -834,26 +804,6 @@ export default function StatsClient({ initialData }: { initialData: StatsRespons
                         </section>
                     )}
 
-                    {/* DELIVERY HISTORY */}
-                    <section className="py-10 border-t border-white/5">
-                        <div className="max-w-5xl mx-auto px-6">
-                            <h2 className="text-xl font-bold mb-6">{lang('Delivery history', 'Historial de entrega')}</h2>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                {INSTAWARDS.map((iw) => (
-                                    <div
-                                        key={iw.hash}
-                                        className="rounded-xl border border-white/10 bg-white/[0.02] p-6 flex flex-col gap-2"
-                                    >
-                                        <span className="text-xs font-mono uppercase tracking-widest text-white/50">
-                                            {lang(iw.label.en, iw.label.es)} - Stellar Community Fund
-                                        </span>
-                                        <span className="text-sm font-mono text-white/70 break-all">{iw.hash}</span>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </section>
-
                     {/* METHODOLOGY */}
                     <section className="py-10 border-t border-white/5">
                         <div className="max-w-5xl mx-auto px-6">
@@ -866,11 +816,11 @@ export default function StatsClient({ initialData }: { initialData: StatsRespons
                                     anterior mientras se genera la nueva (medido: el snapshot del 8-nov traía
                                     datos de 11 h antes). La hora de generación siempre se muestra arriba. */}
                                 <li>{lang('Every metric is fetched server-side from its source, never hand-edited. The page is regenerated at most every 30 minutes; the first visit after a quiet period can get the previous version while a new one is built - the time it was generated is shown at the top.', 'Cada métrica se obtiene del lado del servidor desde su fuente, nunca se edita a mano. La página se regenera como máximo cada 30 minutos; la primera visita después de un rato sin tráfico puede recibir la versión anterior mientras se genera la nueva - arriba se muestra a qué hora se generó.')}</li>
-                                <li>{lang('x402 settlements and Treasury rebalances are counted directly from Horizon operations on the mainnet accounts - see the source link on each card.', 'Las liquidaciones x402 y los rebalanceos del Treasury se cuentan directo de las operaciones en Horizon sobre las cuentas de mainnet - ver el link de fuente en cada tarjeta.')}</li>
+                                <li>{lang('x402 settlements are counted directly from Horizon operations on the mainnet accounts - see the source link on each card.', 'Las liquidaciones x402 se cuentan directo de las operaciones en Horizon sobre las cuentas de mainnet - ver el link de fuente en cada tarjeta.')}</li>
                                 <li>{lang('GitHub-backed lists (external merged PRs, community contributions) are cached up to 1 hour to stay inside GitHub\u2019s unauthenticated rate limit. A request that fails is shown as a failure, never silently dropped.', 'Las listas que vienen de GitHub (PRs externos mergeados, contribuciones de la comunidad) se cachean hasta 1 hora para no pasarse del límite sin autenticación de GitHub. Una consulta que falla se muestra como falla, nunca se omite en silencio.')}</li>
                                 <li>{lang('Testnet activity has its own section, labeled TESTNET, right after the main mainnet block. It includes automated development and testing traffic, so it is never counted in the mainnet numbers.', 'La actividad de testnet tiene su propia sección, marcada TESTNET, justo después del bloque principal de mainnet. Incluye tráfico automatizado de desarrollo y pruebas, así que nunca se suma a los números de mainnet.')}</li>
                                 <li>{lang('Payers are read from the USDC transfer itself, not the transaction source (x402 routes every payment through a per-transaction facilitator account). A wallet counts as internal only with proof we hold its key, and as external only with its operator\u2019s own public statement; a third party\u2019s wallet that we coordinated and initially funded is listed apart as an integration test, not as an external payer. Who created or funded a wallet is never treated as proof of who controls it, and funding origin is disclosed.', 'Los pagadores se leen de la transferencia de USDC, no de la fuente de la transacción (x402 pasa cada pago por una cuenta de facilitador distinta). Una wallet cuenta como interna solo con prueba de que tenemos su llave, y como externa solo con declaración pública de su operador; la wallet de un tercero que coordinamos y fondeamos al inicio se lista aparte como prueba de integración, no como pagador externo. Quién creó o fondeó una wallet nunca se toma como prueba de quién la controla, y el origen del fondeo se revela.')}</li>
-                                <li>{lang('Audit Trail and Payouts figures come from Nirium\u2019s own public reporting API, filtered to mainnet-labeled rows only - older rows with no network label are disclosed, not counted. It is not an independent third party: the link on each card lets you call it yourself and see the raw response.', 'Las cifras de Audit Trail y Payouts vienen de la API pública de reportería de Nirium, filtradas a filas etiquetadas mainnet - las filas antiguas sin etiqueta de red se revelan, no se cuentan. No es un tercero independiente: el link de cada tarjeta te deja llamarla tú mismo y ver la respuesta cruda.')}</li>
+                                <li>{lang('Audit Trail figures come from Nirium\u2019s own public reporting API, filtered to mainnet-labeled rows only - older rows with no network label are disclosed, not counted. It is not an independent third party: the link on each card lets you call it yourself and see the raw response.', 'Las cifras de Audit Trail vienen de la API pública de reportería de Nirium, filtradas a filas etiquetadas mainnet - las filas antiguas sin etiqueta de red se revelan, no se cuentan. No es un tercero independiente: el link de cada tarjeta te deja llamarla tú mismo y ver la respuesta cruda.')}</li>
                                 <li>
                                     {lang('This page is server-rendered, so the numbers are already in the HTML a crawler sees - not behind a client-only fetch. Once a day, a snapshot of this exact data is committed, hashed and published at ', 'Esta página se renderiza en el servidor, así que los números ya están en el HTML que ve un crawler - no detrás de un fetch solo del cliente. Una vez al día se comitea, hashea y publica un snapshot de estos mismos datos en ')}
                                     <a href="/stats/history.json" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">/stats/history.json</a>

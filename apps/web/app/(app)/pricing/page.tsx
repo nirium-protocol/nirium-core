@@ -11,18 +11,14 @@ import { useLanguage } from "@/context/LanguageContext";
 type Feature = { en: string; es: string };
 
 const FEATURES_FREE: Feature[] = [
-    { en: 'Testnet vault (NiriumVault on Soroban)', es: 'Vault testnet (NiriumVault en Soroban)' },
     { en: 'Free API key: 10 requests/min and 100/day on keyed routes; anchoring and Reporting need no key today', es: 'API key gratis: 10 solicitudes/min y 100/día en rutas con key; anclar y Reporting hoy no piden key' },
     { en: 'Audit trail (SHA-256 · IPFS)',  es: 'Audit trail (SHA-256 · IPFS)' },
-    { en: 'Payouts node (batch disbursement)', es: 'Nodo de dispersiones (batch)' },
     { en: 'Package access (npm: nirium)',       es: 'Acceso al paquete (npm: nirium)' },
     { en: 'MCP server (Claude/Cursor)',       es: 'MCP server (Claude/Cursor)' },
     // Estas dos cobran donde existe la capacidad, no donde queda mejor en el
     // copy: la señal la produce el loop autónomo y la ejecución necesita una
     // llave firmante. El box de mainnet no tiene ninguna de las dos y responde
     // 501 sin cobrar, así que anunciarlas allá sería vender una puerta cerrada.
-    { en: 'x402 snapshot - $0.02 per call (factual loop data, not a recommendation)', es: 'Snapshot x402 - $0.02 por llamada (datos del loop, no una recomendación)' },
-    { en: 'x402 execute - $0.25 per call (execution needs a signing key; mainnet box holds none)', es: 'Execute x402 - $0.25 por llamada (ejecutar necesita llave firmante; el box de mainnet no tiene)' },
 ];
 
 const FEATURES_MAINNET: Feature[] = [
@@ -38,12 +34,9 @@ const FEATURES_MAINNET: Feature[] = [
     // pregunta de cualquiera que va a meter dinero en un contrato, y omitirla se
     // lee como que la salida está gated. El costo va medido, no adjetivado.
     // 9-nov-2026: fuera "~1.4 XLM, medido en mainnet": no se encontró la tx que lo respalde.
-    // Los 12.5 XLM son de NiriumVault en testnet (DEPLOYMENT_FEE en nirium_vault.rs).
-    { en: 'Treasury vault on DeFindex - deploy, deposit and withdraw, all with your own signature (deploying and depositing from this site are invite-only on mainnet until we have a written legal opinion); the vault is yours, Nirium can never withdraw from it, and you pay only the Stellar network fee, from your own wallet - Nirium charges nothing to deploy it', es: 'Bóveda de tesorería en DeFindex - desplegar, depositar y retirar, todo con tu propia firma (desplegar y depositar desde este sitio son solo por invitación en mainnet hasta tener una opinión legal por escrito); la bóveda es tuya, Nirium nunca puede retirar de ella, y solo pagas el fee de red de Stellar, desde tu propia wallet - Nirium no cobra nada por desplegarla' },
     // El precio de payouts dejó de ser por-destinatario: cobrar por pago procesado
     // es como cobra un procesador de pagos, y contradecía los propios términos.
     // Ahora es licencia mensual por capacidad - misma economía, otra forma jurídica.
-    { en: 'Batch payouts - monthly software licence by permitted volume ($99 up to 250 records/mo, $249 up to 1,000), never a per-payment charge and never a percentage of what you disburse; mainnet is private Beta, invite-only (early access: network fee only today)', es: 'Payouts en lote - licencia mensual de software por volumen permitido ($99 hasta 250 registros/mes, $249 hasta 1,000), nunca un cargo por pago ni un porcentaje de lo que dispersas; mainnet en Beta privada, solo por invitación (early access: hoy solo fee de red)' },
     { en: 'Audit anchoring - free during beta. Anchor hashes, not personal data: we can\'t guarantee anything is deleted from IPFS.', es: 'Anclaje de auditoría - gratis en beta. Ancla hashes, no datos personales: no podemos garantizar que algo se borre de IPFS.' },
     { en: 'Reporting API - free (read-only). Institutional format; what you file with a regulator remains yours to decide', es: 'API de reportería - gratis (lectura). Formato institucional; lo que presentes ante un regulador lo decides tú' },
     { en: 'Settled on-chain in USDC, per request', es: 'Liquidado on-chain en USDC, por request' },
@@ -52,31 +45,25 @@ const FEATURES_MAINNET: Feature[] = [
 
 const FEATURES_GROWTH: Feature[] = [
     { en: 'Everything in Free',                 es: 'Todo lo de Free' },
-    // Dos bóvedas distintas y hay que decirlo, o se lee como que la audit-gated
-    // ya está viva: NiriumVault es contrato nuestro y espera auditoría; la de
-    // DeFindex es contrato ajeno ya auditado y del cliente - por eso una puede
-    // ir a mainnet hoy y la otra no.
-    { en: 'Nirium’s own mainnet vault (planned, after an audit)', es: 'Vault propio de Nirium en mainnet (planeado, después de una auditoría)' },
-    { en: 'Treasury node - autonomously moves idle capital into the yield strategy and back out, on a DeFindex vault structured for you to own (early access, no cost during beta - invite-only on mainnet until there is a written legal opinion)', es: 'Nodo de tesorería - mueve solo el capital ocioso hacia la estrategia de rendimiento y de regreso, sobre una bóveda DeFindex pensada para que sea tuya (early access, sin costo durante la beta - solo por invitación en mainnet hasta tener una opinión legal por escrito)' },
     { en: 'Higher API rate limits, set per account', es: 'Límites de API más altos, definidos por cuenta' },
     { en: 'Institutional-format exports (CSV/JSON)', es: 'Exportes formato institucional (CSV/JSON)' },
     { en: 'IPFS anchoring (Pinata)',             es: 'Anclaje IPFS (Pinata)' },
     { en: 'x402 agentic payments',              es: 'Pagos agénticos x402' },
-    { en: 'Payouts / batch disbursement',       es: 'Dispersiones / pagos por lote' },
     { en: 'LCP legal layer (planned, switched off today)', es: 'Capa legal LCP (planeada, hoy apagada)' },
-    // 9-nov-2026: fuera "Cross-border USDC transfers" (ya lo cubre Payouts, no es
-    // otro producto) y "Canal Slack dedicado" (Nirium no tiene Slack; tiene Discord).
-    { en: 'CETES and USDC reference rates, attributed to their source', es: 'Tasas de referencia CETES y USDC, con su fuente' },
-    { en: 'Visual Strategy Builder (drag & drop; saves drafts, does not execute)', es: 'Strategy Builder visual (drag & drop; guarda borradores, no ejecuta)' },
     { en: 'Priority support (response time by agreement)', es: 'Soporte prioritario (tiempo de respuesta por acuerdo)' },
     { en: 'Dedicated channel on the Nirium Discord', es: 'Canal dedicado en el Discord de Nirium' },
+    // Dos bóvedas distintas y hay que decirlo, o se lee como que la audit-gated
+    // ya está viva: NiriumVault es contrato nuestro y espera auditoría; la de
+    // DeFindex es contrato ajeno ya auditado y del cliente - por eso una puede
+    // ir a mainnet hoy y la otra no.
+    // 9-nov-2026: fuera "Cross-border USDC transfers" (ya lo cubre Payouts, no es
+    // otro producto) y "Canal Slack dedicado" (Nirium no tiene Slack; tiene Discord).
 ];
 
 const FEATURES_ENTERPRISE: Feature[] = [
     { en: 'Everything in Growth',                           es: 'Todo lo de Growth' },
     { en: 'Volume API pricing',                              es: 'Precios por volumen de API' },
     { en: 'White-label option',                             es: 'Opción white-label' },
-    { en: 'Custom Soroban vault logic',                     es: 'Lógica de vault Soroban custom' },
     { en: 'Audit-readiness support',                        es: 'Soporte de preparación para auditorías' },
     { en: 'Support SLA by agreement',                       es: 'SLA de soporte por acuerdo' },
     { en: 'Custom integrations (ERP, Core Banking)',        es: 'Integraciones custom (ERP, Core Banking)' },
@@ -91,9 +78,7 @@ type ComparisonRow = {
 };
 
 const COMPARISON: ComparisonRow[] = [
-    { feature: { en: 'Treasury vault',   es: 'Bóveda de tesorería' }, free: { en: 'NiriumVault (testnet)', es: 'NiriumVault (testnet)' }, growth: { en: 'DeFindex (mainnet, invite-only)', es: 'DeFindex (mainnet, por invitación)' }, enterprise: 'Custom' },
     { feature: { en: 'API rate limit',   es: 'Límite de API'       }, free: { en: '10 req/min · 100/day (keyed routes)', es: '10 req/min · 100/día (rutas con key)' }, growth: { en: 'Higher, per account', es: 'Más alto, por cuenta' }, enterprise: { en: 'By agreement', es: 'Por acuerdo' } },
-    { feature: { en: 'Signing model',    es: 'Modelo de firma'     }, free: { en: 'Your key withdraws; the agent spends up to a cap you set (NiriumVault)', es: 'Tu llave retira; el agente gasta hasta un tope que tú fijas (NiriumVault)' }, growth: { en: 'Your keys + revocable rebalance role', es: 'Tus llaves + rol de rebalanceo revocable' }, enterprise: { en: 'Configurable', es: 'Configurable' } },
     { feature: { en: 'Institutional export',      es: 'Export institucional'        }, free: '✓', growth: '✓', enterprise: '✓' },
     { feature: { en: 'IPFS anchoring',   es: 'Anclaje IPFS'        }, free: { en: 'Free during beta', es: 'Gratis en beta' }, growth: '✓', enterprise: '✓' },
     { feature: { en: 'x402',             es: 'x402'             }, free: { en: 'Testnet', es: 'Testnet' }, growth: '✓', enterprise: '✓' },
@@ -131,8 +116,8 @@ export default function PricingPage() {
                     </h1>
                     <p className="mt-6 text-center text-lg text-white/60 max-w-2xl mx-auto">
                         {lang(
-                            'Start free. On mainnet you pay per request - your agent settles in USDC on-chain, no card needed.',
-                            'Empieza gratis. En mainnet pagas por request - tu agente liquida en USDC on-chain, sin tarjeta.')}
+                            'Start free. On mainnet you pay per request - your agent pays in USDC on-chain, no card needed.',
+                            'Empieza gratis. En mainnet pagas por request - tu agente paga en USDC on-chain, sin tarjeta.')}
                     </p>
                 </div>
             </section>
@@ -173,13 +158,15 @@ export default function PricingPage() {
                             <p className="mb-3 text-xs text-amber-400/80">
                                 {lang('MPP Charge: experimental, untested on mainnet - for paid access, use x402.', 'MPP Charge: experimental, sin probar en mainnet; para acceso pagado usa x402.')}
                             </p>
-                            <p className="mb-6 text-[11px] text-white/45 leading-relaxed">
+                            <details className="mb-6 text-[11px] text-white/45">
+                                <summary className="cursor-pointer text-white/55 hover:text-white/75">{lang('Dated corrections (MPP Charge)', 'Correcciones con fecha (MPP Charge)')}</summary>
+                            <p className="mt-2 text-[11px] text-white/45 leading-relaxed">
                                 <strong className="text-white/70">{lang('Update, 2026-10-04 (checked against the nirium 0.16.0 changelog that day):', 'Actualización, 2026-10-04 (verificado contra el changelog de nirium 0.16.0 ese día):')}</strong>{' '}
                                 {lang(
                                     'this card used to list MPP Charge as live on mainnet. That was wrong: MPP Charge has never been verified end to end against our hosted endpoints (the testnet one rejected the payment when tested on 2026-10-01; mainnet was never tested). Use x402 for paid access.',
                                     'esta tarjeta listaba MPP Charge como en vivo en mainnet. Era incorrecto: MPP Charge nunca se verificó de punta a punta contra nuestros endpoints alojados (el de testnet rechazó el pago al probarlo el 2026-10-01; el de mainnet nunca se probó). Usa x402 para acceso pagado.')}
                             </p>
-                            <p className="mb-6 -mt-4 text-[11px] text-white/45 leading-relaxed">
+                            <p className="mt-2 text-[11px] text-white/45 leading-relaxed">
                                 <strong className="text-white/70">{lang('Update, 2026-10-15 (checked against Horizon testnet that day):', 'Actualización, 2026-10-15 (verificado contra Horizon testnet ese día):')}</strong>{' '}
                                 {lang(
                                     'the note above no longer holds for testnet. MPP Charge was verified on testnet on 2026-10-15 with the nirium SDK, in pull and push mode, both settled:',
@@ -188,6 +175,7 @@ export default function PricingPage() {
                                 <a href="https://stellar.expert/explorer/testnet/tx/96d43d6f4cf38fbd3a4df2c2bb6625e650c0d0509184d86c1e42c7e6ebdf242c" target="_blank" rel="noopener noreferrer" className="underline hover:text-white/70">96d43d6f…</a>.{' '}
                                 {lang('These were internal tests, not customer usage. Mainnet is untested.', 'Fueron pruebas internas, no uso de clientes. Mainnet sigue sin probarse.')}
                             </p>
+                            </details>
                             <Link href="/developers">
                                 <Button variant="premium" className="w-full">
                                     {lang('Make your first paid call', 'Haz tu primera llamada pagada')}
@@ -238,7 +226,7 @@ export default function PricingPage() {
                                     {lang('+ x402 per call ($0.05 on mainnet)', '+ x402 por llamada ($0.05 en mainnet)')}
                                 </p>
                                 <p className="text-xs text-white/30 mt-1">
-                                    {lang('Software license - no % of capital', 'Licencia de software - sin % del capital')}
+                                    {lang('Software license', 'Licencia de software')}
                                 </p>
                                 <p className="text-xs text-white/30 mt-1">
                                     {lang('By agreement - there is no in-app billing yet', 'Por acuerdo - todavía no hay cobro dentro del sitio')}
@@ -302,14 +290,14 @@ export default function PricingPage() {
                             {
                                 label: lang('Nirium Software License', 'Licencia de Software Nirium'),
                                 rows: [
-                                    { who: lang('Platform fee (Growth)', 'Cuota plataforma (Growth)'), fee: '$299/mo', note: lang('Flat monthly - no % of capital', 'Mensual fijo - sin % del capital'), highlight: true, total: false },
+                                    { who: lang('Platform fee (Growth)', 'Cuota plataforma (Growth)'), fee: '$299/mo', note: lang('Flat monthly', 'Mensual fijo'), highlight: true, total: false },
                                     // Antes una sola fila lumpeaba "execution, market, signals" bajo un
                                     // rango $0.02-0.25 sin decir red - solo market corre en mainnet;
                                     // signals y execute son testnet-only por diseño (ver FEATURES_FREE
                                     // arriba). Separado en dos filas para que el fee no implique más
                                     // disponibilidad de la real.
-                                    { who: lang('x402 market state - mainnet', 'x402 market state - mainnet'), fee: '$0.05', note: lang('The only x402 endpoint that charges on mainnet (last settled payment 24 Nov 2026, our own test)', 'El único endpoint x402 que cobra en mainnet (último pago liquidado: 24 nov 2026, una prueba nuestra)'), highlight: false, total: false },
-                                    { who: lang('x402 snapshot + execute - testnet only', 'x402 snapshot + execute - solo testnet'), fee: '$0.02 / $0.25', note: lang('Need the autonomous loop / a signing key the mainnet box does not hold', 'Necesitan el loop autónomo / una llave firmante que el box de mainnet no tiene'), highlight: false, total: false },
+                                    { who: lang('x402 market state - mainnet', 'x402 market state - mainnet'), fee: '$0.05', note: lang('The x402 endpoint that charges on Stellar mainnet (last settled payment 24 Nov 2026, our own test)', 'El endpoint x402 que cobra en Stellar mainnet (último pago liquidado: 24 nov 2026, una prueba nuestra)'), highlight: false, total: false },
+                                    { who: lang('x402 market - Solana, Avalanche, Base and Arbitrum mainnet', 'x402 market - Solana, Avalanche, Base y Arbitrum mainnet'), fee: '$0.01', note: lang('Network data of each chain, per query; PayAI settles each payment', 'Datos de cada red, por consulta; PayAI liquida cada pago'), highlight: false, total: false },
                                 ],
                             },
                             {
@@ -318,8 +306,6 @@ export default function PricingPage() {
                                 // terceros reales son Etherfuse, DeFindex y la red.
                                 label: lang('Third-party costs (not Nirium)', 'Costos de terceros (no Nirium)'),
                                 rows: [
-                                    { who: lang('Etherfuse (CETES issuance and redemption)', 'Etherfuse (emisión y canje de CETES)'), fee: 'etherfuse.com', feeLink: 'https://etherfuse.com', note: lang('Charged by Etherfuse under its own terms - Nirium does not receive or manage this fee', 'Lo cobra Etherfuse con sus propios términos - Nirium no recibe ni administra ese cobro'), highlight: false, total: false },
-                                    { who: lang('DeFindex vault fee', 'Comisión de la bóveda DeFindex'), fee: lang('Set by the vault owner', 'La fija el dueño de la bóveda'), note: lang('0 on our evidence vault; DeFindex takes half of whatever the vault fee is', '0 en nuestra bóveda de evidencia; DeFindex se queda la mitad de lo que sea esa comisión'), highlight: false, total: false },
                                     { who: lang('Stellar network (gas)', 'Red Stellar (gas)'), fee: '<$0.01', note: lang('Per transaction', 'Por transacción'), highlight: false, total: false },
                                 ],
                             },
@@ -393,22 +379,16 @@ export default function PricingPage() {
                     <div className="mt-10 space-y-4">
                         {[
                             {
-                                q: lang('Why flat pricing instead of % of capital?', '¿Por qué precio fijo y no % del capital?'),
+                                q: lang('Why a flat price?', '¿Por qué un precio fijo?'),
                                 a: lang(
-                                    'Nirium is software, not a fund manager: we charge for the software, never a share of your money. Any cost tied to the assets themselves (issuing or redeeming CETES, a vault fee, network fees) is charged by that third party under its own terms, not by us.',
-                                    'Nirium es software, no una administradora de fondos: cobramos por el software, nunca una parte de tu dinero. Cualquier costo ligado a los activos (emitir o canjear CETES, la comisión de una bóveda, el fee de red) lo cobra ese tercero con sus propios términos, no nosotros.'),
+                                    'Nirium is software: we charge for the software, never a share of your payments. Network fees are charged by each network, not by us.',
+                                    'Nirium es software: cobramos por el software, nunca una parte de tus pagos. El fee de red lo cobra cada red, no nosotros.'),
                             },
                             {
                                 q: lang('What is on mainnet today and how is it billed?', '¿Qué está en mainnet hoy y cómo se cobra?'),
                                 a: lang(
-                                    "Settlement (x402), audit anchoring and reporting run on Stellar mainnet now. MPP Charge is experimental and untested on mainnet; for paid access, use x402. Of the three x402 premium endpoints, only market state ($0.05) actually runs on mainnet - it only reads public rate data, so it needs neither a live signal loop nor a signing key. Snapshot signals ($0.02) and strategy execution ($0.25) run on testnet only, by design: signals need the autonomous loop, which does not run on the mainnet box (receive-only), and execution needs a signing key the mainnet box deliberately does not hold. Every mainnet call settles on-chain before the response - every payment is a verifiable transaction. Audit anchoring is free during beta; the reporting API is free read-only.",
-                                    'La liquidación (x402), el anclaje de auditoría y la reportería ya corren en Stellar mainnet. MPP Charge es experimental y no se ha probado en mainnet; para acceso pagado usa x402. De los tres endpoints premium x402, solo el market state ($0.05) corre de verdad en mainnet - solo lee datos públicos de tasas, así que no necesita ni el loop de señales ni una llave firmante. El snapshot de señales ($0.02) y la ejecución de estrategia ($0.25) corren solo en testnet, por diseño: las señales necesitan el loop autónomo, que no corre en el box de mainnet (receive-only), y la ejecución necesita una llave firmante que el box de mainnet deliberadamente no tiene. Cada llamada en mainnet liquida on-chain antes de responder - cada pago es una transacción verificable. El anclaje de auditoría es gratis en beta; el API de reportería es gratis en lectura.'),
-                            },
-                            {
-                                q: lang('What does the treasury node cost?', '¿Cuánto cuesta el nodo de tesorería?'),
-                                a: lang(
-                                    'On mainnet the vault is a DeFindex vault you own: deploying it pays nothing to Nirium, only the Stellar network fee, from your own wallet - the vault is yours from the first block. On mainnet, deploying and depositing through Nirium (this site or the API) is invite-only; withdrawing from your vault is always open. On testnet, creating a vault with NiriumVault, our own proof-of-concept contract, charges 12.5 testnet XLM that go to Nirium’s testnet treasury; testnet XLM has no value. Autonomous rebalancing is early access and carries no cost during the beta. On mainnet it is invite-only, and not because of a technical limit: the signer runs, but whether rebalancing someone else’s vault is regulated activity is an open question with no written legal opinion yet, so we do not open it before there is one. The vault fee is set by you as the vault owner; on our evidence vault it is 0, and DeFindex takes half of whatever that fee is, so today nobody takes a cut of the yield. Nirium never takes a percentage of your capital.',
-                                    'En mainnet la bóveda es una bóveda de DeFindex que es tuya: desplegarla no le paga nada a Nirium, solo el fee de red de Stellar, desde tu propia wallet - la bóveda es tuya desde el primer bloque. En mainnet, desplegar y depositar a través de Nirium (este sitio o la API) es solo por invitación; retirar de tu bóveda siempre está abierto. En testnet, crear una bóveda con NiriumVault, nuestro contrato de prueba de concepto, cobra 12.5 XLM de testnet que van a la tesorería de testnet de Nirium; el XLM de testnet no tiene valor. El rebalanceo autónomo es early access y no tiene costo durante la beta. En mainnet es solo por invitación, y no por un límite técnico: el firmante corre, pero si reacomodar la bóveda de otra persona es actividad regulada es una pregunta abierta, todavía sin opinión legal por escrito, así que no lo abrimos antes de tenerla. La comisión de la bóveda la fijas tú como dueño; en nuestra bóveda de evidencia es 0, y DeFindex se queda la mitad de esa comisión, así que hoy nadie se lleva una parte del rendimiento. Nirium nunca cobra un porcentaje de tu capital.'),
+                                    "Charging for Nirium's own x402 endpoints, audit anchoring and reporting run on Stellar mainnet now. MPP Charge is experimental and untested on mainnet; for paid access, use x402. On Stellar mainnet, the x402 endpoint that charges is market state ($0.05); it returns public or fixed reference data. On Solana, Avalanche, Base and Arbitrum mainnet, Nirium's markets charge $0.01 per query. Every paid mainnet call settles on-chain, through an independent facilitator, before the response - every payment is a verifiable transaction. Audit anchoring is free during beta; the reporting API is free read-only.",
+                                    'El cobro de los endpoints x402 propios de Nirium, el anclaje de auditoría y Reporting ya corren en Stellar mainnet. MPP Charge es experimental y no se ha probado en mainnet; para acceso pagado usa x402. En Stellar mainnet, el endpoint x402 que cobra es market state ($0.05); devuelve datos públicos o fijos de referencia. En Solana, Avalanche, Base y Arbitrum mainnet, los markets de Nirium cobran $0.01 por consulta. Cada llamada pagada en mainnet se liquida on-chain, a través de un facilitador independiente, antes de responder - cada pago es una transacción verificable. El anclaje de auditoría es gratis en beta; el API de reportería es gratis en lectura.'),
                             },
                             {
                                 q: lang('How do I pay $0.05 if there is no card on file?', '¿Cómo pago $0.05 si no hay tarjeta?'),
@@ -425,33 +405,10 @@ export default function PricingPage() {
                                     'Paga tu agente, no tu equipo de finanzas: el API responde 402, el SDK firma un pago USDC desde tu wallet, el facilitador lo liquida on-chain (fees de red patrocinados) y el API responde. Un request, un pago, un recibo. Esa llamada de $0.05 es market state - el endpoint que de verdad corre en mainnet. Para probarlo sin gastar, el mismo endpoint de market state también corre en testnet con USDC de faucet.'),
                             },
                             {
-                                q: lang('When does the treasury vault reach mainnet?', '¿Cuándo llega el vault de tesorería a mainnet?'),
-                                // 21-nov-2026 (PRC3): "ya auditadas" iba sin fuente.
-                                a: (
-                                    <>
-                                        {lang(
-                                            'NiriumVault, Nirium’s own vault contract, stays on testnet until it clears a formal external Soroban audit - by design, not by limitation. Treasury rebalancing on mainnet runs over DeFindex vaults (third-party, ',
-                                            'NiriumVault, el contrato de bóveda propio de Nirium, permanece en testnet hasta pasar una auditoría externa formal de Soroban - por diseño, no por limitación. El rebalanceo de tesorería en mainnet corre sobre bóvedas de DeFindex (de terceros, ')}
-                                        <a href="https://github.com/paltalabs/defindex/blob/main/audits/2025_03_18_ottersec_defindex_audit.pdf" target="_blank" rel="noopener noreferrer" className="text-stellar-teal hover:underline">
-                                            {lang('audited by OtterSec, March 2025', 'auditadas por OtterSec, marzo de 2025')}
-                                        </a>
-                                        {lang(
-                                            '), invite-only. The non-custodial nodes above did not need that gate because they never hold funds.',
-                                            '), solo por invitación. Los nodos no custodiales de arriba no requieren esa compuerta porque nunca custodian fondos.')}
-                                    </>
-                                ),
-                            },
-                            {
                                 q: lang('Does Nirium custody my funds?', '¿Nirium custodia mis fondos?'),
                                 a: lang(
-                                    "No. Nirium never holds your keys and cannot withdraw your funds. The only role it can hold on your vault moves funds, or swaps them, inside that same vault - never out of it - and you can revoke it at any time.",
-                                    'No. Nirium nunca tiene tus llaves y no puede retirar tus fondos. El único rol que puede tener en tu bóveda mueve fondos, o hace swaps, dentro de esa misma bóveda - nunca hacia afuera - y puedes revocarlo cuando quieras.'),
-                            },
-                            {
-                                q: lang('Who charges the financial commissions?', '¿Quién cobra las comisiones financieras?'),
-                                a: lang(
-                                    'The third party that provides each asset or protocol, under its own terms: Etherfuse for issuing and redeeming tokenized CETES (see etherfuse.com), DeFindex and the vault owner for the vault fee, and the Stellar network for transaction fees. Nirium only charges software license fees, plus per-request x402 charges in USDC for its own API.',
-                                    'El tercero que da cada activo o protocolo, con sus propios términos: Etherfuse por emitir y canjear CETES tokenizados (ver etherfuse.com), DeFindex y el dueño de la bóveda por la comisión de la bóveda, y la red Stellar por el fee de cada transacción. Nirium solo cobra licencias de software, más cargos x402 por request en USDC por su propia API.'),
+                                    'No. Nirium never holds your keys or your funds. An x402 payment settles from the payer straight to the seller through an independent facilitator, and a receipt is a signed record of a payment, not the payment itself.',
+                                    'No. Nirium nunca tiene tus llaves ni tus fondos. Un pago x402 se liquida directo del pagador al vendedor a través de un facilitador independiente, y un recibo es un registro firmado de un pago, no el pago.'),
                             },
                             {
                                 q: lang('Are there volume discounts?', '¿Hay descuentos por volumen?'),
@@ -477,9 +434,9 @@ export default function PricingPage() {
                             <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
                             <p className="text-sm text-white/70 leading-relaxed">
                                 {language === 'es' ? (
-                                    <>La liquidación x402, el anclaje de auditoría y los reportes corren en <strong>Stellar Mainnet</strong>; NiriumVault y algunas funciones siguen solo en testnet. Los precios son indicativos y pueden cambiar. La tasa de CETES que muestra el sitio es un valor de referencia fijo (12-nov-2026), no una lectura en vivo ni una garantía de Nirium. No es asesoría financiera.</>
+                                    <>El cobro x402 de Nirium, el anclaje de auditoría y Reporting corren en <strong>Stellar Mainnet</strong>. Los precios son indicativos y pueden cambiar. No es asesoría financiera.</>
                                 ) : (
-                                    <>x402 settlement, audit anchoring and reporting run on <strong>Stellar Mainnet</strong>; NiriumVault and some features are still testnet-only. Prices are indicative and may change. The CETES rate shown on the site is a fixed reference value (12 Nov 2026), not a live reading or a Nirium guarantee. Not financial advice.</>
+                                    <>Nirium's x402 charging, audit anchoring and reporting run on <strong>Stellar Mainnet</strong>. Prices are indicative and may change. Not financial advice.</>
                                 )}
                             </p>
                         </div>

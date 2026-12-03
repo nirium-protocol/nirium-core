@@ -48,7 +48,7 @@ export default function BlogPage() {
                 </motion.div>
 
                 <div className="flex flex-col gap-5">
-                    {posts.map((post, i) => {
+                    {posts.filter((p) => !p.hidden).map((post, i) => {
                         const meta = (t.blog.posts as Record<string, any>)[post.slug];
                         if (!meta) return null;
                         return (

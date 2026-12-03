@@ -13,7 +13,7 @@ import {
 import { useLanguage } from '@/context/LanguageContext';
 import {
     extractCid, checkRecordIntegrity, declaredNetwork, explorerTxUrl, explorerAccountUrl, checkSignerAccount,
-    rawGatewayUrl, formatAnchoredAtUtc,
+    rawGatewayUrl, formatAnchoredAtUtc, hashRecord,
     type AnchoredDoc, type RecordCheck, type SignerAccount,
 } from '@/lib/auditVerify';
 import { receiptCid } from '@/lib/receiptCid';
@@ -55,13 +55,29 @@ const EXAMPLE_GROUPS: { id: ExampleGroup; items: { label: ExampleLabel; cid: str
     ] },
 ];
 
-type Phase = 'idle' | 'searching' | 'found' | 'error_invalid' | 'error_not_found' | 'error_not_audit_doc' | 'error_generic' | 'error_cid_mismatch';
+type Phase = 'idle' | 'searching' | 'found' | 'other_chain' | 'error_invalid' | 'error_not_found' | 'error_not_audit_doc' | 'error_generic' | 'error_cid_mismatch';
 // 'match': el CIDv0 recalculado en el navegador es el CID pedido. 'unsupported': no se pudo
 // recalcular aquí (CIDv1, o más de un bloque de 256 KiB); se remite a la CLI.
 type CidCheck = 'match' | 'unsupported';
 type AttestationState = 'checking' | 'valid' | 'invalid' | 'none' | 'error';
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Receipts and transactions from the other chains Nirium runs on are checked on that chain's own page,
+// nirium.xyz/solana or nirium.xyz/avalanche, with that chain's verifier.
+type OtherChain = { chain: 'solana' | 'avalanche'; q: string };
+const OTHER_CHAIN_NAME = { solana: 'Solana', avalanche: 'Avalanche' } as const;
+function chainOfNetwork(network: unknown): OtherChain['chain'] | null {
+    if (typeof network !== 'string') return null;
+    if (network.startsWith('solana:')) return 'solana';
+    if (network === 'eip155:43114' || network === 'eip155:43113') return 'avalanche';
+    return null;
+}
+function chainOfInput(raw: string): OtherChain['chain'] | null {
+    if (/^0x[0-9a-fA-F]{64}$/.test(raw)) return 'avalanche'; // an EVM transaction hash
+    if (/^[1-9A-HJ-NP-Za-km-z]{86,88}$/.test(raw)) return 'solana'; // a Solana transaction signature
+    return null;
+}
 
 function VerifyContent() {
     const { t, language } = useLanguage();
@@ -78,6 +94,7 @@ function VerifyContent() {
     const [cidCheck, setCidCheck] = useState<CidCheck | null>(null);
     const [attestation, setAttestation] = useState<AttestationState>('none');
     const [signerAccount, setSignerAccount] = useState<SignerAccount>('unknown');
+    const [otherChain, setOtherChain] = useState<OtherChain | null>(null);
     const [copiedField, setCopiedField] = useState<string | null>(null);
     // Comparar un anclaje de solo hash con la evidencia original (9-nov-2026).
     // El archivo se lee y se hashea EN EL NAVEGADOR (crypto.subtle); nunca se sube.
@@ -153,6 +170,12 @@ function VerifyContent() {
                 setPhase('error_not_audit_doc');
                 return;
             }
+            const other = chainOfNetwork(data?.network ?? data?.record?.payment?.network ?? data?.record?.intent?.network);
+            if (other) {
+                setOtherChain({ chain: other, q: targetCid });
+                setPhase('other_chain');
+                return;
+            }
             if (!data || typeof data.content_sha256 !== 'string') {
                 setPhase('error_not_audit_doc');
                 return;
@@ -210,6 +233,13 @@ function VerifyContent() {
     };
 
     const startLookup = (raw: string) => {
+        setOtherChain(null);
+        const inputChain = chainOfInput(raw.trim());
+        if (inputChain) {
+            setOtherChain({ chain: inputChain, q: raw.trim() });
+            setPhase('other_chain');
+            return;
+        }
         const extracted = extractCid(raw);
         if (!extracted) {
             setPhase('error_invalid');
@@ -271,6 +301,52 @@ function VerifyContent() {
     // null = el documento no declara red: se dice, no se asume testnet.
     const network = declaredNetwork(doc?.network);
 
+
+    const examples = (
+                <div id="examples" className="mb-8 -mt-2 space-y-4 scroll-mt-48">
+                    <p className="text-center text-xs text-gray-500">
+                        {tv.example_intro}{' '}
+                        <Link href="/docs#quickstart" className="text-emerald-400 hover:text-emerald-300 transition-colors">
+                            {tv.example_anchor_link}
+                        </Link>
+                        {' '}{tv.example_guide_suffix}
+                    </p>
+                    <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+                        {EXAMPLE_GROUPS.map((group) => (
+                            <div key={group.id} data-testid={`examples-${group.id}`} className="space-y-2 min-w-0">
+                                <h3 className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">{tv.example_groups[group.id].title}</h3>
+                                <div className="flex flex-wrap gap-2">
+                                    {group.items.map((ex) => (
+                                        <button
+                                            key={ex.cid}
+                                            type="button"
+                                            onClick={() => { setCidInput(ex.cid); startLookup(ex.cid); document.getElementById('verify-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
+                                            disabled={isSearching}
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold rounded-lg text-left transition-all disabled:opacity-40"
+                                        >
+                                            <Sparkles className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
+                                            {tv.example_labels[ex.label]}
+                                        </button>
+                                    ))}
+                                </div>
+                                <p className="text-[11px] text-gray-500 leading-relaxed">{tv.example_groups[group.id].note}</p>
+                                {group.items.some((ex) => ex.href) && (
+                                    <p className="text-[11px] text-gray-600">
+                                        {group.items.filter((ex) => ex.href).map((ex, i) => (
+                                            <span key={ex.cid}>
+                                                {i > 0 && ' · '}
+                                                <a href={ex.href} target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:text-emerald-300 transition-colors">
+                                                    {ex.label === 'notice' ? tv.example_notice_link : `${tv.example_code_prefix} ${tv.example_labels[ex.label]}`}
+                                                </a>
+                                            </span>
+                                        ))}
+                                    </p>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+    );
     return (
         <main className="min-h-screen pt-8 pb-24 relative bg-black">
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-gradient-to-b from-emerald-500/5 to-transparent pointer-events-none" />
@@ -333,49 +409,13 @@ function VerifyContent() {
                     </div>
                 </motion.form>
 
-                <div id="examples" className="mb-8 -mt-2 space-y-4 scroll-mt-48">
-                    <p className="text-center text-xs text-gray-500">
-                        {tv.example_intro}{' '}
-                        <Link href="/docs#quickstart" className="text-emerald-400 hover:text-emerald-300 transition-colors">
-                            {tv.example_anchor_link}
-                        </Link>
-                        {' '}{tv.example_guide_suffix}
-                    </p>
-                    <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-                        {EXAMPLE_GROUPS.map((group) => (
-                            <div key={group.id} data-testid={`examples-${group.id}`} className="space-y-2 min-w-0">
-                                <h3 className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em]">{tv.example_groups[group.id].title}</h3>
-                                <div className="flex flex-wrap gap-2">
-                                    {group.items.map((ex) => (
-                                        <button
-                                            key={ex.cid}
-                                            type="button"
-                                            onClick={() => { setCidInput(ex.cid); startLookup(ex.cid); document.getElementById('verify-result')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }}
-                                            disabled={isSearching}
-                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold rounded-lg text-left transition-all disabled:opacity-40"
-                                        >
-                                            <Sparkles className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
-                                            {tv.example_labels[ex.label]}
-                                        </button>
-                                    ))}
-                                </div>
-                                <p className="text-[11px] text-gray-500 leading-relaxed">{tv.example_groups[group.id].note}</p>
-                                {group.items.some((ex) => ex.href) && (
-                                    <p className="text-[11px] text-gray-600">
-                                        {group.items.filter((ex) => ex.href).map((ex, i) => (
-                                            <span key={ex.cid}>
-                                                {i > 0 && ' · '}
-                                                <a href={ex.href} target="_blank" rel="noopener noreferrer" className="text-emerald-400 hover:text-emerald-300 transition-colors">
-                                                    {ex.label === 'notice' ? tv.example_notice_link : `${tv.example_code_prefix} ${tv.example_labels[ex.label]}`}
-                                                </a>
-                                            </span>
-                                        ))}
-                                    </p>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                </div>
+                <p className="-mt-4 mb-6 text-center text-xs text-gray-500">
+                    {language === 'es'
+                        ? '¿Un recibo de Solana o Avalanche? Pégalo aquí y te mandamos a la página de esa red.'
+                        : 'A receipt from Solana or Avalanche? Paste it here and we send you to that chain\'s page.'}
+                </p>
+
+                {phase === 'idle' && examples}
 
                 <div id="verify-result" className="scroll-mt-48" />
 
@@ -397,6 +437,31 @@ function VerifyContent() {
                         </motion.div>
                     )}
 
+                    {phase === 'other_chain' && otherChain && (
+                        <motion.div
+                            key="other-chain"
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                            className="bg-white/[0.03] border border-white/10 rounded-[1.5rem] p-8 flex flex-col items-center gap-4 text-center"
+                        >
+                            <Info className="w-8 h-8 text-zinc-300" />
+                            <p className="text-sm text-zinc-300 leading-relaxed max-w-md">
+                                {language === 'es'
+                                    ? `Esto es de ${OTHER_CHAIN_NAME[otherChain.chain]}. Se comprueba en la página de esa red, con su propio verificador, en tu navegador.`
+                                    : `This is from ${OTHER_CHAIN_NAME[otherChain.chain]}. It is checked on that chain's page, with its own verifier, in your browser.`}
+                            </p>
+                            <a
+                                href={`/${otherChain.chain}/explorer?cid=${encodeURIComponent(otherChain.q)}`}
+                                className="px-6 py-2.5 bg-white text-black text-xs font-bold uppercase tracking-widest rounded-xl flex items-center gap-2"
+                            >
+                                {language === 'es' ? `Comprobar en nirium.xyz/${otherChain.chain}` : `Check it on nirium.xyz/${otherChain.chain}`}
+                                <ArrowRight className="w-3.5 h-3.5" />
+                            </a>
+                            <Link href="/chains" className="text-xs text-zinc-500 underline underline-offset-4">
+                                {language === 'es' ? 'Qué funciona en cada red' : 'What works on each chain'}
+                            </Link>
+                        </motion.div>
+                    )}
+
                     {(phase === 'error_invalid' || phase === 'error_not_found' || phase === 'error_not_audit_doc' || phase === 'error_generic' || phase === 'error_cid_mismatch') && (
                         <motion.div
                             key="error"
@@ -412,7 +477,7 @@ function VerifyContent() {
                                 {phase === 'error_cid_mismatch' && tv.error_cid_mismatch}
                             </p>
                             {phase === 'error_not_found' && (
-                                <p className="text-xs text-gray-400 leading-relaxed max-w-md">{tv.result.keep_copy_note.replace('<CID>', extractCid(cidInput) ?? '<CID>')}</p>
+                                <p className="text-xs text-gray-400 leading-relaxed max-w-md [overflow-wrap:anywhere]">{tv.result.keep_copy_note.replace('<CID>', extractCid(cidInput) ?? '<CID>')}</p>
                             )}
                             {phase !== 'error_invalid' && (
                                 <button
@@ -467,7 +532,7 @@ function VerifyContent() {
                                     }`}
                                 >
                                     {cidCheck === 'match' ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" /> : <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />}
-                                    <span>{cidCheck === 'match' ? tv.result.cid_match : tv.result.cid_unsupported.replace('<CID>', cid)}</span>
+                                    <span className="min-w-0 [overflow-wrap:anywhere]">{cidCheck === 'match' ? tv.result.cid_match : tv.result.cid_unsupported.replace('<CID>', cid)}</span>
                                 </div>
                             )}
 
@@ -482,7 +547,7 @@ function VerifyContent() {
                                             ? 'Si tienes la evidencia original, elígela aquí. Tu navegador calcula su SHA-256 y lo compara con el hash del recibo. El archivo no sale de tu computadora: no se sube a Nirium ni a ningún otro lado.'
                                             : 'If you have the original evidence, pick it here. Your browser computes its SHA-256 and compares it with the receipt’s hash. The file never leaves your computer: it is not uploaded to Nirium or anywhere else.'}
                                     </p>
-                                    <p className="text-xs text-gray-500 leading-relaxed">{tv.result.keep_copy_note.replace('<CID>', cid)}</p>
+                                    <p className="text-xs text-gray-500 leading-relaxed [overflow-wrap:anywhere]">{tv.result.keep_copy_note.replace('<CID>', cid)}</p>
                                     <label className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white text-xs font-bold rounded-xl cursor-pointer transition-all">
                                         {evidenceBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileCode2 className="w-3.5 h-3.5" />}
                                         {language === 'es' ? 'Elegir archivo' : 'Choose file'}
@@ -568,9 +633,12 @@ function VerifyContent() {
                                     </FieldRow>
                                 )}
                                 {doc.tag && (
-                                    <FieldRow icon={TagIcon} label={tv.result.field_tag}>
-                                        <span className="text-sm text-white font-mono">{doc.tag}</span>
-                                    </FieldRow>
+                                    <>
+                                        <FieldRow icon={TagIcon} label={tv.result.field_tag}>
+                                            <span className="text-sm text-white font-mono">{doc.tag}</span>
+                                        </FieldRow>
+                                        <p className="text-[11px] text-gray-600 -mt-2 pb-2">{tv.result.metadata_note}</p>
+                                    </>
                                 )}
                                 {doc.version && (
                                     <FieldRow icon={FileCode2} label={tv.result.field_schema}>
@@ -583,9 +651,9 @@ function VerifyContent() {
                                             <a
                                                 href={explorerTxUrl(doc.txHash, doc.network)}
                                                 target="_blank" rel="noopener noreferrer"
-                                                className="text-sm text-emerald-400 hover:text-emerald-300 font-mono truncate inline-flex items-center gap-1.5"
+                                                className="text-sm text-emerald-400 hover:text-emerald-300 font-mono inline-flex items-center gap-1.5 max-w-full min-w-0"
                                             >
-                                                {doc.txHash.slice(0, 16)}…<ExternalLink className="w-3 h-3" />
+                                                <span className="truncate">{doc.txHash.slice(0, 16)}…</span><ExternalLink className="w-3 h-3 shrink-0" />
                                             </a>
                                         </FieldRow>
                                         <p className="text-[11px] text-gray-600 -mt-2 pb-2">{tv.result.tx_note}</p>
@@ -612,6 +680,9 @@ function VerifyContent() {
                                     <pre className="bg-black/60 border border-white/5 rounded-xl p-4 text-xs text-white/70 font-mono whitespace-pre-wrap break-all max-h-[320px] overflow-y-auto">
                                         {JSON.stringify(doc.record, null, 2)}
                                     </pre>
+                                    {contextDigestOf(doc.record) && (
+                                        <PrivateContextCheck expected={contextDigestOf(doc.record)!} tv={tv} />
+                                    )}
                                 </div>
                             )}
 
@@ -625,17 +696,23 @@ function VerifyContent() {
                                         <div className="flex items-center justify-between gap-3 flex-wrap">
                                             <span className="text-[11px] text-gray-500 uppercase tracking-widest font-mono">{tv.result.attested_by}</span>
                                             {signerAccount === 'missing' ? (
-                                                <span className="text-sm text-white font-mono truncate">{doc.agent.key}</span>
+                                                <span className="text-sm text-white font-mono break-all min-w-0">{doc.agent.key}</span>
                                             ) : (
                                                 <a
                                                     href={explorerAccountUrl(doc.agent.key, doc.network)}
                                                     target="_blank" rel="noopener noreferrer"
-                                                    className="text-sm text-emerald-400 hover:text-emerald-300 font-mono truncate inline-flex items-center gap-1.5"
+                                                    className="text-sm text-emerald-400 hover:text-emerald-300 font-mono inline-flex items-start gap-1.5 min-w-0 max-w-full"
                                                 >
-                                                    {doc.agent.key}<ExternalLink className="w-3 h-3 shrink-0" />
+                                                    <span className="break-all">{doc.agent.key}</span><ExternalLink className="w-3 h-3 shrink-0 mt-1" />
                                                 </a>
                                             )}
                                         </div>
+                                        {doc.agent.id && (
+                                            <div className="flex items-center justify-between gap-3 flex-wrap">
+                                                <span className="text-[11px] text-gray-500 uppercase tracking-widest font-mono">{tv.result.agent_label}</span>
+                                                <span className="text-sm text-white font-mono break-all min-w-0">{doc.agent.id}</span>
+                                            </div>
+                                        )}
                                         {signerAccount === 'missing' && (
                                             <p className="text-xs text-gray-500 leading-relaxed">{tv.result.signer_no_account}</p>
                                         )}
@@ -657,7 +734,7 @@ function VerifyContent() {
                                             )}
                                         </div>
                                         {(attestation === 'valid' || attestation === 'invalid') && (
-                                            <p className="text-[11px] text-gray-500 leading-relaxed">{tv.result.attestation_server_note.replace('<CID>', cid)}</p>
+                                            <p className="text-[11px] text-gray-500 leading-relaxed [overflow-wrap:anywhere]">{tv.result.attestation_server_note.replace('<CID>', cid)}</p>
                                         )}
                                     </div>
                                 ) : (
@@ -674,6 +751,9 @@ function VerifyContent() {
                         </motion.div>
                     )}
                 </AnimatePresence>
+
+                {/* After a lookup the result stays right under the input, and the examples move below it. */}
+                {phase !== 'idle' && <div className="mt-10">{examples}</div>}
 
                 {/* What a receipt proves vs. what Stellar already proves */}
                 <motion.div
@@ -758,19 +838,19 @@ function VerifyContent() {
 
 function FieldRow({ icon: Icon, label, children }: { icon: any; label: string; children: React.ReactNode }) {
     return (
-        <div className="flex items-start justify-between gap-4 py-2 border-b border-white/5 last:border-0">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-4 py-2 border-b border-white/5 last:border-0">
             <div className="flex items-center gap-2 text-[11px] text-gray-500 uppercase tracking-widest font-mono shrink-0 pt-0.5">
                 <Icon className="w-3.5 h-3.5" />
                 {label}
             </div>
-            <div className="text-right min-w-0 flex-1">{children}</div>
+            <div className="text-left sm:text-right min-w-0 w-full sm:w-auto sm:flex-1">{children}</div>
         </div>
     );
 }
 
 function MonoCopyValue({ value, onCopy, copied }: { value: string; onCopy: () => void; copied: boolean }) {
     return (
-        <div className="flex items-center justify-end gap-2 min-w-0">
+        <div className="flex items-center justify-start sm:justify-end gap-2 min-w-0">
             <span className="text-sm text-white font-mono truncate">{value}</span>
             <button onClick={onCopy} className="shrink-0 p-1 rounded hover:bg-white/10 transition-colors">
                 {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5 text-gray-500" />}
@@ -788,5 +868,53 @@ export default function VerifyPage() {
         }>
             <VerifyContent />
         </Suspense>
+    );
+}
+
+/** The sha-256 of a private context, when the record carries only that (adapter `contextDigestOnly`). */
+function contextDigestOf(record: unknown): string | null {
+    if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
+    const v = (record as Record<string, unknown>).contextSha256;
+    return typeof v === 'string' && /^[0-9a-f]{64}$/.test(v) ? v : null;
+}
+
+/** Hashes a context the issuer shows, in the browser, and compares it with contextSha256. Nothing is sent. */
+function PrivateContextCheck({ expected, tv }: { expected: string; tv: { result: Record<string, string> } }) {
+    const [input, setInput] = useState('');
+    const [state, setState] = useState<'idle' | 'match' | 'mismatch' | 'invalid'>('idle');
+    const check = async () => {
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(input);
+        } catch {
+            setState('invalid');
+            return;
+        }
+        setState((await hashRecord(parsed)) === expected ? 'match' : 'mismatch');
+    };
+    return (
+        <div className="mt-5 pt-5 border-t border-white/5">
+            <h5 className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] mb-2">{tv.result.context_title}</h5>
+            <p className="text-xs text-gray-500 leading-relaxed mb-3">{tv.result.context_intro}</p>
+            <textarea
+                value={input}
+                onChange={(e) => { setInput(e.target.value); setState('idle'); }}
+                placeholder={tv.result.context_placeholder}
+                rows={3}
+                className="w-full bg-black/60 border border-white/10 rounded-xl p-3 text-xs text-white/80 font-mono focus:outline-none focus:border-white/30"
+            />
+            <div className="flex items-center gap-3 mt-2 flex-wrap">
+                <button
+                    onClick={check}
+                    disabled={!input.trim()}
+                    className="px-4 py-2 bg-white/5 hover:bg-white/10 disabled:opacity-40 border border-white/10 text-white text-xs font-bold rounded-xl transition-all"
+                >
+                    {tv.result.context_button}
+                </button>
+                {state === 'match' && <span className="text-xs text-emerald-300">{tv.result.context_match}</span>}
+                {state === 'mismatch' && <span className="text-xs text-red-300">{tv.result.context_mismatch}</span>}
+                {state === 'invalid' && <span className="text-xs text-amber-300">{tv.result.context_invalid}</span>}
+            </div>
+        </div>
     );
 }

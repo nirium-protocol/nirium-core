@@ -46,7 +46,7 @@ function collapseRepeats<T extends { agent_id?: string; message?: string }>(logs
 // o la URL del explorador (/explorer/public/, Payouts). Sin pista, testnet: las
 // liquidaciones que /api/logs lee de Horizon son de la tesorería de testnet.
 function explorerNetwork(rawMessage: string): 'public' | 'testnet' {
-    return /network=mainnet|stellar:pubnet|\/explorer\/public\//i.test(rawMessage) ? 'public' : 'testnet';
+    return /network=mainnet|stellar:pubnet|\/explorer\/public\/|\(mainnet\)/i.test(rawMessage) ? 'public' : 'testnet';
 }
 
 // Render a feed message, turning verifiable identifiers into clickable links:
@@ -88,6 +88,10 @@ function formatTime(ts: string) {
     return `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}:${d.getSeconds().toString().padStart(2,'0')}`;
 }
 
+// Routine lines of the treasury agent: the 10-minute scan and its config, with no transaction or
+// receipt. Hidden unless "show all" is on.
+const ROUTINE_LINE = /^\s*(\[Scan #\d+\]|\[AUTO-REBALANCE\] No active delegations|\[Config\]|\[Quote\]|\[MPP\] Charge mode active|\[x402\] Micropayment server active|\[NiriumVault\] Contract|\[RULE, no model\]|\[Event\] cetes_rebalance_opportunity|🚀 Nirium Treasury Agent started)/;
+
 export default function OpsConsole({ isExpanded, onToggleExpand, walletAddress, heightClass }: { isExpanded: boolean, onToggleExpand: () => void, walletAddress?: string, heightClass?: string }) {
     const [mounted, setMounted] = useState(false);
     useEffect(() => setMounted(true), []);
@@ -102,6 +106,10 @@ export default function OpsConsole({ isExpanded, onToggleExpand, walletAddress, 
     // pero quedan enterrados bajo el parloteo. Este filtro deja solo las líneas
     // que traen un hash - lo único que alguien puede verificar por su cuenta.
     const [onlyTx, setOnlyTx] = useState(false);
+    // 27-nov-2026: los escaneos de rutina del rebalanceador (cada 10 min, casi siempre "no active
+    // delegations") tapaban los eventos con recibo o transacción. Se esconden por defecto; un clic
+    // los muestra todos.
+    const [showRoutine, setShowRoutine] = useState(false);
     const logContainerRef = useRef<HTMLDivElement>(null);
     const lastIdRef = useRef<string | null>(null);
 
@@ -139,8 +147,11 @@ export default function OpsConsole({ isExpanded, onToggleExpand, walletAddress, 
     }, [fetchLogs]);
 
     const visibleLogs = useMemo(
-        () => (onlyTx ? logs.filter((l: any) => /TX:\s*[0-9a-f]{16,}/i.test(l?.message ?? '')) : logs),
-        [logs, onlyTx],
+        () => {
+            const base = showRoutine ? logs : logs.filter((l: any) => !ROUTINE_LINE.test(l?.message ?? ''));
+            return onlyTx ? base.filter((l: any) => /TX:\s*[0-9a-f]{16,}/i.test(l?.message ?? '')) : base;
+        },
+        [logs, onlyTx, showRoutine],
     );
     const collapsedLogs = useMemo(() => collapseRepeats(visibleLogs), [visibleLogs]);
 
@@ -182,6 +193,17 @@ export default function OpsConsole({ isExpanded, onToggleExpand, walletAddress, 
                     </span>
                 </div>
                 <div className="flex items-center gap-3">
+                    <button
+                        onClick={() => setShowRoutine((v) => !v)}
+                        title={lang('Show the routine rebalancer scans too', 'Mostrar también los escaneos de rutina del rebalanceador')}
+                        className={`px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase tracking-widest border transition-colors ${
+                            showRoutine
+                                ? 'bg-stellar-teal/15 text-stellar-teal border-stellar-teal/40'
+                                : 'text-gray-600 border-white/10 hover:text-gray-300'
+                        }`}
+                    >
+                        {lang('show all', 'ver todo')}
+                    </button>
                     <button
                         onClick={() => setOnlyTx((v) => !v)}
                         title={lang('Show only executions with a verifiable hash', 'Mostrar solo ejecuciones con hash verificable')}
@@ -314,32 +336,6 @@ export default function OpsConsole({ isExpanded, onToggleExpand, walletAddress, 
                     })}
                     </AnimatePresence>
                 </div>
-            </div>
-            {/* Deployed Contracts Footer */}
-            <div className="shrink-0 border-t border-white/5 bg-black/30 px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                <span className="text-[7px] font-mono text-white/20 uppercase tracking-[0.2em]">Soroban Testnet</span>
-                <div className="h-2 w-px bg-white/10 hidden sm:block" />
-                <a
-                    href="https://stellar.expert/explorer/testnet/contract/CDMFURE6MYROTA2A6DLD4TN2S4QTN64L2FZ2I2RY2AREONX6DUQOI2S2"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 group"
-                >
-                    {/* La etiqueta decía CBTWMZ…AWSZU y CC2TU5…L5NR5, que no son los
-                        contratos a los que llevan estos enlaces (los de lib/sorobanContracts). */}
-                    <span className="text-[7px] font-mono text-white/20 group-hover:text-stellar-teal/60 transition-colors">NiriumVault</span>
-                    <span className="text-[7px] font-mono text-stellar-teal/40 group-hover:text-stellar-teal transition-colors tracking-wider">CDMFUR…QOI2S2</span>
-                </a>
-                <div className="h-2 w-px bg-white/10 hidden sm:block" />
-                <a
-                    href="https://stellar.expert/explorer/testnet/contract/CBKCTMTCCZQIPEESLHHEZKXYSPWNO24NEG33T2XSAAAHPISBND5CNSXX"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 group"
-                >
-                    <span className="text-[7px] font-mono text-white/20 group-hover:text-stellar-teal/60 transition-colors">NiriumProtocol</span>
-                    <span className="text-[7px] font-mono text-stellar-teal/40 group-hover:text-stellar-teal transition-colors tracking-wider">CBKCTM…D5CNSXX</span>
-                </a>
             </div>
         </motion.div>
     );

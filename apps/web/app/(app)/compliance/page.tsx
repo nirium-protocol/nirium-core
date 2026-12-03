@@ -254,6 +254,10 @@ export default function CompliancePage() {
                         <p className="mt-4 text-center text-xs font-mono text-zinc-500">
                             {t.compliance_page.preview.note}
                         </p>
+                        <p className="mt-2 text-center text-xs text-zinc-400">
+                            {language === 'es' ? 'Sin terminal: descárgalo en CSV o JSON desde ' : 'No terminal: download it as CSV or JSON from '}
+                            <a href="/analytics" className="text-stellar-teal hover:underline underline-offset-4">Reporting</a>.
+                        </p>
                     </div>
                 </section>
 
@@ -267,7 +271,7 @@ export default function CompliancePage() {
                             </p>
                         </div>
                         <p className="text-sm font-mono text-zinc-500 mt-4">
-                            {language === 'es' ? 'Última actualización: 21 de noviembre de 2026' : 'Last updated: November 21, 2026'}
+                            {language === 'es' ? 'Última actualización: 1 de diciembre de 2026' : 'Last updated: December 1, 2026'}
                         </p>
                     </div>
                 </section>

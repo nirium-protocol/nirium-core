@@ -14,6 +14,38 @@
         {
             "source": "/nirium-play/game/",
             "destination": "/nirium-play/game/index.html"
+        },
+        {
+            "source": "/solana",
+            "destination": "https://solana.nirium.xyz/solana"
+        },
+        {
+            "source": "/solana/:path*",
+            "destination": "https://solana.nirium.xyz/solana/:path*"
+        },
+        {
+            "source": "/avalanche",
+            "destination": "https://avalanche.nirium.xyz/avalanche"
+        },
+        {
+            "source": "/avalanche/:path*",
+            "destination": "https://avalanche.nirium.xyz/avalanche/:path*"
+        },
+        {
+            "source": "/base",
+            "destination": "https://base.nirium.xyz/base"
+        },
+        {
+            "source": "/base/:path*",
+            "destination": "https://base.nirium.xyz/base/:path*"
+        },
+        {
+            "source": "/arbitrum",
+            "destination": "https://arbitrum.nirium.xyz/arbitrum"
+        },
+        {
+            "source": "/arbitrum/:path*",
+            "destination": "https://arbitrum.nirium.xyz/arbitrum/:path*"
         }
     ],
     "headers": [
@@ -42,11 +74,77 @@
             ]
         },
         {
-            "source": "/(.*)",
+            "source": "/:path((?!solana|avalanche).*)",
             "headers": [
                 {
                     "key": "Content-Security-Policy",
                     "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://vercel.live https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; connect-src 'self' https://*.nirium.xyz https://nirium-agent.fly.dev wss://nirium-agent.fly.dev https://nirium-agent-mainnet.fly.dev https://nirium-play-backend.fly.dev https://horizon-testnet.stellar.org https://soroban-testnet.stellar.org https://horizon.stellar.org https://soroban-rpc.mainnet.stellar.gateway.fm wss://relay.walletconnect.com wss://relay.walletconnect.org https://rpc.walletconnect.com https://api.web3modal.com https://api.web3modal.org https://api.coingecko.com https://vercel.live https://va.vercel-scripts.com https://*.supabase.co wss://*.supabase.co https://api.sand.etherfuse.com https://pulse.walletconnect.org https://sdk.api.pollar.xyz; img-src 'self' data: https: blob:; frame-src 'self' https://verify.walletconnect.com https://verify.walletconnect.org; frame-ancestors 'none';"
+                },
+                {
+                    "key": "X-Frame-Options",
+                    "value": "DENY"
+                },
+                {
+                    "key": "X-Content-Type-Options",
+                    "value": "nosniff"
+                },
+                {
+                    "key": "Referrer-Policy",
+                    "value": "strict-origin-when-cross-origin"
+                },
+                {
+                    "key": "Permissions-Policy",
+                    "value": "camera=(), microphone=(), geolocation=(), payment=()"
+                },
+                {
+                    "key": "Strict-Transport-Security",
+                    "value": "max-age=63072000; includeSubDomains; preload"
+                },
+                {
+                    "key": "X-XSS-Protection",
+                    "value": "1; mode=block"
+                }
+            ]
+        },
+        {
+            "source": "/:chain(solana|avalanche|base|arbitrum)",
+            "headers": [
+                {
+                    "key": "Content-Security-Policy",
+                    "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+                },
+                {
+                    "key": "X-Frame-Options",
+                    "value": "DENY"
+                },
+                {
+                    "key": "X-Content-Type-Options",
+                    "value": "nosniff"
+                },
+                {
+                    "key": "Referrer-Policy",
+                    "value": "strict-origin-when-cross-origin"
+                },
+                {
+                    "key": "Permissions-Policy",
+                    "value": "camera=(), microphone=(), geolocation=(), payment=()"
+                },
+                {
+                    "key": "Strict-Transport-Security",
+                    "value": "max-age=63072000; includeSubDomains; preload"
+                },
+                {
+                    "key": "X-XSS-Protection",
+                    "value": "1; mode=block"
+                }
+            ]
+        },
+        {
+            "source": "/:chain(solana|avalanche|base|arbitrum)/:path*",
+            "headers": [
+                {
+                    "key": "Content-Security-Policy",
+                    "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
                 },
                 {
                     "key": "X-Frame-Options",

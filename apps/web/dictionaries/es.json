@@ -6,9 +6,9 @@
     "home": "Inicio",
     "dashboard": "Dashboard",
     "treasury": "Tesorería",
-    "analytics": "Analytics",
+    "analytics": "Reporting",
     "ramp": "CETES vía Etherfuse (demo)",
-    "agents": "Nodos de Ejecución",
+    "agents": "Cómo funciona",
     "ecosystem": "Ecosistema",
     "builder": "Estrategias (vista previa)",
     "vault": "Consola de Bóveda",
@@ -31,10 +31,11 @@
     "wallet_option_pollar": "Entrar",
     "wallet_option_pollar_hint": "Correo o Google - sin instalar nada",
     "group_core": "CORE",
-    "group_treasury": "TESORERÍA",
+    "group_treasury": "TESORERÍA · EN PAUSA EN MAINNET",
     "group_developer": "DESARROLLADORES",
     "product_menu": "Producto",
     "verifyAudit": "Verificar recibo",
+    "chains": "Redes",
     "stats": "Estadísticas de uso"
   },
   "verifyAudit": {
@@ -67,7 +68,7 @@
     "planned_label": "PLANEADO · AÚN NO CONSTRUIDO",
     "planned_title": "Lo que agregará la verificación",
     "planned_items": [
-        "Anclas en Stellar mismo: cada lote de recibos deja una raíz Merkle en un contrato de Soroban, así un recibo se prueba solo con Stellar y su hora viene del ledger, no del reloj de nuestro servidor",
+        "Recibo ligado al pago: el verificador compara el recibo con la transferencia en Stellar, y con un memo de hash el registro queda con la hora del ledger, no la de nuestro servidor",
         "Recibos de decisiones de política integrados: cada ALLOW o DENY del hook anclado automáticamente, incluidos los pagos rechazados que nunca se firmaron (AgentLedger ancló cinco de las suyas a mano el 18 nov 2026)",
         "Un solo formato de recibo para pagos en Stellar, pagos x402 y liberaciones de escrow",
         "Conciliación que marca un pago sin recibo, o un recibo sin pago"
@@ -137,7 +138,16 @@
         "field_tag": "Etiqueta",
         "field_schema": "Esquema del documento",
         "field_tx": "Transacción vinculada",
-        "tx_note": "El pago en sí lo prueba esta transacción en Stellar.",
+        "tx_note": "El pago en sí lo prueba esta transacción en Stellar. El vínculo es un metadato del nodo: no lo cubren el hash del registro ni la firma.",
+        "metadata_note": "Metadato del nodo: no lo cubren el hash del registro ni la firma.",
+        "agent_label": "Etiqueta",
+        "context_title": "Contexto privado",
+        "context_intro": "Este recibo lleva solo el sha-256 de su contexto (contextSha256). Quien lo emitió guarda el contexto. Si te lo muestra, pégalo aquí tal como te lo dio: se calcula su hash en tu navegador y no se envía nada.",
+        "context_placeholder": "{\"orderId\": \"...\", \"quote\": \"...\"}",
+        "context_button": "Comprobar contexto",
+        "context_match": "Coincide: este es el contexto que se ancló.",
+        "context_mismatch": "No coincide: no es el contexto que se ancló, o sus campos están en otro orden.",
+        "context_invalid": "Eso no es JSON válido.",
         "no_record_note": "Este anclaje solo declara un hash. La evidencia original vive con quien lo ancló, no dentro de este documento. No hay nada embebido aquí que recalcular; si tienes esa evidencia, compárala abajo sin subirla.",
         "keep_copy_note": "¿Guardaste el recibo completo con `nirium anchor --save recibo.json`? `nirium cid recibo.json --expect <CID>` demuestra que es el original, aunque IPFS lo haya perdido.",
         "record_label": "Registro embebido",
@@ -159,7 +169,7 @@
     "badge": "Blog",
     "heading_lead": "Notas",
     "heading_accent": "de campo",
-    "intro": "Notas de campo sobre cómo construimos recibos de pago, x402 e infraestructura de tesorería sobre Stellar - eventos, ingeniería y ecosistema.",
+    "intro": "Notas de campo sobre cómo construimos recibos de pago y x402 sobre Stellar - eventos, ingeniería y ecosistema.",
     "read_article": "Leer artículo",
     "all_articles": "Todos los artículos",
     "back_to_blog": "Volver al blog",
@@ -171,61 +181,6 @@
         "title": "Audit Trail en Stellar: recibos de pago verificables",
         "excerpt": "Resumen del taller del 30 de octubre: recibos firmados, que cualquiera puede verificar por su cuenta, para pagos hechos por apps, backends y agentes de IA en Stellar. Míralo funcionar y verifícalo tú."
     },
-    "codigo-402-agentes-que-pagan": {
-        "tag": "Bootcamp",
-        "title": "Código 402: Agentes que pagan - bootcamp gratis de Stellar",
-        "excerpt": "Tu código nunca te ha cobrado nada. Un bootcamp gratis de 5 sesiones con BAF, en Stellar, donde construyes una API que cobra por uso y un agente que paga solo, en Stellar testnet.",
-        "h1": "Tu código nunca te ha cobrado nada. Esto cambia eso.",
-        "hook": "Cada vez que un agente de IA llama a tu API y no le cobras, el que pagó fuiste tú - el cómputo, la inferencia, el ancho de banda. Gratis. Para siempre, hasta ahora.",
-        "fact_date": "10 al 27 de nov",
-        "fact_time": "6:00-7:15 PM CDMX",
-        "fact_mode": "100% online",
-        "fact_cost": "Gratis",
-        "p_curiosity": "El código HTTP 402 - \"Payment Required\" - quedó reservado \"para uso futuro\" en 1997, y casi nunca se usó. Hasta ahora.",
-        "h_why": "Por qué esto importa ahora",
-        "p_why1": "Hasta hace poco, el internet solo sabía cobrarle a humanos: tarjetas, suscripciones, checkouts. Un agente de IA no tiene tarjeta, no abre un carrito, no espera 3 días a que le aprueben una factura. Necesita pagar en el mismo instante en que decide usar algo, sin que una persona esté mirando.",
-        "p_why2": "x402 es el protocolo que por fin resuelve eso: un agente llama tu API, tu API responde \"402, te cuesta 0.02 USDC\", el agente paga ahí mismo, y recibe su respuesta en segundos. Sin cuenta, sin contrato, sin fricción. Ya está pasando en mainnet.",
-        "h_who": "¿A quién le sirve esto?",
-        "who_dev_title": "Si programas",
-        "who_dev_body": "Sales con un repo real: una API que cobra, un agente que paga, y un recibo verificable. No son apuntes, es código que corre.",
-        "who_nondev_title": "Si no programas todavía",
-        "who_nondev_body": "Ninguna sesión necesita que ya sepas blockchain. Si entiendes lógica básica, vas a entender qué está pasando en cada paso - y vas a ver de primera mano hacia dónde va el internet de los agentes.",
-        "h_steps": "Qué vas a construir",
-        "step1_title": "Tu API cobra",
-        "step1_body": "0.02 USDC antes de responder una sola llamada. Sin tarjeta, sin factura, sin un humano de por medio.",
-        "step2_title": "Un agente paga",
-        "step2_body": "solo, dentro de un límite de gasto que tú defines. Nadie aprueba cada pago a mano.",
-        "step3_title": "Un recibo lo prueba",
-        "step3_body": "firmado y anclado, que cualquiera puede verificar - nadie, ni nosotros, puede falsificarlo.",
-        "p_risk": "100% en Stellar testnet. Dinero de prueba, cero riesgo real. Si rompes algo, no pasa nada - para eso es la práctica.",
-        "p_identity": "Si ya sabes programar - JavaScript básico, no necesitas saber de blockchain - ya puedes hacerlo. No sales con apuntes. Sales con tu propio repo público, funcionando.",
-        "h_learn": "Lo que vas a aprender, sesión por sesión",
-        "learn1": "Cómo funciona un pago en Stellar de principio a fin, sin intermediarios",
-        "learn2": "Cómo hacer que cualquier endpoint de tu API cobre por uso, con el protocolo x402",
-        "learn3": "Cómo darle a un agente de IA un límite de gasto que no puede saltarse",
-        "learn4": "Cómo anclar un recibo que cualquiera puede verificar, sin confiar en ti",
-        "learn5": "Cómo leer y comprobar un pago directo en la red, sin depender de un panel de terceros",
-        "h_sessions": "5 sesiones + Demo Day",
-        "p_sessions": "Tu primer pago en Stellar. Cobrar por una API con x402. Un agente que paga solo, dentro de un límite de gasto que no puede saltarse. Verificar un pago vía RPC u Horizon, con Nirium como caso de estudio real. Y un Demo Day donde muestras lo que construiste.",
-        "h_build": "Qué podrías construir después",
-        "build1_title": "Una API que se paga sola",
-        "build1_body": "Cualquier servicio tuyo - datos, cómputo, un modelo propio - cobrando por llamada, sin Stripe, sin suscripción mensual.",
-        "build2_title": "Un agente comprador autónomo",
-        "build2_body": "Un bot que busca el mejor precio, paga, y entrega el resultado - sin que nadie apruebe cada transacción.",
-        "build3_title": "Un mercado máquina a máquina",
-        "build3_body": "Agentes que le compran y le venden servicios a otros agentes, las 24 horas, sin oficina ni horario.",
-        "build4_title": "Facturación verificable para freelancers",
-        "build4_body": "Recibos que un cliente puede comprobar él mismo, sin pedirte que se los jures.",
-        "build_cta_label": "Empieza a construir con Nirium",
-        "where_label": "Quién está detrás",
-        "where_body": "Organizado por la Blockchain Acceleration Foundation, impartido con Nirium - infraestructura de pagos y auditoría para agentes de IA que ha liquidado pagos x402 reales en mainnet de Stellar (el más reciente: 29 sep 2026).",
-        "cta_urgency": "En curso: del 10 al 27 de noviembre de 2026.",
-        "cta_label": "Ver el evento",
-        "roadmap_label": "Próximamente",
-        "roadmap_body": "Un contrato en Soroban que agrupa estos recibos en un solo anclaje verificable. Todavía no existe - es parte de nuestro roadmap.",
-        "verify_body": "No tienes que creernos. Verifica un recibo real ahora mismo.",
-        "verify_cta_label": "Verificar un recibo real"
-      },
       "audit-trail-verify-it-yourself": {
       "tag": "Audit Trail",
       "title": "Ancla un recibo firmado con tu propia llave de Stellar",
@@ -278,7 +233,7 @@
       "bbva-open-deal-room": {
         "tag": "Ecosistema",
         "title": "Nirium en The Open Deal Room by Stellar - Torre BBVA, Ciudad de México",
-        "excerpt": "Fuimos una de seis startups de Stellar presentadas en La Arena dentro de la Torre BBVA CDMX. Esto es lo que mostramos, quién estaba en la sala y por qué un agente de tesorería autónomo merece estar frente a inversionistas institucionales.",
+        "excerpt": "Fuimos una de seis startups de Stellar presentadas en La Arena dentro de la Torre BBVA CDMX. Esto es lo que mostramos y quién estaba en la sala.",
         "h1": "Nirium en The Open Deal Room by Stellar",
         "fact_date": "21 de mayo, 2026",
         "fact_place": "Torre BBVA, Ciudad de México",
@@ -300,51 +255,7 @@
         "h_takeaway": "Lo que nos llevamos",
         "takeaway_p1": "Más allá del pitch, el valor de La Arena fueron las conversaciones que abrió - con inversionistas y operadores del ecosistema que entienden tanto el stack de Stellar como el contexto regulatorio mexicano. Esas son las relaciones que convierten un protocolo funcionando en testnet en un producto financiado, auditado y en mainnet. Salimos con nuevos hilos que jalar y una lectura más clara de lo que los socios institucionales necesitan ver a continuación: adopción verificable, no promesas.",
         "where_label": "Dónde estamos",
-        "where_body": "Nirium opera un agente autónomo en la testnet de Stellar y tiene SDKs de TypeScript y Python publicados. En mainnet ya corren los pagos x402, el Audit Trail y Reporting, solo de recepción y sin custodia; MPP es experimental. NiriumVault, nuestro contrato de tesorería, sigue sujeto a auditoría. Respaldado por el ecosistema Stellar: dos Instawards del Stellar Community Fund (vía el Programa de Embajadores de Stellar) y Embajador activo de Stellar México. Actualizado el 21 oct 2026: 'socios regulados' ahora dice 'terceros regulados'. Actualizado el 16 nov 2026: 'regulado' ahora dice 'independiente' donde este post describía a Etherfuse y a otros terceros, porque no hemos comprobado nosotros su estatus regulatorio. El producto también cambió desde mayo: hoy el nodo de Treasury mueve los fondos de una bóveda a la estrategia de esa misma bóveda y de regreso, un activo por bóveda, y no convierte USDC en CETES. Nota, 21 nov 2026: esto describe lo que presentamos en mayo. Hoy cada bóveda tiene un solo activo (USDC o CETES) y el agente solo lo mueve entre quieto y la estrategia, sin convertir uno en otro; ver /treasury. También quitamos un \"cerca del 10% al año por inflación\" que iba sin fuente."
-      },
-      "treasury-node-verify-it-yourself": {
-        "tag": "Tesorería",
-        "title": "El Treasury Node en mainnet: no nos creas, verifica el contrato",
-        "excerpt": "El agente de Nirium sostiene el rol RebalanceManager sobre un vault real de DeFindex en Stellar mainnet - y el propio código del contrato hace que retirar sea estructuralmente imposible para ese rol, no solo algo contrario a nuestra política. Aquí está la transacción, la línea exacta de código fuente que lo prueba, y qué significa para cada parte involucrada.",
-        "h1": "El Treasury Node en mainnet: no nos creas, verifica el contrato",
-        "fact_date": "6 ago 2026",
-        "fact_network": "Stellar mainnet",
-        "fact_role": "Solo RebalanceManager",
-        "p1": "La mayoría de las afirmaciones de \"no somos custodios\" en esta industria son una política: un equipo dice que no va a mover tu dinero, y tú decides si le crees. La nuestra es una restricción que impone un contrato inteligente que nosotros no controlamos. Este post recorre una transacción real que lo demuestra, y qué vale esa prueba para cada actor cerca de ella - DeFindex, Etherfuse, OtterSec, el ecosistema Stellar, la gente que eventualmente confiaría dinero real a un agente, y Nirium mismo.",
-        "p2": "Nada de esto es un resumen que tengas que creer por fe. Cada hash, dirección de contrato y línea de código de abajo es un link - ve a comprobarlo.",
-        "h_fact": "El hecho, en simple",
-        "fact_p1": "El 6 de agosto de 2026 a las 00:56:39 UTC, una dirección controlada por el agente de Nirium llamó a `rebalance()` sobre un vault real de DeFindex en Stellar mainnet, con una instrucción `Invest`, moviendo 1.0 CETES del saldo ocioso del vault hacia la estrategia de Etherfuse de DeFindex. Ningún humano hizo clic en nada. Transacción:",
-        "fact_p2": "La dirección que firmó esta transacción específica ya rotó a una llave nueva - higiene operativa de rutina, no un escándalo. Quién sostiene el rol RebalanceManager hoy es en sí un hecho público, en cadena, que cualquiera puede leer llamando la propia función de lectura `get_rebalance_manager()` del vault - nada sobre quién sostiene este rol está escondido detrás de nuestra palabra.",
-        "fact_p3": "Aquí está la parte que de verdad importa: esto no es una política que Nirium decidió seguir. Es lo que el propio código del contrato del vault le permite hacer al rol RebalanceManager, punto. `rebalance()` acepta cuatro instrucciones - `Unwind`, `Invest`, `SwapExactIn` y `SwapExactOut` - y ninguna recibe una dirección de destino como argumento. (Corregido el 12 de noviembre de 2026: este post decía dos; el código de Nirium solo manda `Invest` y `Unwind`, pero el rol también permite los dos swaps, cuyo resultado siempre regresa a la bóveda.) `Unwind` tiene el destino fijo en el código a `e.current_contract_address()`, el propio vault; `Invest` no tiene ningún parámetro de destino, el dinero solo puede moverse hacia una estrategia que el vault ya reconoce como propia. Retirar hacia una dirección arbitraria no está bloqueado por una validación en algún lado - no existe ninguna ruta de código que acepte una. El peor caso real con una llave del agente filtrada es un swap a mal precio dentro de la bóveda, que pierde valor por slippage. Cualquier otra capacidad real - pausar una estrategia, rescatar fondos, cambiar quién sostiene un rol - pertenece al Manager, un rol que el agente de Nirium no sostiene.",
-        "evidence_label": "Compruébalo tú mismo",
-        "evidence_tx_label": "La transacción (Stellar Expert)",
-        "evidence_vault_label": "El contrato del vault",
-        "evidence_strategy_label": "La estrategia de Etherfuse en la que invirtió",
-        "evidence_source_label": "El código fuente exacto - rebalance(), Unwind e Invest",
-        "evidence_roles_label": "La documentación de DeFindex sobre roles del vault",
-        "evidence_audit_label": "La auditoría de OtterSec sobre esta familia de contratos de vault",
-        "h_why": "Por qué importa, más allá de esta transacción",
-        "why_p1": "\"No custodiamos tu dinero\" es la frase más común en DeFi, y por sí sola no vale nada - es exactamente lo que diría un equipo a punto de huir con tu dinero. Lo que cambia el cálculo no es la frase, es si la afirmación se puede comprobar sin tener que confiar en quien la dice. El código fuente de un contrato se puede comprobar. Las intenciones de un equipo no.",
-        "why_p2": "Ese es el cambio real que demuestra esta transacción: de \"confía en nosotros\" a \"aquí está el código, aquí está la transacción, ve y verifica tú mismo los dos.\" El agente no tiene el rol que podría tomar custodia - ese rol es el Manager de DeFindex, y en este vault ese rol está en la llave del dueño del vault, separada de la llave del agente. Hoy ese dueño es nuestro propio equipo (un vault de prueba con fondos propios), así que esto prueba el mecanismo, no la custodia de un cliente. El agente propone y ejecuta el rebalanceo; estructuralmente no puede irse con el dinero.",
-        "h_impact": "Qué significa esto, actor por actor",
-        "impact_intro": "Esto no es una sola historia - es una afirmación distinta y específica para cada actor cerca de ella, y ninguna es nuestra para hacerla de forma unilateral. Esto es lo que cada uno puede comprobar de verdad.",
-        "impact_defindex_h": "Para DeFindex",
-        "impact_defindex_p": "La arquitectura de un vault es tan fuerte como su peor integración. Este es un tercero real - no la propia documentación de DeFindex, no una prueba sintética - moviendo valor real a través del rol RebalanceManager exactamente como fue diseñado, en mainnet, con el resultado verificable públicamente. Esa es una validación más dura que cualquier suite de pruebas interna, y es evidencia que DeFindex puede señalar, no solo afirmar.",
-        "impact_etherfuse_h": "Para Etherfuse",
-        "impact_etherfuse_p": "CETES en Stellar acaba de ganar un camino más - real, automatizado y ahora verificado - hacia su rendimiento: capital moviéndose hacia la estrategia de Etherfuse en Blend sin un humano frente a una terminal, y sin que nadie tenga que confiar en quien opera esa automatización. Esa es una respuesta concreta a la pregunta que cualquier integrador potencial hace antes de conectarse a un producto de rendimiento: ¿qué pasa si lo que me manda capital se ve comprometido? Aquí: nada que no esté permitido, porque el contrato no lo deja.",
-        "impact_ottersec_h": "Para OtterSec",
-        "impact_ottersec_p": "Un reporte de auditoría prueba que el código fue revisado. Una transacción real, meses después, comportándose exactamente como esa revisión dice que debería, es un dato real más de que el contrato se comporta como está documentado, bajo una integración que nadie escribió para pasar una prueba. Qué cubrió la auditoría lo dice OtterSec, no nosotros.",
-        "impact_stellar_h": "Para Stellar como ecosistema",
-        "impact_stellar_p": "La automatización DeFi no-custodial es un pitch común y un artefacto raro en mainnet. Este es un ejemplo concreto, fechado y en cadena de un agente autónomo moviendo valor real entre primitivas DeFi en Stellar sin sostener nunca custodia de él - no una diapositiva de roadmap, no una demo de testnet, una transacción que cualquiera puede decodificar por su cuenta.",
-        "impact_clients_h": "Para quienes eventualmente confiarían dinero real a un agente",
-        "impact_clients_p": "Para ser directos sobre dónde está esto hoy: el vault de este post es el propio equipo de Nirium probando el mecanismo con su propio dinero, todavía no el dinero de un cliente externo - vale decirlo con claridad, porque el punto entero de este post es no exagerar lo que es verificable. Lo que esto le da a un futuro cliente no es la promesa de que va a funcionar cuando le toque a él. Es algo que puede comprobar antes de tener que creer nuestra palabra sobre nada: el contrato exacto, el rol exacto, la transacción exacta, todo público, todo hoy.",
-        "impact_nirium_h": "Para Nirium",
-        "impact_nirium_p": "Este es el tipo de evidencia que no se infla bajo escrutinio - se vuelve más fuerte mientras más se le mire de cerca, que es lo contrario de la mayoría de las afirmaciones en este espacio. Para el Stellar Community Fund y para cualquier socio futuro evaluando si la afirmación de no-custodia es real, esta transacción y las tres líneas de código del contrato detrás de ella son el diferenciador real, no una línea en un pitch deck.",
-        "regulatory_map_p": "Un dato más: cada actor cerca de este flujo responde por su propia actividad bajo sus propias reglas - Circle por USDC, Etherfuse por sus CETES tokenizados, DeFindex por sus contratos. Su estatus regulatorio les toca decirlo a ellos; pregúntales a ellos, no a nosotros.",
-        "h_close": "Ve y compruébalo",
-        "close_p1": "Cada link de arriba resuelve a algo que no tienes que creernos por nuestra palabra - un explorador de bloques en vivo, un repositorio público de GitHub, una página de documentación que controla DeFindex, no nosotros. Decodifica la transacción. Lee el contrato. Si algo aquí no resiste como este post dice que resiste, vale la pena saberlo - para ti y para nosotros.",
-        "where_label": "Dónde estamos",
-        "where_body": "El Treasury Node de Nirium corre en mainnet como RebalanceManager sobre un vault de DeFindex estructurado para que un cliente lo posea - invite-only mientras se resuelve una pregunta legal específica abierta bajo la ley mexicana de prevención de lavado de dinero (fracción XVI del art. 17 de la LFPIORPI, como la define el art. 24 Bis 4 de sus Reglas de Carácter General) sobre intermediación de activos virtuales, con un camino público firmado por el cliente (propose-and-sign) disponible para cualquiera hoy. x402 liquida en testnet y en mainnet (la liquidación más reciente en mainnet: 24 nov 2026, una prueba nuestra), y el anclaje de auditoría corre en las dos redes. Corrección (20 oct 2026): una versión anterior de este post decía que MPP estaba en vivo en mainnet. MPP Charge solo está verificado en testnet. El rebalanceo de Treasury ha corrido en mainnet 4 veces, el 6 ago 2026, con fondos del propio equipo - el vault de hoy es del propio equipo, autofinanciado, todavía no de un cliente externo. Corregido el 16 nov 2026: este post describía el estatus regulatorio de Etherfuse y de Circle, decía que este flujo convierte USDC en CETES y llamaba a la transacción 'auditada y confirmada en producción'. Esos pasajes se quitaron o se reescribieron: no habíamos verificado nosotros las afirmaciones regulatorias de terceros, la bóveda tiene un solo activo y no convierte, y qué cubrió una auditoría lo dice el auditor."
+        "where_body": "Actualización, 1 dic 2026: este post describe lo que presentamos en mayo. Tesorería se probó solo con fondos del equipo y se descontinuó el 30 nov 2026. Hoy Nirium corre Audit Trail, Reporting y x402 en Stellar mainnet, solo de recepción y sin custodia; MPP es experimental. Actualizado el 21 oct 2026: 'socios regulados' ahora dice 'terceros regulados'. Actualizado el 16 nov 2026: 'regulado' ahora dice 'independiente' donde este post describía a Etherfuse y a otros terceros, porque no hemos comprobado nosotros su estatus regulatorio. También quitamos un \"cerca del 10% al año por inflación\" que iba sin fuente."
       },
       "x402-outage-verify-it-yourself": {
         "tag": "Liquidación",
@@ -388,16 +299,13 @@
       }
     }
   },
-  "footer": {
-    "scf_verified": "BENEFICIARIO SCF INSTAWARD"
-  },
   "home": {
     "institutional_use_cases": {
       "startup_ideas": {
         "badge": "FOUNDERS · PROYECTOS DE FIN DE SEMANA",
         "title": "Qué puedes construir",
         "title_span": "con Nirium",
-        "subtitle": "Doce ideas de producto que puedes prototipar sobre nuestro stack. La mayoría de las piezas ya funcionan en Stellar Testnet. Dos (marcadas Solo Invitación) tocan una pregunta legal abierta, todavía sin opinión legal por escrito, y no están abiertas para uso general.",
+        "subtitle": "Seis ideas de producto que puedes prototipar sobre nuestro stack. La mayoría de las piezas ya funcionan en Stellar Testnet.",
         "items": {
           "global_payroll": {
             "name": "Pagos globales a contratistas",
@@ -407,7 +315,7 @@
               "Vault",
               "Fiat Ramp (sandbox)"
             ],
-            "time": "No Custodial"
+            "time": "Solo Invitación"
           },
           "m2m_exchange": {
             "name": "Mercado de Inferencia M2M",
@@ -440,10 +348,9 @@
           },
           "grant_distributor": {
             "name": "Grants Autónomos",
-            "tagline": "Los agentes verifican hitos on-chain y proponen una liberación; la propia bóveda y firmantes de la DAO la autorizan - mismo patrón no-custodial que Treasury Rebalance, donde el agente puede proponer pero no puede redirigir fondos por diseño del contrato.",
+            "tagline": "Un agente revisa un hito público y propone un pago sin firmar desde la DAO; dos de sus tres firmantes lo firman antes de enviarlo. El agente puede proponer, pero nunca mueve los fondos.",
             "stack": [
-              "Vault",
-              "Execute"
+              "Multisig"
             ],
             "time": "Gobernanza"
           },
@@ -452,8 +359,7 @@
             "tagline": "Paga a proveedores logísticos al instante de verificar la entrega vía IoT. Usa x402 para liquidación inmediata sobre Stellar.",
             "stack": [
               "x402",
-              "Webhooks",
-              "Execute"
+              "Audit Trail"
             ],
             "time": "Híbrido B2B"
           },
@@ -462,14 +368,13 @@
             "tagline": "Micropagos M2M entre paneles solares y unidades de almacenamiento. Automatiza el comercio de energía con x402 y sensores IoT.",
             "stack": [
               "x402",
-              "Webhooks",
               "mcp"
             ],
             "time": "M2M Verde"
           },
           "rwa_market": {
             "name": "Mercado RWA Institucional",
-            "tagline": "Infraestructura B2B para ruteo de instrumentos soberanos (CETES vía Etherfuse) - el operador define el mandato; los agentes lo ejecutan dentro de ese mandato, sin tomar custodia jamás. Este es el nodo real de Treasury Rebalance - solo por invitación mientras siga abierta la pregunta de si cae en la fracción XVI del artículo 17 de la LFPIORPI (como la define el artículo 24 Bis 4 de sus Reglas), todavía sin opinión legal por escrito.",
+            "tagline": "Infraestructura B2B para ruteo de instrumentos soberanos (CETES vía Etherfuse) - el operador define el mandato; los agentes lo ejecutan dentro de ese mandato, sin tomar custodia jamás. Este es el nodo real de Treasury Rebalance - en pausa mientras siga abierta la pregunta de si cae en la fracción XVI del artículo 17 de la LFPIORPI (como la define el artículo 24 Bis 4 de sus Reglas), todavía sin opinión legal por escrito.",
             "stack": [
               "Vault",
               "Execute"
@@ -501,7 +406,6 @@
             "tagline": "Agentes que obtienen datos del mundo real y los envían a contratos de Soroban, monetizando su precisión con tarifas x402.",
             "stack": [
               "Skills",
-              "Execute",
               "x402"
             ],
             "time": "Infra de Datos"
@@ -520,13 +424,13 @@
         "time_label": "Tiempo para lanzar",
         "blueprint": "Leer la documentación",
         "cta_title": "¿Tienes otra idea?",
-        "cta_subtitle": "Cada primitivo es público. Combina bóvedas, agentes, x402 y MPP como necesites.",
+        "cta_subtitle": "Cada primitivo es público. Combina recibos, agentes, x402 y MPP como necesites.",
         "cta_button": "Empezar a construir",
         "cta_discord": "Hablar con el equipo"
       },
       "api_hub": {
         "title": "Construye con Nirium",
-        "subtitle": "Todo lo que necesitas para lanzar en Stellar - APIs, SDKs, servidores MCP y un estudio visual.",
+        "subtitle": "Todo lo que necesitas para lanzar en Stellar - APIs, SDKs y servidores MCP.",
         "badge": "PLATAFORMA PARA DEVS",
         "endpoints_title": "API Unificada",
         "sdk_title": "SDKs Oficiales",
@@ -564,7 +468,7 @@
           },
           "vault": {
             "label": "Bóvedas de Tesorería",
-            "desc": "Despliega, deposita, retira - el cliente firma cada tx. En mainnet, desplegar y depositar es solo por invitación."
+            "desc": "Despliega, deposita, retira - el cliente firma cada tx. En mainnet, desplegar y depositar está en pausa."
           },
           "audit": {
             "label": "Audit Trail",
@@ -572,7 +476,7 @@
           },
           "payroll": {
             "label": "Payouts",
-            "desc": "Arma un pago en lote que firmas tú."
+            "desc": "Arma un pago en lote que firmas tú. En mainnet, en pausa."
           },
           "webhooks": {
             "label": "Webhooks",
@@ -584,7 +488,7 @@
             "name": "TypeScript SDK",
             "sub": "NPM · nirium",
             "cmd": "npm install nirium",
-            "badge": "v0.20.0"
+            "badge": "v0.21.0"
           },
           "py": {
             "name": "Python SDK",
@@ -596,7 +500,7 @@
             "name": "Servidor MCP",
             "sub": "Claude Desktop · Cursor · cualquier cliente MCP",
             "cmd": "npx nirium-mcp",
-            "badge": "v0.6.13"
+            "badge": "v0.8.0"
           },
           "rest": {
             "name": "REST API",
@@ -608,7 +512,7 @@
             "name": "Constructor de Tesorería",
             "sub": "Borradores de reglas de rebalanceo sin código",
             "cmd": "Abrir en navegador",
-            "badge": "Beta"
+            "badge": "En pausa en mainnet"
           }
         },
         "code_tabs": {
@@ -631,7 +535,7 @@
   },
   "dashboard": {
     "title": "PANEL DEL OPERADOR",
-    "version_live": "v0.20.0",
+    "version_live": "v0.21.0",
     "loading_dashboard": "Cargando panel...",
     "no_helpers": "No hay nodos de ejecución activos.",
     "no_helpers_desc": "Inicializa tu bóveda y delega el agente para activar el rebalanceo autónomo.",
@@ -744,8 +648,7 @@
       "non_financial": "SIN ASESORÍA FINANCIERA // DATOS DE REFERENCIA",
       "sdex_spread": "SPREAD SDEX"
     },
-    "non_custodial": "No Custodial",
-    "scf_7": "DOS SCF INSTAWARDS"
+    "non_custodial": "No Custodial"
   },
   "toasts": {
     "broadcast_failed": "No se pudo completar"
@@ -753,44 +656,44 @@
   "terms": {
     "title": "Términos de servicio",
     "badge": "Términos de servicio",
-    "last_updated": "Última actualización: 25 de noviembre de 2026",
+    "last_updated": "Última actualización: 1 de diciembre de 2026",
     "footer": "Si usas Nirium, aplican estos términos junto con el Aviso de privacidad, el Aviso de riesgos y los Avisos legales. Nada aquí limita los derechos que te da la ley.",
     "sections": {
       "nature": {
         "title": "1. Qué es Nirium",
-        "content": "Nirium es software. Opera nodos y una API sobre Stellar para cobrar por llamada (x402), anclar recibos (Audit Trail), reportar, armar pagos en lote que firma el cliente (Payouts) y rebalancear la bóveda del propio cliente (Tesorería). Nirium nunca custodia fondos de clientes. La emisión, custodia y canje de activos del mundo real como los CETES los hacen terceros bajo sus propios términos, por ejemplo Etherfuse."
+        "content": "Nirium es software. Opera nodos y una API sobre Stellar para cobrar por llamada (x402), anclar recibos (Audit Trail) y reportar. En Solana y Avalanche ofrece primeras versiones: librerías que corren en tu propio código, recibos que se anclan en su nodo y un market que vende datos de cada red por x402. En Base y Arbitrum, desde el 1 dic 2026, corre el mismo market y ancla y reporta recibos de esas redes. Nirium nunca custodia fondos de clientes. Actualización, 30 nov 2026: Payouts y Tesorería, probados solo con fondos del propio equipo, se descontinuaron. Actualización, 27 nov 2026: esta sección hablaba solo de Stellar."
       },
       "no_guarantees": {
         "title": "2. Sin garantía de rendimientos",
-        "content": "Nirium no garantiza rendimientos ni la liquidez de ningún activo o mercado. Las tasas y métricas del sitio son solo informativas. Nirium es software y no se ofrece como inversión. Los fondos siguen bajo las llaves del propio cliente."
+        "content": "Nirium no garantiza rendimientos ni la liquidez de ningún activo o mercado. Los datos de referencia que devuelve Nirium, como las comisiones de red, y las métricas del sitio son solo informativos. Nirium es software y no se ofrece como inversión. Los fondos siguen bajo las llaves del propio cliente."
       },
       "ai_liability": {
         "title": "3. Automatización",
-        "content": "Si activas el rebalanceo autónomo, autorizas al agente de Nirium a firmar, con su propia llave, movimientos entre tu bóveda de DeFindex y sus estrategias, según los umbrales que tú fijas. Ese rol no puede retirar fondos y puedes revocarlo cuando quieras. El rol que entregas también permite hacer swaps dentro de la bóveda; el código de Nirium no los envía, y ninguna instrucción permite sacar fondos de la bóveda. Los sistemas automatizados, las fuentes de datos y las APIs externas pueden fallar, retrasarse o dar datos erróneos; los riesgos están en el Aviso de riesgos."
+        "content": "La automatización de Nirium se limita a software que tú corres o llamas: una política antes de firmar que corre en tu propio cliente y solo puede negarse a firmar, y recibos que tú decides anclar. Los sistemas automatizados, las fuentes de datos y las APIs externas pueden fallar, retrasarse o dar datos erróneos; los riesgos están en el Aviso de riesgos. Actualización, 30 nov 2026: esta sección describía el rebalanceo autónomo de una bóveda de DeFindex, archivado ese día junto con Tesorería."
       },
       "rwa_disclaimer": {
-        "title": "4. Activos tokenizados (USDC, CETES)",
-        "content": "USDC lo emite Circle; los CETES tokenizados los emite Etherfuse. Su valor y su canje dependen de esos emisores y, en el caso de los CETES, de los bonos del gobierno de México que, según Etherfuse, los respaldan. Nirium no emite, guarda ni canjea ninguno de los dos. En mainnet, la exposición a CETES ocurre a través de bóvedas de DeFindex que son del cliente (solo por invitación hasta tener una opinión legal por escrito); en testnet, también a través del contrato propio de Nirium, NiriumVault, como prueba de concepto."
+        "title": "4. Activos tokenizados (USDC)",
+        "content": "USDC lo emite Circle; su valor y su canje dependen de Circle. Nirium no lo emite, guarda ni canjea. Actualización, 30 nov 2026: esta sección también cubría los CETES tokenizados, a los que Nirium solo llegaba a través de Tesorería, archivada ese día."
       },
       "dispute": {
         "title": "5. Ley aplicable y controversias",
-        "content": "Estos términos se rigen por las leyes federales de México. Las controversias se resuelven ante los tribunales competentes de la Ciudad de México, salvo que ambas partes acuerden por escrito un arbitraje; en ese caso, el acuerdo escrito indica la institución y las reglas. Para Payouts aplican sus propios términos. Nada de esto te quita derechos que la ley te dé como consumidor."
+        "content": "Estos términos se rigen por las leyes federales de México. Las controversias se resuelven ante los tribunales competentes de la Ciudad de México, salvo que ambas partes acuerden por escrito un arbitraje; en ese caso, el acuerdo escrito indica la institución y las reglas. Nada de esto te quita derechos que la ley te dé como consumidor."
       },
       "infrastructure": {
         "title": "6. Disponibilidad",
-        "content": "El software se ofrece tal cual. No garantizamos que esté disponible siempre: depende de la red Stellar y de proveedores como Fly.io, Vercel, Supabase, los gateways de IPFS y el facilitador de x402. No respondemos por pérdidas causadas por fallas de la red o de esos terceros, salvo dolo o en la medida en que la ley no permita excluir esa responsabilidad."
+        "content": "El software se ofrece tal cual. No garantizamos que esté disponible siempre: depende de las redes Stellar, Solana, Avalanche, Base y Arbitrum y de proveedores como Fly.io, Vercel, Supabase, los gateways de IPFS y los facilitadores de x402 (OpenZeppelin en Stellar, PayAI en Solana, Avalanche, Base y Arbitrum). No respondemos por pérdidas causadas por fallas de las redes o de esos terceros, salvo dolo o en la medida en que la ley no permita excluir esa responsabilidad."
       },
       "reverse_solicitation": {
         "title": "7. Lo que Nirium no hace",
-        "content": "Nirium no tiene autorización financiera. Si el rebalanceo autónomo y Payouts caen en la fracción XVI del artículo 17 de la LFPIORPI es una pregunta abierta, igual que si un CETES tokenizado cuenta como valor; todavía no hay opinión legal por escrito sobre ninguna. Mientras tanto, el rebalanceo autónomo y Payouts son solo por invitación en mainnet. Cada parte cumple, por sus propios clientes, las leyes financieras, de sanciones y antilavado que le apliquen. Actualización, 25 nov 2026: esta sección decía que Nirium \"no ofrece valores al público\" y \"no es una entidad financiera\", y la sección 2 que no es \"un valor\". Ningún abogado ha revisado esas afirmaciones, así que se quitaron."
+        "content": "Nirium no tiene autorización financiera. Tesorería y Payouts, las dos piezas sobre las que era una pregunta abierta si caían en la fracción XVI del artículo 17 de la LFPIORPI, sin opinión legal por escrito, se archivaron el 30-nov-2026 y no se ofrecen en ninguna red. Cada parte cumple, por sus propios clientes, las leyes financieras, de sanciones y antilavado que le apliquen. Actualización, 25 nov 2026: esta sección decía que Nirium \"no ofrece valores al público\" y \"no es una entidad financiera\", y la sección 2 que no es \"un valor\". Ningún abogado ha revisado esas afirmaciones, así que se quitaron."
       },
       "restricted_jurisdictions": {
         "title": "8. Jurisdicciones restringidas y sanciones",
-        "content": "Nirium Protocol opera desde México, a cargo de sus fundadores, sin persona moral constituida a la fecha, y busca no ofrecer servicios donde constituirían una actividad regulada sin la autorización correspondiente; por eso, mientras no tenga una opinión legal por escrito, Payouts y Tesorería en mainnet son solo por invitación. Se prohíbe el acceso desde jurisdicciones con sanciones integrales, jurisdicciones con llamado a la acción del GAFI y China continental. En el Espacio Económico Europeo, el Reino Unido y Estados Unidos, mientras no haya una opinión legal por escrito, Payouts y el nodo de Tesorería no se ofrecen en mainnet; en testnet los dos siguen disponibles como demostración, y retirar de una bóveda que ya es tuya nunca está restringido ahí. Al usar cualquier servicio de Nirium declaras, cada vez, que no estás ubicado ni resides en una jurisdicción prohibida y que no eres persona sancionada ni actúas por cuenta de una. Nirium puede bloquear el acceso por medios técnicos, incluida la geolocalización por IP, y puede negar o terminar el servicio. Como Nirium nunca guarda fondos, terminar el servicio nunca deja activos atrapados: tus llaves, cuentas y bóvedas siguen funcionando sin nosotros. Rige la política completa: /legal/restricted-jurisdictions-v1.md.\n\nActualización, 21 nov 2026: esta sección decía que Nirium \"no ofrece sus servicios en jurisdicciones donde constituirían actividad regulada, sin importar cómo esté construido el software\". Así leído, afirmaba que Nirium ya sabe que en México no es actividad regulada, que es la pregunta abierta de la sección 7. La sección 3 también describía el rol de rebalanceo sin decir que permite swaps dentro de la bóveda."
+        "content": "Nirium Protocol opera desde México, a cargo de sus fundadores, sin persona moral constituida a la fecha, y busca no ofrecer servicios donde constituirían una actividad regulada sin la autorización correspondiente. Se prohíbe el acceso desde jurisdicciones con sanciones integrales, jurisdicciones con llamado a la acción del GAFI y China continental. Al usar cualquier servicio de Nirium declaras, cada vez, que no estás ubicado ni resides en una jurisdicción prohibida y que no eres persona sancionada ni actúas por cuenta de una. Nirium puede bloquear el acceso por medios técnicos, incluida la geolocalización por IP, y puede negar o terminar el servicio. Como Nirium nunca guarda fondos, terminar el servicio nunca deja activos atrapados: tus llaves y cuentas siguen funcionando sin nosotros. Rige la política completa: /legal/restricted-jurisdictions-v1.md.\n\nActualización, 30 nov 2026: Tesorería y Payouts, probados solo con fondos del propio equipo, se descontinuaron; se quitaron las frases sobre su pausa en mainnet. Actualización, 21 nov 2026: esta sección decía que Nirium \"no ofrece sus servicios en jurisdicciones donde constituirían actividad regulada, sin importar cómo esté construido el software\". Así leído, afirmaba que Nirium ya sabe que en México no es actividad regulada, que es la pregunta abierta de la sección 7. La sección 3 también describía el rol de rebalanceo sin decir que permite swaps dentro de la bóveda."
       },
       "intellectual_property": {
         "title": "9. Código abierto y marca",
-        "content": "El código de Nirium (contratos, paquetes, MCP, API del agente y la interfaz) se publica bajo la licencia Apache 2.0, que te permite usarlo, modificarlo y redistribuirlo en los términos de esa licencia. Esa licencia no incluye el nombre ni el logo de Nirium. El uso de los nodos que opera Nirium (llaves de API, endpoints alojados) se rige por estos términos y puede limitarse o suspenderse por abuso, por la política de jurisdicciones o para proteger el servicio."
+        "content": "El código abierto de Nirium (contratos, paquetes, MCP y la interfaz) se publica bajo la licencia Apache 2.0, que te permite usarlo, modificarlo y redistribuirlo en los términos de esa licencia. Esa licencia no incluye el nombre ni el logo de Nirium. El uso de los nodos que opera Nirium (llaves de API, endpoints alojados) se rige por estos términos y puede limitarse o suspenderse por abuso, por la política de jurisdicciones o para proteger el servicio. El código de los nodos que aloja Nirium no es público; los recibos que anclan se pueden comprobar sin él. Actualización, 1 dic 2026: esta sección incluía la API del agente entre lo publicado bajo Apache 2.0."
       },
       "stellar_code": {
         "title": "10. Código de Conducta de Stellar",
@@ -805,7 +708,7 @@
     "item_non_custodial": "Entiende que Nirium es un proveedor de software y nunca tiene tus llaves ni tus fondos: la custodia es tuya o del proveedor que elijas.",
     "item_elo_historical": "Reconoce que las simulaciones de ruteo no implican ni garantizan tasas de liquidación o disponibilidad futura.",
     "item_systemic_risk": "Acepta el riesgo tecnológico sistémico inherente a los contratos inteligentes, latencia de oráculos y APIs de terceros (SLA).",
-    "item_liability": "Libera a Nirium Software de toda responsabilidad legal por fallos de red, bugs en la lógica de automatización o interrupciones en la liquidación de CETES.",
+    "item_liability": "Libera a Nirium Software de toda responsabilidad legal por fallos de red, bugs en la lógica de automatización o interrupciones en la liquidación de terceros.",
     "item_scf_coc": "La institución se compromete a respetar el Código de Conducta de Stellar y los estándares de transparencia B2B del ecosistema.",
     "button_sign": "FIRMAR ACUERDO DE SOFTWARE B2B",
     "button_signing": "ESPERANDO FIRMA DE LA WALLET...",
@@ -815,24 +718,24 @@
   "risk_disclosure": {
     "title": "Aviso de riesgos",
     "badge": "Aviso de riesgos",
-    "last_updated": "Última actualización: 21 de noviembre de 2026",
-    "mandatory": "Lee esto antes de usar Nirium: es software de código abierto experimental en Stellar. Tú firmas tus propias transacciones y puedes perder fondos.",
+    "last_updated": "Última actualización: 1 de diciembre de 2026",
+    "mandatory": "Lee esto antes de usar Nirium: es software experimental en Stellar, con primeras versiones en Solana, Avalanche, Base y Arbitrum; sus paquetes son de código abierto. Tú firmas tus propias transacciones y puedes perder fondos.",
     "sections": {
       "execution": {
-        "title": "1. Rebalanceo autónomo (Tesorería)",
-        "content": "Si activas el rebalanceo autónomo, nombras al agente de Nirium como RebalanceManager de tu propia bóveda de DeFindex. Ese rol solo puede mover fondos entre tu bóveda y sus estrategias: no puede retirarlos, y puedes quitárselo cuando quieras. Aun así puede actuar en un mal momento: el agente puede decidir mal, llegar tarde o detenerse, y los nodos que lo corren pueden caerse. Alguien que obtuviera la llave del agente podría mover fondos entre tu bóveda y sus estrategias, o hacer un intercambio dentro de la bóveda (el rol lo permite; el código de Nirium nunca lo envía) y perder valor por deslizamiento, pero nunca sacar fondos de la bóveda. En mainnet esto es solo por invitación, igual que desplegar o fondear una bóveda desde este sitio; retirar de una bóveda que ya es tuya nunca está restringido."
+        "title": "1. Política antes de firmar y automatización",
+        "content": "Una política antes de firmar corre en tu propio cliente y decide si tu propia wallet firma un pago. Puede decidir mal o fallar: un pago que debía rechazar puede firmarse, o uno que debía permitir puede rechazarse. Prueba tus reglas antes de confiar en ellas. Actualización, 30 nov 2026: esta sección describía el rebalanceo autónomo (Tesorería), descontinuado ese día."
       },
       "contracts": {
         "title": "2. Contratos inteligentes y protocolos de terceros",
-        "content": "Las bóvedas son contratos de DeFindex, y sus estrategias prestan a través de Blend. Los dos tienen auditorías de terceros (DeFindex por OtterSec, marzo de 2025; Blend, una auditoría de Code4rena y dos reportes de Certora, marcados como borrador), pero una auditoría no elimina el riesgo ni cubre la configuración de cada bóveda. Sacar fondos de una estrategia de préstamo depende de que ese pool tenga liquidez suficiente en ese momento. Los contratos propios de Nirium (NiriumVault, NiriumProtocol) no están auditados y solo corren en testnet. En testnet, la llave admin de Nirium puede pausar NiriumVault en una emergencia; en pausa nadie puede retirar hasta reanudarlo. Pausar no mueve fondos."
+        "content": "Los pagos usan contratos y servicios que Nirium no controla, como el contrato de USDC de cada red y los facilitadores x402 de terceros; una auditoría, cuando existe, no elimina el riesgo. Los contratos propios de Nirium (NiriumVault, NiriumProtocol) no están auditados, solo corrieron en testnet y se archivaron junto con Tesorería. Actualización, 30 nov 2026: esta sección describía las bóvedas de DeFindex y las estrategias de Blend, archivadas ese día junto con Tesorería."
       },
       "sovereign_assets": {
-        "title": "3. Activos tokenizados (USDC, CETES)",
-        "content": "USDC lo emite Circle; los CETES tokenizados los emite Etherfuse. Su valor y su canje dependen de esos emisores y, en el caso de los CETES, de los bonos del gobierno de México que, según Etherfuse, los respaldan. Nirium no emite, guarda ni canjea ninguno de los dos. Si un CETES tokenizado cuenta como valor conforme a la Ley del Mercado de Valores es una pregunta legal abierta. Las tasas que muestra este sitio son datos de referencia, no una promesa de rendimiento.\n\nActualización, 21 nov 2026: esta sección afirmaba como hecho que los CETES tokenizados están respaldados por bonos; ahora lo atribuye a Etherfuse. Nirium no responde por las reservas de un tercero."
+        "title": "3. Activos tokenizados (USDC)",
+        "content": "USDC lo emite Circle; su valor y su canje dependen de Circle. Nirium no lo emite, guarda ni canjea. Los datos de referencia que devuelve Nirium, como las comisiones de red, no son una promesa de rendimiento. Actualización, 30 nov 2026: esta sección también cubría los CETES tokenizados, a los que Nirium solo llegaba a través de Tesorería, archivada ese día."
       },
       "payments": {
-        "title": "4. Pagos y Payouts",
-        "content": "Las transacciones en Stellar son definitivas: un pago enviado a una dirección equivocada no lo puede revertir Nirium ni nadie más. Tú firmas cada pago con tu propia wallet, así que revisa a cada destinatario antes de firmar. Los pagos x402 se liquidan a través de un facilitador de terceros; si no está disponible, la llamada pagada falla. También puede pasar al revés: que el pago se liquide en la red y el facilitador responda con error, y la llamada no se entregue. Lo vimos con el facilitador de OpenZeppelin en testnet el 9 nov 2026. Si te pasa, el pago es visible en la red con su hash."
+        "title": "4. Pagos",
+        "content": "Las transacciones en Stellar, Solana, Avalanche, Base y Arbitrum son definitivas: un pago enviado a una dirección equivocada no lo puede revertir Nirium ni nadie más. Tú firmas cada pago con tu propia wallet, así que revisa al destinatario antes de firmar. Los pagos x402 se liquidan a través de un facilitador de terceros (OpenZeppelin en Stellar, PayAI en Solana, Avalanche, Base y Arbitrum); si no está disponible, la llamada pagada falla. También puede pasar al revés: que el pago se liquide en la red y el facilitador responda con error, y la llamada no se entregue. Lo vimos con el facilitador de OpenZeppelin en testnet el 9 nov 2026. Si te pasa, el pago es visible en la red con su hash. Actualización, 27 nov 2026: esta sección hablaba solo de Stellar."
       },
       "data": {
         "title": "5. Registros de Audit Trail",
@@ -840,7 +743,7 @@
       },
       "governance": {
         "title": "6. Legal y regulatorio",
-        "content": "Nirium ofrece software y no custodia fondos. Si el rebalanceo autónomo y Payouts caen en la fracción XVI del artículo 17 de la LFPIORPI (activos virtuales) es una pregunta abierta, todavía sin opinión legal por escrito; los dos siguen solo por invitación en mainnet hasta que se responda. Cada parte cumple la ley por sus propios clientes: esta página no le pasa a nadie las obligaciones legales de otro. Se prohíbe el acceso desde jurisdicciones con sanciones integrales, jurisdicciones con llamado a la acción del GAFI y China continental. En el Espacio Económico Europeo, el Reino Unido y Estados Unidos, Payouts y Tesorería no se ofrecen en mainnet; en testnet siguen disponibles como demostración. Política completa: /legal/restricted-jurisdictions-v1.md. Esto no es asesoría legal ni financiera."
+        "content": "Nirium ofrece software y no custodia fondos. Tesorería y Payouts, las piezas sobre las que era una pregunta abierta si caían en la fracción XVI del artículo 17 de la LFPIORPI (activos virtuales), sin opinión legal por escrito, se archivaron el 30-nov-2026 y no se ofrecen en ninguna red. Cada parte cumple la ley por sus propios clientes: esta página no le pasa a nadie las obligaciones legales de otro. Se prohíbe el acceso desde jurisdicciones con sanciones integrales, jurisdicciones con llamado a la acción del GAFI y China continental. Política completa: /legal/restricted-jurisdictions-v1.md. Esto no es asesoría legal ni financiera."
       }
     },
     "footer": "Usar Nirium significa que leíste estos riesgos. Nada en esta página limita los derechos que te da la ley."
@@ -999,18 +902,18 @@
   },
   "strategy_builder": {
     "upgrade_banner": {
-      "preview": "Modo preview - el lienzo compone el esquema; la ejecución real corre en el nodo. La tesorería autónoma ya está desplegada en mainnet sobre una bóveda DeFindex pensada para que sea tuya (la de hoy es nuestra, con fondos propios), solo por invitación hasta tener una opinión legal por escrito. NiriumVault, el contrato propio, sigue en testnet hasta la auditoría externa.",
+      "preview": "Modo preview - el lienzo compone el esquema; la ejecución real corre en el nodo. La tesorería autónoma ya está desplegada en mainnet sobre una bóveda DeFindex pensada para que sea tuya (la de hoy es nuestra, con fondos propios), en pausa hasta tener una opinión legal por escrito. NiriumVault, el contrato propio, sigue en testnet hasta la auditoría externa.",
       "upgrade": "Solicitar acceso"
     },
     "deploy_gate": {
-      "title": "Solo vista previa · mainnet por invitación",
+      "title": "Solo vista previa · mainnet en pausa",
       "plan": "Solicitar acceso"
     }
   },
   "ramp": {
     "header": {
       "badge": "CETES vía Etherfuse - operador independiente",
-      "title": "Obtén CETES con Etherfuse",
+      "title": "CETES vía Etherfuse · demo en su entorno de pruebas",
       "subtitle": "Transfiere MXN vía SPEI a una CLABE. Etherfuse - un operador independiente - lo convierte en CETES tokenizados en Stellar a la cotización que Etherfuse devuelve en cada orden. KYC/KYB requerido. Entorno de pruebas activo - no se movilizan fondos reales."
     },
     "component": {
@@ -1088,7 +991,7 @@
     "hero": {
       "title": "Audit Trail",
       "tagline": "Recibos que cualquiera puede verificar",
-      "subtitle": "Cualquier acción del nodo que decidas registrar lleva un hash SHA-256 de su contenido y se ancla en IPFS cuando lo pides (cada lote de Payouts ancla su propio recibo de forma automática). Quien tenga el CID puede comprobarlo en /verify, sin cuenta."
+      "subtitle": "Cualquier acción del nodo que decidas registrar lleva un hash SHA-256 de su contenido y se ancla en IPFS cuando lo pides. Quien tenga el CID puede comprobarlo en /verify, sin cuenta."
     },
     "layers": {
       "title": "Las cinco piezas de cada registro",
@@ -1106,7 +1009,7 @@
       },
       "cnbv": {
         "title": "Exportación (CSV o JSON)",
-        "desc": "`nirium report export` lista dispersiones (Payouts), pagos y anclajes con fecha y red, más la transacción cuando la hay. El export público no trae CIDs: el CID de un registro es de quien lo hizo."
+        "desc": "`nirium report export` lista pagos y anclajes con fecha y red, más la transacción cuando la hay. El export público no trae CIDs: el CID de un registro es de quien lo hizo."
       },
       "lcp": {
         "title": "Contexto legal (LCP): todavía no activo",
@@ -1139,7 +1042,7 @@
       "integrity": "Salida real, mainnet, 21 nov 2026",
       "note": "Las tres primeras filas que dio el comando el 21 nov 2026. El exporte no trae CIDs."
     },
-    "disclaimer": "Nirium proporciona únicamente la infraestructura técnica de software. No proveemos asesoría legal. La interpretación, generación y presentación de reportes ante autoridades regulatorias (como la CNBV o la UIF) es responsabilidad exclusiva del operador financiero que utiliza la API.",
+    "disclaimer": "Nirium proporciona únicamente la infraestructura técnica de software. No proveemos asesoría legal. La interpretación, generación y presentación de reportes ante autoridades regulatorias (como la CNBV o la UIF) es responsabilidad exclusiva de quien utiliza la API.",
     "cta": {
       "title": "Pruébalo en testnet",
       "subtitle": "Ancla un registro y revisa su CID en /verify.",
@@ -1154,7 +1057,7 @@
     },
     "quickstart": {
       "title": "Inicio rápido",
-      "subtitle": "Lee datos de mercado, lista los nodos y ancla un recibo. Gratis en testnet."
+      "subtitle": "Ancla un recibo, lee el resumen de Reporting y lista los nodos. Gratis en testnet."
     },
     "agentic_payments": {
       "title": "Paga y cobra por request",
@@ -1179,18 +1082,18 @@
     },
     "mcp": {
       "title": "Servidor MCP",
-      "subtitle": "Conecta Claude Desktop o Cursor a los nodos de Nirium: datos de mercado, anclajes de Audit Trail, Reporting y herramientas de Treasury. Las herramientas gratis funcionan sin llave; Treasury y el control del loop piden API key, y el rebalanceo autónomo en mainnet es por invitación.",
-      "tools_count": "25 herramientas (nirium-mcp 0.6.13)"
+      "subtitle": "Conecta Claude Desktop o Cursor a los nodos de Nirium: recibos de Audit Trail, Reporting, datos de mercado y x402. Las herramientas gratis funcionan sin llave. Está en el registro oficial de MCP.",
+      "tools_count": "14 herramientas (nirium-mcp 0.8.0)"
     },
     "hub": {
       "title": "Referencia de la API",
-      "subtitle": "Cada ruta de abajo existe en los dos nodos, revisado el 21 nov 2026: 200 donde es pública, 400 o 401 donde pide parámetros o llave, 402 donde pide pago, 501 donde el nodo de mainnet no la ofrece, 451 para Payouts y Tesorería desde una jurisdicción donde no se ofrecen (para el EEE, el Reino Unido y Estados Unidos, solo en mainnet desde el 18 nov 2026).",
+      "subtitle": "Cada ruta de abajo existe en los dos nodos, revisado el 21 nov 2026: 200 donde es pública, 400 o 401 donde pide parámetros o llave, 402 donde pide pago, 501 donde el nodo de mainnet no la ofrece.",
       "infrastructure": "Rutas principales",
       "explorer": "Por área"
     },
     "nodes": {
       "title": "Contratos de testnet",
-      "subtitle": "Contratos Soroban en Stellar testnet. El nodo de Treasury en mainnet corre sobre bóvedas de DeFindex, no sobre estos."
+      "subtitle": "El contrato en el que cobran los endpoints x402 en Stellar testnet."
     },
     "resources": {
       "view_docs": "Abrir"
@@ -1206,8 +1109,8 @@
       "badge": "Una bóveda DeFindex que es tuya",
       "title": "Nodo de Tesorería",
       "subtitle": "Mueve los fondos quietos de tu bóveda (USDC o CETES) a su estrategia de Blend y de regreso cuando el rendimiento cruza los umbrales que tú fijas. La bóveda es tuya; Nirium solo tiene el rol que reacomoda dentro de ella.",
-      "invite_note": "En mainnet, el rebalanceo autónomo y desplegar o fondear una bóveda desde este sitio o la API son solo por invitación hasta tener una opinión legal por escrito. En testnet puedes desplegar, depositar y pedir movimientos sin invitación.",
-      "invite_badge": "Solo por invitación",
+      "invite_note": "En mainnet, el rebalanceo autónomo y desplegar o fondear una bóveda desde este sitio o la API están en pausa hasta tener una opinión legal por escrito. En testnet puedes desplegar, depositar y pedir movimientos sin invitación.",
+      "invite_badge": "En pausa en mainnet",
       "request_access": "Solicitar acceso →"
     },
     "how_it_works": {
@@ -1222,7 +1125,7 @@
       },
       "step3": {
         "title": "El agente firma dentro de tu bóveda",
-        "body": "Cuando el rendimiento cruza un umbral, el agente firma Invertir o Sacar de la estrategia con su propia llave. Esas llamadas solo mueven dinero entre la bóveda y su estrategia: no aceptan dirección de destino, así que nada puede salir de la bóveda. Nuestro código solo manda Invertir y Sacar. El rol de DeFindex también permite swaps dentro de la bóveda, nunca hacia afuera: ver /security. En testnet lo pides tú con un botón en la consola y el agente firma dentro de tu bóveda; en mainnet decide solo, cada 10 minutos, por invitación, en las bóvedas que su dueño autorizó (hoy, una: la nuestra)."
+        "body": "Cuando el rendimiento cruza un umbral, el agente firma Invertir o Sacar de la estrategia con su propia llave. Esas llamadas solo mueven dinero entre la bóveda y su estrategia: no aceptan dirección de destino, así que nada puede salir de la bóveda. Nuestro código solo manda Invertir y Sacar. El rol de DeFindex también permite swaps dentro de la bóveda, nunca hacia afuera: ver /security. En testnet lo pides tú con un botón en la consola y el agente firma dentro de tu bóveda; en mainnet decide solo, cada 10 minutos, en las bóvedas que su dueño autorizó (hoy, una: la nuestra), y ahí está en pausa desde el 27-nov-2026."
       },
       "step4": {
         "title": "Se liquida en Stellar",
@@ -1259,7 +1162,7 @@
       "title": "Dos formas de usarlo",
       "path1": {
         "label": "Flujo 1",
-        "title": "Obtén CETES vía Etherfuse",
+        "title": "CETES vía Etherfuse (entorno de pruebas)",
         "desc": "Si empiezas desde pesos: contratas directo con Etherfuse, operador independiente, envías MXN por SPEI y recibes el token en tu wallet. Nirium solo te muestra las instrucciones. Hoy funciona con el entorno de pruebas de Etherfuse.",
         "item1": "El KYC lo hace Etherfuse, no Nirium",
         "item2": "Tú contratas y transfieres directo a Etherfuse",
@@ -1268,7 +1171,7 @@
       "path2": {
         "label": "Flujo 2",
         "title": "Si ya tienes USDC o CETES",
-        "desc": "Despliega tu bóveda desde la consola, deposita y entrégale el rol de rebalanceo a Nirium cuando tengas acceso. Abierto en testnet; en mainnet, solo por invitación. El nodo también tiene API.",
+        "desc": "Despliega tu bóveda desde la consola, deposita y entrégale el rol de rebalanceo a Nirium cuando tengas acceso. Abierto en testnet; en mainnet, en pausa. El nodo también tiene API.",
         "item1": "Tú firmas depósitos y retiros",
         "item2": "El agente solo reacomoda dentro de la bóveda",
         "item3": "Puedes quitar al agente cuando quieras"
@@ -1298,15 +1201,15 @@
       "ipfs": "Recibo IPFS",
       "lcp": "LCP · opinión legal pendiente",
       "testnet": "Testnet",
-      "mainnet": "Mainnet · solo por invitación"
+      "mainnet": "Mainnet · en pausa"
     },
     "network": {
       "label": "Red",
       "testnet": "Testnet",
       "mainnet": "Mainnet",
-      "earlyAccess": "solo por invitación",
+      "earlyAccess": "en pausa",
       "freighterHint": "Mainnet usa fondos reales. Cambia Freighter a la red Pública antes de firmar.",
-      "privateAccessNote": "Payouts en mainnet usa fondos reales, firmados por la empresa, y es solo por invitación. Las empresas invitadas lo corren por API con una API key que Nirium autoriza; no se puede correr desde esta página. Los destinatarios sí pueden agregar su trustline de USDC abajo."
+      "privateAccessNote": "Payouts en mainnet está en pausa desde el 28-nov-2026, para todas las API keys, hasta tener una opinión legal por escrito. No se puede correr desde esta página; puedes probarlo en testnet. Los destinatarios sí pueden agregar su trustline de USDC abajo."
     },
     "pricing": {
       "label": "Precio (después de la beta)",
@@ -1419,9 +1322,9 @@
     "external_title": "Reconocido río arriba, no solo autoreportado",
     "external_note": "Cuatro contribuciones de casos de uso al propio repo de investigación de escrows de Trustless Work, mergeadas la misma noche - reconocidas directamente por su CEO en GitHub.",
     "tw1_title": "Pagos de milestone con autoridad acotada + x402",
-    "tw1_desc": "Caso de uso: un agente que puede liberar el pago de un milestone, pero nunca redirigir a dónde va - el patrón detrás de la integración de escrow de Payouts de Nirium, probado de punta a punta en testnet.",
+    "tw1_desc": "Caso de uso: un agente que puede liberar el pago de un milestone, pero nunca redirigir a dónde va, probado de punta a punta en testnet.",
     "tw2_title": "Autoridad por parámetro ausente (rebalanceo de Tesorería)",
-    "tw2_desc": "Caso de uso construido desde el propio rol de RebalanceManager de Tesorería de Nirium: la llamada rebalance() de DeFindex no tiene ningún parámetro de destino, así que redirigir fondos no está restringido - es inescribible.",
+    "tw2_desc": "Caso de uso: la llamada rebalance() de DeFindex no tiene ningún parámetro de destino, así que redirigir fondos no está restringido - es inescribible.",
     "tw3_title": "Pago x402 directo sin escrow (liquidación en vivo verificada)",
     "tw3_desc": "Escrito por Monse - cita la propia liquidación en vivo de testnet de Nirium Play como evidencia de cuándo un escrow basado en milestones es la herramienta equivocada.",
     "tw4_title": "Evidencia de producción para el schema de herramientas del agente",

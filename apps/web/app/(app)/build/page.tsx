@@ -5,9 +5,9 @@ import { motion } from "framer-motion";
 import {
     Rocket, Bot, Wallet, Gift, Wand2, ScrollText, PlayCircle, Clock,
     Code2, ArrowRight, Globe, Zap, Layers, Webhook,
-    KeyRound, Send, Coins, Radio, LineChart, Brain, Trophy,
+    KeyRound, Send, Coins, Radio, Brain, Trophy,
     Terminal as TerminalIcon, Package, Github, Shield,
-    Landmark, ShieldCheck, Image, Database, Handshake, Cpu
+    Landmark, Image, Database, Cpu
 } from "lucide-react";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -19,46 +19,35 @@ const fadeUp = (delay = 0) => ({
 });
 
 const STARTUP_CARDS = [
-    { id: "global_payroll",    icon: Globe,       accent: "#2DEBE8" },
+    // 27-nov-2026: primero las ideas sobre Audit Trail y x402; las de Tesorería y Payouts al final
+    // (por invitación). Fuera "Router de Capital Autónomo": era una app para consumidores que mueve su
+    // capital, y Nirium es B2B (su texto sigue en los diccionarios, sin usarse).
     { id: "m2m_exchange",      icon: Zap,         accent: "#FFD700" },
-    { id: "forensic_treasury", icon: Shield,      accent: "#34D399" },
-    { id: "savings_neobank",     icon: LineChart,   accent: "#EC4899" },
-    { id: "grant_distributor", icon: Trophy,      accent: "#A78BFA" },
     { id: "logistics_settle",  icon: Send,        accent: "#F97316" },
-    { id: "energy_grid",       icon: Cpu,         accent: "#10B981" },
-    { id: "rwa_market",        icon: Landmark,    accent: "#FBBF24" },
-    { id: "defi_insurance",    icon: ShieldCheck, accent: "#EF4444" },
     { id: "content_license",   icon: Image,       accent: "#8B5CF6" },
     { id: "oracle_bridge",     icon: Database,    accent: "#3B82F6" },
-    { id: "escrow_fleet",      icon: Handshake,   accent: "#6366F1" },
+    { id: "energy_grid",       icon: Cpu,         accent: "#10B981" },
+    { id: "grant_distributor", icon: Trophy,      accent: "#A78BFA" },
 ] as const;
 
 // 21-nov-2026 (B1): rutas comprobadas en main ese día (#373, #412, #389, #411, #422 mergeados).
 // Grants Autónomos entra cuando #419 se mergee.
 const COMMUNITY_EXAMPLES: Record<string, { dir: string; related?: { en: string; es: string } }> = {
-    global_payroll: { dir: 'payouts-batch-testnet' },
     oracle_bridge: { dir: 'build-oracle-x402' },
-    defi_insurance: { dir: 'build-risk-signals' },
     logistics_settle: { dir: 'build-smart-settlement' },
     grant_distributor: { dir: 'build-autonomous-grants' },
     m2m_exchange: { dir: 'openai-agents-x402', related: { en: 'an agent that pays x402 with a cap', es: 'un agente que paga x402 con tope' } },
 };
 
 const API_ENDPOINTS = [
-    // 21-nov-2026 (B2): `auth` marca las rutas que piden key, igual que /developers (probado ese día:
-    // /api/webhooks, /api/auth/keys y /api/payroll/run dan 401 sin key).
-    { id: "auth",     icon: KeyRound,     path: "/api/auth/keys",           method: "POST", auth: "key" },
-    { id: "market",   icon: LineChart,    path: "/api/market",              method: "GET",  auth: "key" },
-    { id: "exec",     icon: TerminalIcon, path: "/api/execute",             method: "POST", auth: "signer" },
-    { id: "skills",   icon: Brain,        path: "/api/skills",              method: "GET"  },
-    // market es el único endpoint x402 que cobra en mainnet; signals es solo testnet.
+    // 27-nov-2026: Audit Trail y x402 primero. 30-nov-2026: Tesorería y Payouts archivados, fuera.
+    // 1-dic-2026: fuera también market, execute (410) y webhooks (sus eventos eran del loop y la ejecución).
+    // `auth` marca las rutas que piden key (probado el 21-nov-2026: webhooks, auth/keys y payroll/run dan 401 sin key).
+    { id: "audit",    icon: ScrollText,   path: "/api/audit/log",           method: "POST" },
     { id: "billing",  icon: Coins,        path: "/api/v1/premium/market",   method: "GET"  },
     { id: "settle",   icon: Send,         path: "/api/v1/mpp/signals",      method: "GET"  },
-    { id: "vault",    icon: Landmark,     path: "/api/treasury/vaults",     method: "GET"  },
-    { id: "audit",    icon: ScrollText,   path: "/api/audit/log",           method: "POST" },
-    { id: "payroll",  icon: Wallet,       path: "/api/payroll/run",         method: "POST", auth: "key" },
-    { id: "webhooks", icon: Webhook,      path: "/api/webhooks",            method: "POST", auth: "key" },
-    // Las 10 rutas comprobadas contra packages/agent/src el 9-nov-2026.
+    { id: "auth",     icon: KeyRound,     path: "/api/auth/keys",           method: "POST", auth: "key" },
+    { id: "skills",   icon: Brain,        path: "/api/skills",              method: "GET"  },
 ];
 
 const SDK_ICONS: Record<string, any> = {
@@ -69,7 +58,6 @@ const SDK_HREFS: Record<string, string> = {
     ts: 'https://www.npmjs.com/package/nirium',
     py: 'https://pypi.org/project/nirium/',
     mcp: 'https://www.npmjs.com/package/nirium-mcp',
-    studio: '/treasury/builder',
 };
 
 export default function BuildPage() {
@@ -407,26 +395,22 @@ export default function BuildPage() {
 {"  "}apiKey: <span className="text-yellow-300">'sk_free_...'</span>,{"\n"}
 {"  "}baseUrl: <span className="text-green-400">'https://nirium-agent.fly.dev'</span>, <span className="text-gray-500">// testnet node</span>{"\n"}
 {"}"});{"\n\n"}
-<span className="text-gray-500">// 1. Deploy a treasury vault. This returns an UNSIGNED xdr.</span>{"\n"}
-<span className="text-gray-500">//    You sign it with YOUR OWN key; Nirium never holds it.</span>{"\n"}
-<span className="text-blue-400">const</span> vault = <span className="text-purple-400">await</span> nirium.<span className="text-cyan-400">deployTreasuryVault</span>({"{"}{"\n"}
-{"  "}caller: <span className="text-green-400">'G...'</span>, manager: <span className="text-green-400">'G...'</span>,{"\n"}
-{"}"});{"\n"}
-<span className="text-gray-500">// vault.xdr: sign with `caller`, then submitTreasuryTx(signedXdr)</span>{"\n\n"}
+<span className="text-gray-500">// 1. Anchor the hash of a record only you hold (Audit Trail)</span>{"\n"}
+<span className="text-blue-400">const</span> receipt = <span className="text-purple-400">await</span> nirium.<span className="text-cyan-400">anchorAuditRecord</span>({"{"} hash: <span className="text-green-400">'&lt;sha-256 of your record&gt;'</span>, tag: <span className="text-green-400">'my-app'</span> {"}"});{"\n"}
+<span className="text-gray-500">// receipt.cid: anyone can check it at nirium.xyz/verify</span>{"\n\n"}
 <span className="text-gray-500">// 2. Pay for an x402-protected API from your own wallet</span>{"\n"}
 <span className="text-gray-500">//    (to charge for YOUR API, see x402Serve() in the docs)</span>{"\n"}
 nirium.<span className="text-cyan-400">initX402</span>({"{"} secretKey: process.env.STELLAR_SECRET_KEY {"}"});{"\n"}
 <span className="text-blue-400">const</span> res = <span className="text-purple-400">await</span> nirium.<span className="text-cyan-400">x402Fetch</span>(<span className="text-green-400">'https://your-api.com/paid-endpoint'</span>);{"\n\n"}
-<span className="text-gray-500">// 3. Anchor the hash of a record only you hold (Audit Trail)</span>{"\n"}
-<span className="text-blue-400">const</span> receipt = <span className="text-purple-400">await</span> nirium.<span className="text-cyan-400">anchorAuditRecord</span>({"{"} hash: <span className="text-green-400">'&lt;sha-256 of your record&gt;'</span>, tag: <span className="text-green-400">'my-app'</span> {"}"});{"\n"}
-<span className="text-gray-500">// receipt.cid: anyone can check it at nirium.xyz/verify</span>
+<span className="text-gray-500">// 3. Reporting: payments and receipts for a network</span>{"\n"}
+<span className="text-blue-400">const</span> summary = <span className="text-purple-400">await</span> nirium.<span className="text-cyan-400">getReportingSummary</span>({"{"} network: <span className="text-green-400">'testnet'</span> {"}"});
 </code>
                             </pre>
                         </motion.div>
 
                         {/* SDK cards */}
                         <motion.div {...fadeUp(0.2)} className="lg:col-span-2 grid grid-cols-1 xs:grid-cols-2 lg:grid-cols-1 gap-3">
-                            {(Object.keys(ah.sdks) as Array<keyof typeof ah.sdks>).map((key) => {
+                            {(Object.keys(ah.sdks) as Array<keyof typeof ah.sdks>).filter((key) => key !== 'studio').map((key) => {
                                 const sdk = ah.sdks[key];
                                 const IconComp = SDK_ICONS[key as string] || Package;
                                 const href = SDK_HREFS[key as string];

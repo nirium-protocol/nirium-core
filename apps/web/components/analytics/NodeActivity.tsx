@@ -14,7 +14,6 @@
 import { useEffect, useState } from "react";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { useNetwork } from "@/context/NetworkContext";
-import { vaultGetVaultCount, CONTRACT_IDS } from "@/lib/sorobanContracts";
 
 type Net = "mainnet" | "testnet";
 type Summary = {
@@ -107,11 +106,6 @@ export default function NodeActivity({ language, network: fixed, breakdownBelow 
             );
         } else {
             work.push(readSummary());
-            work.push(
-                vaultGetVaultCount()
-                    .then((n) => { if (!cancelled) setVaults(n); })
-                    .catch(() => { if (!cancelled) setVaultsFailed(true); })
-            );
         }
         Promise.allSettled(work).then(() => { if (!cancelled) setLoading(false); });
         return () => { cancelled = true; };
@@ -164,8 +158,8 @@ export default function NodeActivity({ language, network: fixed, breakdownBelow 
                                 `Read live from public sources, the same data as /stats. Includes our own testing; the breakdown by payer is ${breakdownBelow ? "just below" : "on /stats"}. Switch to TEST in the sidebar to see testnet.`,
                                 `Leído en vivo de fuentes públicas, el mismo dato que /stats. Incluye nuestras pruebas; el desglose por pagador está ${breakdownBelow ? "justo abajo" : "en /stats"}. Cambia a TEST en el menú para ver testnet.`)
                             : L(
-                                "Testnet, no real value. Payments, receipts and payout runs come from the public reporting API; vaults are read from the verified contract. Mostly our own tests and workshops." + (fixed ? "" : " Switch to MAIN to see mainnet."),
-                                "Testnet, sin valor real. Pagos, recibos y lotes vienen de la API pública de reporting; las bóvedas se leen del contrato verificado. Casi todo son pruebas nuestras y de talleres." + (fixed ? "" : " Cambia a MAIN para ver mainnet."))}
+                                "Testnet, no real value. Payments and receipts come from the public reporting API. Mostly our own tests and workshops." + (fixed ? "" : " Switch to MAIN to see mainnet."),
+                                "Testnet, sin valor real. Pagos y recibos vienen de la API pública de reporting. Casi todo son pruebas nuestras y de talleres." + (fixed ? "" : " Cambia a MAIN para ver mainnet."))}
                     </p>
                     {loading && (
                         <p role="status" aria-live="polite" className="mt-2 inline-flex items-center gap-2 text-[11px] text-stellar-yellow/80">
@@ -179,7 +173,31 @@ export default function NodeActivity({ language, network: fixed, breakdownBelow 
                 </a>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {/* 30-nov-2026: Treasury y Payouts archivados; quedan Audit Trail, Reporting y x402. */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card
+                    node="Audit Trail"
+                    value={show(anchors)}
+                    lines={[
+                        L("Receipts anchored to IPFS", "Recibos anclados en IPFS"),
+                        L("Stellar only · other chains on /chains", "Solo Stellar · las demás redes en /chains"),
+                        last(anchorsLast, typeof anchors === "number"),
+                    ]}
+                    href="/verify"
+                    linkLabel={L("Verify a receipt", "Verificar un recibo")}
+                    accent="bg-rose-500/10 text-rose-400 border-rose-500/20"
+                />
+                <Card
+                    node="Reporting"
+                    value={loading ? "-" : typeof recTotal === "number" && reportingOk ? String(recTotal) : reportingOk ? L("Live", "En vivo") : L("Not responding", "No responde")}
+                    lines={[
+                        L("Records you can export as CSV or JSON", "Registros exportables en CSV o JSON"),
+                        rec ? L(`${rec.payments} payments · ${rec.anchors} receipts`, `${rec.payments} pagos · ${rec.anchors} recibos`) : "",
+                    ]}
+                    href={summaryUrl(net)}
+                    linkLabel={L("Open the API", "Abrir la API")}
+                    accent="bg-blue-500/10 text-blue-400 border-blue-500/20"
+                />
                 {net === "mainnet" ? (
                     <Card
                         node="x402"
@@ -207,70 +225,6 @@ export default function NodeActivity({ language, network: fixed, breakdownBelow 
                         accent="bg-stellar-yellow/10 text-stellar-yellow border-stellar-yellow/20"
                     />
                 )}
-                <Card
-                    node="Audit Trail"
-                    value={show(anchors)}
-                    lines={[
-                        L("Receipts anchored to IPFS", "Recibos anclados en IPFS"),
-                        last(anchorsLast, typeof anchors === "number"),
-                    ]}
-                    href="/verify"
-                    linkLabel={L("Verify a receipt", "Verificar un recibo")}
-                    accent="bg-rose-500/10 text-rose-400 border-rose-500/20"
-                />
-                <Card
-                    node="Reporting"
-                    value={loading ? "-" : typeof recTotal === "number" && reportingOk ? String(recTotal) : reportingOk ? L("Live", "En vivo") : L("Not responding", "No responde")}
-                    lines={[
-                        L("Records you can export as CSV or JSON", "Registros exportables en CSV o JSON"),
-                        rec ? L(`${rec.payments} payments · ${rec.anchors} receipts · ${rec.payrollRuns} payout runs`, `${rec.payments} pagos · ${rec.anchors} recibos · ${rec.payrollRuns} lotes`) : "",
-                    ]}
-                    href={summaryUrl(net)}
-                    linkLabel={L("Open the API", "Abrir la API")}
-                    accent="bg-blue-500/10 text-blue-400 border-blue-500/20"
-                />
-                {net === "mainnet" ? (
-                    <Card
-                        node="Treasury"
-                        value={show(t?.total)}
-                        lines={[
-                            L("Rebalances, team funds only", "Rebalanceos, solo fondos del equipo"),
-                            last(t?.lastAt, !!t),
-                        ]}
-                        href={t?.explorer ?? "https://stellar.expert/explorer/public"}
-                        linkLabel={L("See on-chain", "Ver on-chain")}
-                        accent="bg-green-500/10 text-green-400 border-green-500/20"
-                    />
-                ) : (
-                    <Card
-                        node="Treasury"
-                        value={typeof vaults === "number" ? String(vaults) : vaultsFailed ? L("no data", "sin dato") : "-"}
-                        lines={[
-                            L("Vaults on the verified NiriumVault contract (since 9 Nov 2026)", "Bóvedas en el contrato verificado de NiriumVault (desde el 9 nov 2026)"),
-                            L("Earlier contracts are listed on /security", "Los contratos anteriores están en /security"),
-                            L("DeFindex vaults deployed from /treasury/vault are not counted here", "Las bóvedas de DeFindex desplegadas desde /treasury/vault no se cuentan aquí"),
-                        ]}
-                        href={`https://stellar.expert/explorer/${explorerNet}/contract/${CONTRACT_IDS.VAULT}`}
-                        linkLabel={L("See on-chain", "Ver on-chain")}
-                        accent="bg-green-500/10 text-green-400 border-green-500/20"
-                    />
-                )}
-                <Card
-                    node="Payouts"
-                    value={show(runs)}
-                    lines={[
-                        L("Settled batch runs", "Lotes liquidados"),
-                        net === "mainnet"
-                            ? L("Invite-only", "Solo por invitación")
-                            : typeof summary?.payroll?.recipientsPaid === "number"
-                                ? L(`${summary.payroll.recipientsPaid} recipients paid`, `${summary.payroll.recipientsPaid} destinatarios pagados`)
-                                : "",
-                        net === "testnet" ? last(summary?.payroll?.lastSettledAt, !!summary) : "",
-                    ]}
-                    href={summaryUrl(net)}
-                    linkLabel={L("Open the API", "Abrir la API")}
-                    accent="bg-stellar-teal/10 text-stellar-teal border-stellar-teal/20"
-                />
             </div>
         </section>
     );

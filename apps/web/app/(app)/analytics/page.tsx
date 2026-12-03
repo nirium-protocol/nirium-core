@@ -16,8 +16,6 @@ import NodeActivity from "@/components/analytics/NodeActivity";
 import ReceiptsSettlements from "@/components/analytics/ReceiptsSettlements";
 import NetworkScopeNote from "@/components/shared/NetworkScopeNote";
 import { ComplianceBanner, AtomicProofBadge } from "@/components/ui/ComplianceBanner";
-import { getCETESBalance, vaultGetVaultCount, vaultGetTotalFees } from "@/lib/sorobanContracts";
-import { CETES_REFERENCE_RATE_PCT, CETES_REFERENCE_DATE_LABEL_EN } from "@/lib/cetesReference";
 
 // ── StatCard ──────────────────────────────────────────────────────────────
 const StatCard = ({ title, value, change, icon: Icon, color, status }: any) => (
@@ -60,14 +58,10 @@ const StatCard = ({ title, value, change, icon: Icon, color, status }: any) => (
 type AnalyticsLog = { time: string; source: string; type: string; msg: string; tx?: string };
 
 const ANALYTICS_LOGS: AnalyticsLog[] = [
-    { time: '00:25:44', source: 'REBALANCE_NODE', type: 'info', msg: `Scan - CETES ${CETES_REFERENCE_RATE_PCT}% (Etherfuse fixed reference, ${CETES_REFERENCE_DATE_LABEL_EN}) vs idle USDC | base fee 100 stroops.` },
-    { time: '00:25:46', source: 'REBALANCE_NODE', type: 'success', msg: `CETES reference ${CETES_REFERENCE_RATE_PCT}% (fixed, Etherfuse, ${CETES_REFERENCE_DATE_LABEL_EN}, not live) is above the 2.5% rule threshold. Rule condition only, not a recommendation. The agent calls rebalance() on the owner's DeFindex vault: Invest into its own strategy - no swap, no destination address.` },
-    { time: '00:25:48', source: 'AUDIT_NODE', type: 'audit', msg: 'Transaction confirmed on-chain before it is logged. Anchoring a receipt of it is opt-in, per call.' },
-    { time: '00:30:12', source: 'PAYOUTS_NODE', type: 'payment', msg: 'Batch prepared: unsigned XDR built server-side. The client signs it with their own wallet - Nirium never holds the key.' },
-    { time: '00:30:15', source: 'PAYOUTS_NODE', type: 'success', msg: 'Batch submitted. One signature, every transfer in a single Stellar transaction.' },
-    { time: '00:35:00', source: 'SETTLEMENT', type: 'info', msg: 'x402 challenge issued - 0.02 USDC for /signals.' },
-    { time: '00:35:02', source: 'SETTLEMENT', type: 'success', msg: 'Payment verified and settled on-chain before the response was returned.' },
-    { time: '00:35:04', source: 'AUDIT_NODE', type: 'success', msg: 'Receipt anchored to IPFS on request - the caller gets a CID anyone can check at /verify.' },
+    { time: '00:25:44', source: 'SETTLEMENT', type: 'info', msg: 'x402 challenge issued - 0.02 USDC for /signals.' },
+    { time: '00:25:46', source: 'SETTLEMENT', type: 'success', msg: 'Payment verified and settled on-chain before the response was returned.' },
+    { time: '00:25:48', source: 'AUDIT_NODE', type: 'success', msg: 'Receipt anchored to IPFS on request - the caller gets a CID anyone can check at /verify.' },
+    { time: '00:30:16', source: 'AUDIT_NODE', type: 'audit', msg: 'Transaction confirmed on-chain before it is logged. Anchoring a receipt of it is opt-in, per call.' },
 ];
 
 export default function AnalyticsPage() {
@@ -145,27 +139,6 @@ export default function AnalyticsPage() {
         return () => { cancelled = true; clearInterval(id); };
     }, []);
 
-    // ── Live on-chain stats ──────────────────────────────────────────────────
-    const [vaultCount, setVaultCount] = useState<string>('-');
-    const [feesCollected, setFeesCollected] = useState<string>('-');
-    const [cetesBalance, setCetesBalance] = useState<string>('-');
-    const [cetesRate, setCetesRate] = useState<string>(`${CETES_REFERENCE_RATE_PCT}%`);
-
-    useEffect(() => {
-        // Fetch on-chain metrics
-        vaultGetVaultCount().then(n => setVaultCount(String(n))).catch(() => {});
-        vaultGetTotalFees().then(f => setFeesCollected(`${(Number(f) / 10_000_000).toFixed(2)} XLM`)).catch(() => {});
-
-        if (accountStr) {
-            getCETESBalance(accountStr).then(b => setCetesBalance(`${Number(b).toFixed(2)} CETES`)).catch(() => {});
-        }
-
-        // CETES reference rate from the agent API: a fixed value (12 Nov 2026), not a live reading
-        fetch('https://nirium-agent.fly.dev/api/tickers')
-            .then(r => r.json())
-            .then(d => { if (d.cetesRate) setCetesRate(`${d.cetesRate.toFixed(2)}%`); })
-            .catch(() => {});
-    }, [accountStr]);
 
     return (
         <main className="min-h-screen pt-8 px-4 pb-20 relative overflow-hidden flex flex-col bg-nirium-obsidian">
@@ -190,19 +163,20 @@ export default function AnalyticsPage() {
                             </div>
                             <h1 className="text-4xl md:text-6xl font-black tracking-tighter uppercase italic text-white flex items-center gap-4">
                                 {/* 16-nov-2026: decía "Treasury Telemetry"; la página ahora abre con recibos y cobros. */}
-                                {language === 'es' ? 'TELEMETRÍA DE LA RED' : 'NETWORK TELEMETRY'}
+                                {/* 27-nov-2026: el home manda aquí como la página de Reporting. */}
+                                {language === 'es' ? 'REPORTING' : 'REPORTING'}
                                 <span className="text-[10px] not-italic font-black bg-white/5 text-gray-400 border border-white/10 px-3 py-1 rounded-full uppercase tracking-widest">
-                                    v0.20.0
+                                    v0.21.0
                                 </span>
                             </h1>
                             <p className="text-gray-500 font-mono text-xs mt-2 uppercase tracking-widest">
-                                {language === 'es' ? 'Recibos, cobros y actividad por nodo' : 'Receipts, settlements and node activity'}
+                                {language === 'es' ? 'Pagos, recibos y lo que puedes descargar' : 'Payments, receipts and what you can download'}
                             </p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-3 px-6 py-3 bg-[#121212] border border-white/5 rounded-2xl text-[10px] font-black uppercase tracking-widest shadow-xl">
-                        <span className="text-gray-500">{language === 'es' ? 'Lecturas on-chain de mainnet y testnet · NiriumVault solo en testnet' : 'On-chain reads from mainnet and testnet · NiriumVault on testnet only'}</span>
+                        <span className="text-gray-500">{language === 'es' ? 'Datos públicos de mainnet y testnet · CSV o JSON' : 'Public data from mainnet and testnet · CSV or JSON'}</span>
                     </div>
                 </header>
 
@@ -214,117 +188,6 @@ export default function AnalyticsPage() {
                 {/* 16-nov-2026: recibos, cobros y reporting antes que Treasury. */}
                 <ReceiptsSettlements language={language} />
 
-                {/* KPI Grid - Treasury, live on-chain data. Plegado por defecto (16-nov-2026). */}
-                <details className="mb-12 group/treasury">
-                <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden select-none flex items-center justify-between gap-4 p-5 mb-6 bg-[#121212] border border-white/5 rounded-3xl hover:border-stellar-teal/20 transition-colors">
-                    <div>
-                        <h2 className="text-sm font-black uppercase tracking-[0.3em] text-white">
-                            {language === 'es' ? 'Treasury · tu wallet y testnet' : 'Treasury · your wallet and testnet'}
-                        </h2>
-                        <p className="text-[11px] text-gray-500 mt-1">
-                            {language === 'es' ? 'Saldos de tu wallet y del contrato NiriumVault en testnet, sin valor real.' : 'Your wallet balances and the NiriumVault contract on testnet, no real value.'}
-                        </p>
-                        <p className="text-[11px] text-stellar-yellow/80 mt-1">
-                            {language === 'es' ? 'En mainnet, Treasury es solo por invitación hasta tener una opinión legal por escrito.' : 'On mainnet, Treasury is invite-only until we have a written legal opinion.'}
-                        </p>
-                    </div>
-                    <ChevronRight className="w-5 h-5 text-gray-500 shrink-0 transition-transform group-open/treasury:rotate-90" />
-                </summary>
-                <NetworkScopeNote className="mb-6" mainnet={{
-                    en: "These Treasury cards read NiriumVault on testnet and your wallet; NiriumVault is not on mainnet. Mainnet Treasury is in the Treasury card of the row above.",
-                    es: "Estas tarjetas de Treasury leen NiriumVault en testnet y tu wallet; NiriumVault no está en mainnet. Treasury en mainnet está en la tarjeta Treasury de la fila de arriba.",
-                }} />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                    <StatCard
-                        title="CETES Balance"
-                        value={cetesBalance}
-                        change="ON-CHAIN"
-                        icon={Wallet}
-                        color="text-stellar-teal"
-                        status="ON-CHAIN"
-                    />
-                    <StatCard
-                        title="Vaults Created (testnet)"
-                        value={vaultCount}
-                        change="TESTNET · verified contract since 9 Nov 2026 · incl. our tests"
-                        icon={Server}
-                        color="text-stellar-yellow"
-                        status="ON-CHAIN"
-                    />
-                    <StatCard
-                        title="Deployment Fees (testnet)"
-                        value={feesCollected}
-                        change="TESTNET XLM · no monetary value"
-                        icon={Database}
-                        color="text-blue-400"
-                        status="ON-CHAIN"
-                    />
-                    <StatCard
-                        title="CETES reference (fixed)"
-                        value={cetesRate}
-                        change="FIXED · 12 NOV 2026"
-                        icon={Shield}
-                        color="text-stellar-teal"
-                    />
-                </div>
-
-                {/* Charts & Side Area */}
-                <div className="grid lg:grid-cols-3 gap-8 mb-12">
-                    <div className="lg:col-span-2 bg-[#121212] border border-white/5 rounded-3xl p-8 shadow-xl relative overflow-hidden group">
-                        <div className="flex items-center justify-between mb-10">
-                            <div className="flex items-center gap-3">
-                                <BarChart3 className="text-stellar-teal" size={20} />
-                                <h3 className="text-sm font-black uppercase tracking-widest">TREASURY DEPLOYMENT HISTORY</h3>
-                            </div>
-                        </div>
-                        {/* Aquí había una gráfica hecha con Math.random(): etiquetada "Datos de
-                            muestra", pero con horas reales en el eje y una curva que cambiaba en
-                            cada clic de 24H/7D/30D. En una página llamada "telemetría" eso se lee
-                            como historial real. Hasta tener una serie real, se dice que no la hay. */}
-                        <div className="h-[300px] w-full flex flex-col items-center justify-center text-center gap-3 rounded-2xl border border-dashed border-white/10 px-6">
-                            <p className="text-sm font-black text-white/70 uppercase tracking-widest">
-                                {language === 'es' ? 'Sin historial que graficar todavía' : 'No history to chart yet'}
-                            </p>
-                            <p className="text-[11px] text-gray-500 max-w-md leading-relaxed">
-                                {language === 'es'
-                                    ? 'El rebalanceo en mainnet solo ha corrido con fondos del equipo (4 rebalanceos, 6-ago-2026). Las ejecuciones reales, con su transacción, están en la evidencia on-chain verificada y en el feed del dashboard.'
-                                    : "Mainnet rebalancing has only run with the team's own funds (4 rebalances, 6 Aug 2026). Real executions, each with its transaction, are under Verified On-chain Evidence and in the dashboard feed."}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div className="bg-[#121212] border border-white/5 rounded-3xl p-8 shadow-xl">
-                        <h3 className="text-[10px] font-black mb-8 text-gray-500 uppercase tracking-widest">CAPITAL DEPLOYMENT MATRIX</h3>
-                        <div className="space-y-4">
-                            {[
-                                { asset: 'CETES', name: 'Etherfuse Stablebond', rate: `${CETES_REFERENCE_RATE_PCT}% fixed ref. (${CETES_REFERENCE_DATE_LABEL_EN})`, type: 'TOKENIZED CETES' },
-                                { asset: 'USDC', name: 'Operational Liquidity', rate: '0.00%', type: 'STABLE' },
-                                { asset: 'XLM', name: 'Gas Reserve', rate: 'Min.', type: 'UTILITY' },
-                                // AUDIT y PAYOUTS salieron de aquí el 9-nov-2026: no son activos de la
-                                // tesorería. Ahora tienen su propia tarjeta en "Actividad por nodo".
-                            ].map((item, i) => (
-                                <div key={i} className="flex items-center justify-between p-4 bg-black/40 rounded-2xl border border-white/5 hover:border-stellar-teal/30 transition-all cursor-pointer group">
-                                    <div className="flex items-center gap-4">
-                                        <span className={`text-[8px] font-black px-2 py-1 rounded-lg border font-mono ${
-                                            item.asset === 'USDC' ? 'bg-stellar-yellow/10 text-stellar-yellow border-stellar-yellow/20' :
-                                            item.asset === 'AUDIT' ? 'bg-rose-500/10 text-rose-400 border-rose-500/20' :
-                                            item.asset === 'CETES' ? 'bg-green-500/10 text-green-400 border-green-500/20' :
-                                            item.asset === 'PAYOUTS' ? 'bg-stellar-teal/10 text-stellar-teal border-stellar-teal/20' :
-                                            'bg-blue-500/10 text-blue-400 border-blue-500/20'
-                                        }`}>{item.asset}</span>
-                                        <span className="font-black text-xs text-gray-400 group-hover:text-white transition-colors uppercase italic tracking-tighter">{item.name}</span>
-                                    </div>
-                                    <div className="text-right">
-                                        <div className="text-sm text-emerald-400 font-black font-mono">{item.rate}</div>
-                                        <div className="text-[8px] text-gray-600 font-black uppercase tracking-widest">{item.type}</div>
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-
-                </details>
 
                 <div className="grid lg:grid-cols-3 gap-8 mb-12">
                     {/* Agent Activity Feed */}
@@ -343,9 +206,6 @@ export default function AnalyticsPage() {
                                     esto es una muestra de la forma que tienen las entradas. */}
                                 <div className="flex items-center gap-4">
                                     <span className="text-amber-400">{language === 'es' ? 'Ejemplo' : 'Example'}</span>
-                                    <span>
-                                        {language === 'es' ? 'Feed en vivo en el dashboard' : 'Live feed in the dashboard'}
-                                    </span>
                                 </div>
                                 <Clock size={14} />
                             </div>
@@ -420,18 +280,6 @@ export default function AnalyticsPage() {
                                 {[
                                     { net: 'mainnet' as const, date: '2026-07-09', tx: '3134a51c66091fd7fbd85b38a4a6ec6cd432bb92c2450eac84ea7855cb7558bc', msg: 'x402 settlement - 0.02 USDC to our x402 account (Nirium-funded test wallet)' },
                                     { net: 'mainnet' as const, date: '2026-08-05', tx: 'e4fa3df9cb225a4d7f64dd0082eb38218ada4b4af3378f288989a5d4b1116ed9', msg: 'x402 settlement - 0.02 USDC, signed via Pollar social login (Nirium self-test, reserve funded by us)' },
-                                    // Se retiró la tx del 19-abr etiquetada 'NiriumVault - revoke_agent(1218)'.
-                                    // El hash era real y la cuenta fue nuestra, pero el contrato invocado era
-                                    // CAU2XBJT… - el vault VIEJO, retirado en la consolidación a 2 contratos de
-                                    // mayo. O sea: la etiqueta nombraba un contrato que no es el que publicamos,
-                                    // y quien hiciera clic para verificar encontraría una dirección que no cuadra.
-                                    // En su lugar va la evidencia más fuerte que tenemos, y es de agosto:
-                                    // el agente invirtiendo fondos ajenos dentro de una bóveda de la que no
-                                    // puede sacarlos.
-                                    { net: 'testnet' as const, date: '2026-08-05', tx: 'c53d474658898af7ebbb84d17845902572147cfe1fb72965833e3d4cf7552ed3', msg: 'DeFindex vault - Invest signed by the agent, not the owner' },
-                                    // 12-nov-2026: el texto de arriba remite aquí para "ejecuciones reales" de mainnet y no había
-                                    // ninguna. rebalance() en Horizon, SUCCESS, 2026-08-06T00:56:39Z.
-                                    { net: 'mainnet' as const, date: '2026-08-06', tx: '82d73f537e907140367f9343f63a36704c74a5286aced7a938cee8fffb56b3d4', msg: 'DeFindex rebalance() on mainnet - team funds, our own vault' },
                                     // 16-nov-2026: el Policy Gate no publica contadores; su única evidencia es esta corrida
                                     // de testnet (Horizon: SUCCESS, 2026-10-01T01:20:42Z). Los casos DENY y stale no firmaron nada.
                                     { net: 'testnet' as const, date: '2026-10-01', tx: 'eefd57995733c29fd1ba8244b783419015af642073e9c918a0d732a6bb81a6b3', msg: 'Policy Gate - ALLOW signed and settled (0.02 USDC); the DENY and stale cases in the same run signed nothing' },
@@ -463,9 +311,9 @@ export default function AnalyticsPage() {
                                         </div>
                                     </div>
                                 ))}
-                                <p className="text-center text-gray-700 text-[8px] uppercase font-black py-2">
-                                    {language === 'es' ? 'El registro completo está en el dashboard' : 'Full audit trail in the dashboard'}
-                                </p>
+                                <a href="https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md" target="_blank" rel="noopener noreferrer" className="block text-center text-gray-600 hover:text-stellar-teal text-[8px] uppercase font-black py-2">
+                                    {language === 'es' ? 'Toda la evidencia en EVIDENCE.md' : 'All the evidence in EVIDENCE.md'}
+                                </a>
                             </div>
                         </div>
                     </div>
@@ -518,6 +366,8 @@ export default function AnalyticsPage() {
                         </div>
                     </div>
                 </div>
+
+
             </div>
         </main>
     );

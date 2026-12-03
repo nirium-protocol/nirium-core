@@ -142,8 +142,8 @@ importers:
         specifier: ^15.5.28
         version: 15.5.28(@types/node@20.19.39)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
       nirium-pollar-adapter:
-        specifier: ^0.6.0
-        version: 0.6.5(@pollar/core@0.12.0)
+        specifier: ^0.7.0
+        version: 0.7.0(@pollar/core@0.12.0)
       pinata:
         specifier: ^2.5.5
         version: 2.5.5(react-dom@19.2.5(react@19.2.5))(react@19.2.5)
@@ -5409,8 +5409,8 @@ packages:
       sass:
         optional: true
 
-  nirium-pollar-adapter@0.6.5:
-    resolution: {integrity: sha512-tQlOIKFXqVyeW3tpo3SZ4iKr+Srg9sAqh0qqlB1AuNYgnhWZv5Jxz4VuvjFNY1f5A+czu1JElgQbuOdwstCojw==}
+  nirium-pollar-adapter@0.7.0:
+    resolution: {integrity: sha512-ggsa9AI+Tzn7DCFnrLeZYCasT34BWz6FhXdlaypUF2AA1iMpxpFNDLgoy6guYSU5P/zxoceSqQzZLFvw7hpWuA==}
     engines: {node: '>=22.12.0'}
     peerDependencies:
       '@pollar/core': '>=0.11.4 <0.13.0'
@@ -14020,7 +14020,7 @@ snapshots:
       - '@types/node'
       - babel-plugin-macros
 
-  nirium-pollar-adapter@0.6.5(@pollar/core@0.12.0):
+  nirium-pollar-adapter@0.7.0(@pollar/core@0.12.0):
     dependencies:
       '@stellar/stellar-sdk': 16.4.1
       '@x402/core': 2.31.0

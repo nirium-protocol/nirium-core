@@ -50,12 +50,12 @@ export default function TestnetBanner() {
     // no hay abogado contratado ni opinión escrita todavía.
     // 9-nov-2026: mismo contenido, menos palabras, para que ocupe menos alto.
     const headline = lang(
-        'On mainnet: x402, Audit Trail and Reporting. Treasury and Payouts invite-only (4 self-funded rebalances, last 6 Aug 2026; no Payouts runs yet).',
-        'En mainnet: x402, Audit Trail y Reporting. Treasury y Payouts solo por invitación (4 rebalanceos con fondos propios, el último el 6 ago 2026; Payouts sin corridas aún).'
+        'On mainnet: Audit Trail, Reporting and x402.',
+        'En mainnet: Audit Trail, Reporting y x402.'
     );
     const detail = lang(
-        'Both wait on a written legal opinion. NiriumVault stays on testnet until an external audit. Non-custodial · not financial advice.',
-        'Los dos esperan una opinión legal por escrito. NiriumVault sigue en testnet hasta una auditoría externa. No custodial · no es asesoría financiera.'
+        'Non-custodial · not financial advice.',
+        'No custodial · no es asesoría financiera.'
     );
 
     return (
@@ -63,7 +63,7 @@ export default function TestnetBanner() {
             ref={ref}
             role="banner"
             aria-label={`${headline} ${detail}`}
-            className="nirium-netbanner fixed top-9 left-0 right-0 z-[105] w-full bg-background bg-gradient-to-r from-emerald-500/10 via-emerald-500/15 to-emerald-500/10 border-b border-emerald-500/25 backdrop-blur-sm"
+            className="nirium-netbanner fixed top-0 left-0 right-0 z-[105] w-full bg-background bg-gradient-to-r from-emerald-500/10 via-emerald-500/15 to-emerald-500/10 border-b border-emerald-500/25 backdrop-blur-sm"
         >
             <div className="max-w-[1600px] mx-auto px-3 sm:px-4 py-1.5 flex items-start sm:items-center justify-between gap-2 sm:gap-3">
                 <div className="flex items-start sm:items-center gap-2 sm:gap-3 flex-1 min-w-0">

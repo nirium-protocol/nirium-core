@@ -87,17 +87,17 @@ const X402_SERVE_INSTALL = "npm i express @x402/express @x402/core @x402/stellar
 // instalación limpia: NiriumVault (create_vault 8de99e3e..., deposit 8cee8b54...)
 // y Treasury con API key de otra wallet (deploy 85bfba5b..., deposit ade89e6c...,
 // propuesta firmada por el RebalanceManager e8032fa3...).
-const VAULT_TESTNET = "import { Keypair, Horizon, rpc, Contract, TransactionBuilder, Operation, Asset, Networks, nativeToScVal, scValToNative } from '@stellar/stellar-sdk';\n\nconst kp = Keypair.random(); // a new testnet key. Save kp.secret() to reuse it\nconst NET = Networks.TESTNET;\nconst horizon = new Horizon.Server('https://horizon-testnet.stellar.org');\nconst server = new rpc.Server('https://soroban-testnet.stellar.org');\nconst vaults = new Contract('CDMFURE6MYROTA2A6DLD4TN2S4QTN64L2FZ2I2RY2AREONX6DUQOI2S2'); // NiriumVault\nconst CETES = new Asset('CETES', 'GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4');\nconst addr = (a) => nativeToScVal(a, { type: 'address' });\n\nawait fetch(`https://friendbot.stellar.org?addr=${kp.publicKey()}`);\n// Testnet CETES from the DEX: trustline plus a 20 XLM swap, in one transaction\nconst swap = new TransactionBuilder(await horizon.loadAccount(kp.publicKey()), { fee: '1000', networkPassphrase: NET })\n    .addOperation(Operation.changeTrust({ asset: CETES }))\n    .addOperation(Operation.pathPaymentStrictSend({ sendAsset: Asset.native(), sendAmount: '20', destination: kp.publicKey(), destAsset: CETES, destMin: '1' }))\n    .setTimeout(60).build();\nswap.sign(kp);\nawait horizon.submitTransaction(swap);\n\nasync function invoke(fn, ...args) {\n    let tx = new TransactionBuilder(await server.getAccount(kp.publicKey()), { fee: '1000000', networkPassphrase: NET })\n        .addOperation(vaults.call(fn, ...args)).setTimeout(60).build();\n    tx = await server.prepareTransaction(tx);\n    tx.sign(kp); // you sign every step\n    const { hash } = await server.sendTransaction(tx);\n    const done = await server.pollTransaction(hash);\n    if (done.status !== 'SUCCESS') throw new Error(`${fn} failed: ${hash}`);\n    console.log(fn, hash);\n    return done.returnValue && scValToNative(done.returnValue);\n}\n\n// Creating the vault costs 12.5 testnet XLM, paid from your Friendbot XLM\nconst { vault_id } = await invoke('create_vault', addr(kp.publicKey()), addr(CETES.contractId(NET)),\n    nativeToScVal('my niriumtober vault', { type: 'string' }), addr(Asset.native().contractId(NET)));\nawait invoke('deposit', nativeToScVal(vault_id, { type: 'u64' }), nativeToScVal(10_000_000n, { type: 'i128' })); // 1 CETES\n\n// Read your vault back (a simulation: no fee, nothing to sign)\nconst read = await server.simulateTransaction(new TransactionBuilder(await server.getAccount(kp.publicKey()), { fee: '100', networkPassphrase: NET })\n    .addOperation(vaults.call('get_vault', nativeToScVal(vault_id, { type: 'u64' }))).setTimeout(30).build());\nconst vault = scValToNative(read.result.retval);\nconsole.log('Vault', String(vault.vault_id), 'balance:', Number(vault.balance) / 1e7, 'CETES');\nconsole.log('Your public key:', kp.publicKey());";
-const TREASURY_TESTNET = "import { Agent } from 'nirium';\nimport { Keypair, Horizon, TransactionBuilder, Operation, Asset, Networks } from '@stellar/stellar-sdk';\n\n// Two keys, both yours: the API rejects the same key as Manager and RebalanceManager.\nconst manager = Keypair.random(), rebalancer = Keypair.random(); // save both .secret() to reuse them\nconst NET = Networks.TESTNET;\nconst horizon = new Horizon.Server('https://horizon-testnet.stellar.org');\nconst CETES = new Asset('CETES', 'GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4');\nconst agent = new Agent({ apiKey: process.env.NIRIUM_API_KEY, baseUrl: 'https://nirium-agent.fly.dev' }); // key from nirium.xyz/keys\n\nawait Promise.all([manager, rebalancer].map((k) => fetch(`https://friendbot.stellar.org?addr=${k.publicKey()}`)));\n// Testnet CETES from the DEX for the Manager: trustline plus a 20 XLM swap\nconst swap = new TransactionBuilder(await horizon.loadAccount(manager.publicKey()), { fee: '1000', networkPassphrase: NET })\n    .addOperation(Operation.changeTrust({ asset: CETES }))\n    .addOperation(Operation.pathPaymentStrictSend({ sendAsset: Asset.native(), sendAmount: '20', destination: manager.publicKey(), destAsset: CETES, destMin: '1' }))\n    .setTimeout(60).build();\nswap.sign(manager);\nawait horizon.submitTransaction(swap);\n\nconst signAndSubmit = (xdr, kp) => { const tx = TransactionBuilder.fromXDR(xdr, NET); tx.sign(kp); return agent.submitTreasuryTx(tx.toXDR()); };\n\nconst deploy = await agent.deployTreasuryVault({\n    caller: manager.publicKey(), manager: manager.publicKey(), rebalanceManager: rebalancer.publicKey(),\n    name: 'My Niriumtober vault', symbol: 'MNV',\n    assets: [{ address: CETES.contractId(NET), strategies: [{ address: 'CCP4RBDWPRNO2LWO23XFU4BBLGA73J5N3BK7EHRJUHVN33YEMMFB2MBE', name: 'blend-autocompound' }] }],\n});\nconst { contract: vault, hash } = await signAndSubmit(deploy.xdr, manager);\nconsole.log('deploy', hash, 'vault', vault);\nconst deposit = await agent.depositToTreasuryVault({ vault, from: manager.publicKey(), amounts: ['10000000'] }); // 1 CETES\nconsole.log('deposit', (await signAndSubmit(deposit.xdr, manager)).hash);\n\n// Ask for a proposal; your RebalanceManager key decides whether to sign it\nconst proposal = await agent.proposeTreasuryRebalance({ vault, caller: rebalancer.publicKey(), enterAt: 2.5, exitAt: 2.0 });\nconsole.log('proposal', JSON.stringify(proposal.instructions));\nif (proposal.xdr) console.log('rebalance', (await signAndSubmit(proposal.xdr, rebalancer)).hash);\nconsole.log('Manager:', manager.publicKey(), 'RebalanceManager:', rebalancer.publicKey());";
 // "Prepara tu cuenta", leído del archivo que se corrió en testnet el 22-oct-2026
 // (trustlines y swaps en 27a8056b...; la rama sin ruta a USDC, en 03269cfb...).
-const SETUP_TESTNET = "import { Keypair, Horizon, TransactionBuilder, Operation, Asset, Networks } from '@stellar/stellar-sdk';\nimport { existsSync, readFileSync, writeFileSync } from 'node:fs';\n\nconst FILE = 'niriumtober-testnet.key';\nconst horizon = new Horizon.Server('https://horizon-testnet.stellar.org');\nconst USDC = new Asset('USDC', 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'); // Circle\nconst CETES = new Asset('CETES', 'GC3CW7EDYRTWQ635VDIGY6S4ZUF5L6TQ7AA4MWS7LEQDBLUSZXV7UPS4');\n\n// 1. A new testnet key, saved next to this script (run it again and it reuses the same key)\nif (!existsSync(FILE)) writeFileSync(FILE, Keypair.random().secret(), { mode: 0o600 });\nconst kp = Keypair.fromSecret(readFileSync(FILE, 'utf8').trim());\n\n// 2. Testnet XLM from Friendbot\nconst funded = await horizon.loadAccount(kp.publicKey()).then(() => true, () => false);\nif (!funded) await fetch(`https://friendbot.stellar.org?addr=${kp.publicKey()}`);\n\n// 3. Trustlines for USDC and CETES, and 4. swap 20 XLM into each on the testnet DEX\nconst tx = new TransactionBuilder(await horizon.loadAccount(kp.publicKey()), { fee: '1000', networkPassphrase: Networks.TESTNET })\n    .addOperation(Operation.changeTrust({ asset: USDC }))\n    .addOperation(Operation.changeTrust({ asset: CETES }));\nconst toAsset = (a) => (a.asset_type === 'native' ? Asset.native() : new Asset(a.asset_code, a.asset_issuer));\nfor (const asset of [USDC, CETES]) {\n    const [route] = (await horizon.strictSendPaths(Asset.native(), '20', [asset]).call()).records;\n    if (!route) {\n        console.log(asset === USDC ? 'No DEX route to USDC: now ask for USDC at https://faucet.circle.com' : 'No DEX route to CETES right now, try again later');\n        continue;\n    }\n    tx.addOperation(Operation.pathPaymentStrictSend({\n        sendAsset: Asset.native(), sendAmount: '20', destination: kp.publicKey(), destAsset: asset,\n        destMin: (Number(route.destination_amount) * 0.9).toFixed(7), path: route.path.map(toAsset),\n    }));\n}\nconst built = tx.setTimeout(60).build();\nbuilt.sign(kp);\nconsole.log('Transaction:', (await horizon.submitTransaction(built)).hash);\n\n// 5. What you have now\nconsole.log('Public key:', kp.publicKey());\nfor (const b of (await horizon.loadAccount(kp.publicKey())).balances) console.log(`  ${b.asset_code ?? 'XLM'}: ${b.balance}`);\nconsole.log(`Secret key saved in ./${FILE}. Keep it out of git and never share it.`);";
+// 1-dic-2026: solo USDC (CETES salió con Tesorería). Corrido tal cual con nirium 0.21.0 y
+// @stellar/stellar-sdk 17.4.0 en una carpeta limpia: tx ee4bd785... (trustline + 20 XLM a USDC)
+// y, con la misma llave, dde03ce2... (solo el cambio). Las dos con successful: true en Horizon testnet.
+const SETUP_TESTNET = "import { Keypair, Horizon, TransactionBuilder, Operation, Asset, Networks } from '@stellar/stellar-sdk';\nimport { existsSync, readFileSync, writeFileSync } from 'node:fs';\n\nconst FILE = 'niriumtober-testnet.key';\nconst horizon = new Horizon.Server('https://horizon-testnet.stellar.org');\nconst USDC = new Asset('USDC', 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'); // Circle\n\n// 1. A new testnet key, saved next to this script (run it again and it reuses the same key)\nif (!existsSync(FILE)) writeFileSync(FILE, Keypair.random().secret(), { mode: 0o600 });\nconst kp = Keypair.fromSecret(readFileSync(FILE, 'utf8').trim());\n\n// 2. Testnet XLM from Friendbot\nconst funded = await horizon.loadAccount(kp.publicKey()).then(() => true, () => false);\nif (!funded) await fetch(`https://friendbot.stellar.org?addr=${kp.publicKey()}`);\n\n// 3. USDC trustline, and 4. swap 20 XLM into USDC on the testnet DEX if there is a route\nconst account = await horizon.loadAccount(kp.publicKey());\nconst tx = new TransactionBuilder(account, { fee: '1000', networkPassphrase: Networks.TESTNET });\nconst hasTrust = account.balances.some((b) => b.asset_code === 'USDC' && b.asset_issuer === USDC.getIssuer());\nif (!hasTrust) tx.addOperation(Operation.changeTrust({ asset: USDC }));\nconst toAsset = (a) => (a.asset_type === 'native' ? Asset.native() : new Asset(a.asset_code, a.asset_issuer));\nconst [route] = (await horizon.strictSendPaths(Asset.native(), '20', [USDC]).call()).records;\nif (route) {\n    tx.addOperation(Operation.pathPaymentStrictSend({\n        sendAsset: Asset.native(), sendAmount: '20', destination: kp.publicKey(), destAsset: USDC,\n        destMin: (Number(route.destination_amount) * 0.9).toFixed(7), path: route.path.map(toAsset),\n    }));\n} else {\n    console.log('No DEX route to USDC right now: ask for USDC at https://faucet.circle.com');\n}\nif (!hasTrust || route) {\n    const built = tx.setTimeout(60).build();\n    built.sign(kp);\n    console.log('Transaction:', (await horizon.submitTransaction(built)).hash);\n}\n\n// 5. What you have now\nconsole.log('Public key:', kp.publicKey());\nfor (const b of (await horizon.loadAccount(kp.publicKey())).balances) console.log(`  ${b.asset_code ?? 'XLM'}: ${b.balance}`);\nconsole.log(`Secret key saved in ./${FILE}. Keep it out of git and never share it.`);";
 const FRIENDBOT_URL = "https://friendbot.stellar.org/?addr=";
 const CIRCLE_FAUCET_URL = "https://faucet.circle.com";
 const PUBKEY_RX = /^G[A-Z2-7]{55}$/;
 const MPP_TESTNET = "import { Agent } from 'nirium';\n\nconst agent = new Agent({ baseUrl: 'https://nirium-agent.fly.dev' });\nagent.initMpp({ secretKey: process.env.STELLAR_SECRET, network: 'stellar:testnet', mode: 'pull' }); // needs testnet USDC\nconst res = await agent.mppFetch('https://nirium-agent.fly.dev/api/v1/mpp/signals'); // 0.02 testnet USDC\nconsole.log(res.status, res.headers.get('payment-receipt'));";
-const PAYOUTS_TESTNET = "import { Agent } from 'nirium';\nimport { Keypair, TransactionBuilder, Networks } from '@stellar/stellar-sdk';\n\nconst kp = Keypair.fromSecret(process.env.STELLAR_SECRET); // pays: needs testnet USDC\nconst agent = new Agent({ apiKey: process.env.NIRIUM_API_KEY, baseUrl: 'https://nirium-agent.fly.dev' }); // free key: nirium.xyz/keys\nconst run = await agent.createPayoutRun({ treasury: kp.publicKey(), acknowledgeTerms: true,\n  recipients: [{ wallet: process.env.TO_1, amount: '0.5' }, { wallet: process.env.TO_2, amount: '0.5' }] }); // each needs a USDC trustline\nconst tx = TransactionBuilder.fromXDR(run.xdr, Networks.TESTNET); tx.sign(kp); // you sign, Nirium never does\nconst done = await agent.submitPayout(run.runId, tx.toXDR());\nconsole.log(done.txHash, done.cid);";
-const REPORTING_TESTNET = "import { Agent } from 'nirium';\n\nconst agent = new Agent({ baseUrl: 'https://nirium-agent.fly.dev' });\nconst summary = await agent.getReportingSummary({ network: 'testnet' }); // read-only, no key\nconsole.log('anchors:', summary.anchors.count, '| payments:', summary.payments.count, '| payouts:', summary.payroll.settledRuns);";
+const REPORTING_TESTNET = "import { Agent } from 'nirium';\n\nconst agent = new Agent({ baseUrl: 'https://nirium-agent.fly.dev' });\nconst summary = await agent.getReportingSummary({ network: 'testnet' }); // read-only, no key\nconsole.log('anchors:', summary.anchors.count, '| payments:', summary.payments.count);";
 
 const AUDIT_MAINNET = `import { Agent } from 'nirium';
 import { Keypair } from '@stellar/stellar-sdk';
@@ -164,20 +164,6 @@ const NODES: NodeRow[] = [
         testnet: true,
         mainnet: "testnet_only",
         note: ["Verified on testnet. Never tested on mainnet", "Verificado en testnet. Nunca probado en mainnet"],
-    },
-    {
-        name: "Payouts",
-        endpoint: "POST /api/payroll/run",
-        testnet: true,
-        mainnet: "testnet_only",
-        note: ["Testnet only for Niriumtober", "Solo testnet para Niriumtober"],
-    },
-    {
-        name: "Treasury Rebalance",
-        endpoint: "POST /api/treasury/rebalance/propose",
-        testnet: true,
-        mainnet: "testnet_only",
-        note: ["Testnet only for Niriumtober", "Solo testnet para Niriumtober"],
     },
 ];
 
@@ -351,21 +337,6 @@ const ISSUES: Issue[] = [
         ],
     },
     {
-        number: 178,
-        title: "Example: a Payouts run on testnet",
-        area: "Payouts",
-        paths: ["examples/", "packages/sdk-python/src/nirium/client.py"],
-        status: "closed",
-        desc: [
-            "No example covers Payouts. Add one that builds a two-recipient run on testnet with `acknowledgeTerms`, signs it with a throwaway testnet key and submits it.",
-            "Ningún ejemplo cubre Payouts. Agrega uno que arme una corrida de dos destinatarios en testnet con `acknowledgeTerms`, la firme con una llave desechable de testnet y la envíe.",
-        ],
-        done: [
-            "Testnet tx hash in the PR. The example never asks for a mainnet key.",
-            "Hash de la tx de testnet en el PR. El ejemplo nunca pide una llave de mainnet.",
-        ],
-    },
-    {
         number: 179,
         title: "Example: Reporting summary and CSV export",
         area: "Reporting",
@@ -409,21 +380,6 @@ const ISSUES: Issue[] = [
         done: [
             "`docs/research/aggregate-spending-caps.md` with at least 3 designs compared, a policy in pseudocode and the edge cases: retries, concurrent payments, a restart mid-window.",
             "`docs/research/aggregate-spending-caps.md` con al menos 3 diseños comparados, una política en pseudocódigo y los casos borde: reintentos, pagos simultáneos, un reinicio a mitad de la ventana.",
-        ],
-    },
-    {
-        number: 182,
-        title: "Research: a multi-asset DeFindex vault on testnet (USDC, XLM, CETES)",
-        area: "Research · Treasury",
-        paths: ["docs/research/"],
-        status: "closed",
-        desc: [
-            "Can one DeFindex vault on testnet hold USDC, XLM and CETES at once? Find out, with sources.",
-            "¿Una bóveda de DeFindex en testnet puede tener USDC, XLM y CETES a la vez? Averígualo, con fuentes.",
-        ],
-        done: [
-            "`docs/research/defindex-multi-asset-testnet.md` with a table of testnet contract ids, each with a stellar.expert link or a read-only call, and a clear yes or no with what is missing.",
-            "`docs/research/defindex-multi-asset-testnet.md` con una tabla de contract ids de testnet, cada uno con link a stellar.expert o una llamada de lectura, y un sí o no claro con lo que falta.",
         ],
     },
     {
@@ -699,7 +655,7 @@ export default function NiriumtoberPage() {
     const evidenceFields: [string, string][] = [
         [lang("Project", "Proyecto"), lang("name and one line on what it does", "nombre y una línea de qué hace")],
         [lang("Repo", "Repo"), lang("public URL where the integration lives. Optional for Builder, required for Mainnet Builder and Champion", "URL pública donde vive la integración. Opcional para Builder, obligatorio para Mainnet Builder y Champion")],
-        [lang("Nodes used", "Nodos usados"), "Audit Trail, x402 Market, Payouts…"],
+        [lang("Nodes used", "Nodos usados"), "Audit Trail, x402 Market, Reporting…"],
         [lang("Network", "Red"), "testnet / mainnet"],
         [lang("CID(s) or tx hash(es)", "CID(s) o hash(es) de tx"), lang("one per line", "uno por línea")],
         [lang("Public key", "Llave pública"), lang("the G... address that signed or paid", "la dirección G... que firmó o pagó")],
@@ -739,7 +695,7 @@ export default function NiriumtoberPage() {
 
     // Sin versiones en el texto: se quedarían viejas. Las cifras vivas están en /stats.
     const packages: { name: string; registry: "npm" | "PyPI" | "Skill"; href: string; install: string; what: string; note?: React.ReactNode; id?: string; chip?: string; links?: { label: string; href: string }[] }[] = [
-        { name: "nirium", registry: "npm", href: "https://www.npmjs.com/package/nirium", install: INSTALL, what: lang("Add payments, receipts and payouts to your app or agent in TypeScript.", "Agrega pagos, recibos y payouts a tu app o agente en TypeScript.") },
+        { name: "nirium", registry: "npm", href: "https://www.npmjs.com/package/nirium", install: INSTALL, what: lang("Add payments and receipts to your app or agent in TypeScript.", "Agrega pagos y recibos a tu app o agente en TypeScript.") },
         { name: "nirium", registry: "PyPI", href: "https://pypi.org/project/nirium/", install: "pip install nirium", what: lang("The same, from Python.", "Lo mismo, desde Python.") },
         { name: "nirium-mcp", registry: "npm", href: "https://www.npmjs.com/package/nirium-mcp", install: "npx nirium-mcp", what: lang("Let Claude, Cursor or any MCP assistant use Nirium for you.", "Deja que Claude, Cursor o cualquier asistente con MCP use Nirium por ti."),
             note: <>{lang("Set the environment variables from its ", "Configura las variables de entorno de su ")}<a href="https://www.npmjs.com/package/nirium-mcp#environment-variables" target="_blank" rel="noopener noreferrer" className="underline hover:text-white">README</a>{lang(". The free tools work without them.", ". Las herramientas gratuitas funcionan sin ellas.")}</> },
@@ -753,17 +709,12 @@ export default function NiriumtoberPage() {
 
     // Solo nodos probados de punta a punta en testnet (21 y 22-oct-2026), cada
     // uno con su CID o hash. Treasury entró tras el arreglo de /rebalance/propose (#45).
-    const nodeCards: { name: string; what: string; nets: ("Testnet" | "Mainnet")[]; needs: string; points: string; code: string; run: string; label: string; keysLink?: boolean; tokens?: ("usdc" | "cetes")[]; notes?: string[] }[] = [
+    const nodeCards: { name: string; what: string; nets: ("Testnet" | "Mainnet")[]; needs: string; points: string; code: string; run: string; label: string; keysLink?: boolean; tokens?: "usdc"[]; notes?: string[] }[] = [
         { name: "Audit Trail", label: "node-audit", what: lang("Anchor a signed receipt of anything your agent did. Anyone can verify it.", "Ancla un recibo firmado de lo que hizo tu agente. Cualquiera lo puede verificar."), nets: ["Testnet", "Mainnet"], needs: lang("Free", "Gratis"), points: lang("Builder · +3 on mainnet", "Builder · +3 en mainnet"), code: AUDIT_TESTNET, run: "node receipt.mjs" },
         { name: "x402 Market", label: "node-x402", what: lang("Pay per request for market data, from your own key.", "Paga por consulta datos de mercado, desde tu propia llave."), nets: ["Testnet", "Mainnet"], needs: lang("Needs testnet USDC", "Pide USDC de testnet"), points: lang("Builder · +3 on mainnet", "Builder · +3 en mainnet"), code: X402_PAY_TESTNET, run: "STELLAR_SECRET=S... node pay.mjs", tokens: ["usdc"] },
-        { name: "Payouts", label: "node-payouts", what: lang("Pay several people in one run. You sign it, Nirium never does.", "Paga a varias personas en una sola corrida. Tú firmas, Nirium nunca."), nets: ["Testnet"], needs: lang("Needs testnet USDC and a free API key", "Pide USDC de testnet y una API key gratis"), points: "Builder", code: PAYOUTS_TESTNET, run: "STELLAR_SECRET=S... NIRIUM_API_KEY=sk_... TO_1=G... TO_2=G... node payouts.mjs", keysLink: true, tokens: ["usdc"] },
         { name: "x402Serve", label: "node-x402serve", what: lang("Charge other people and agents for your own API.", "Cobra a otras personas y agentes por tu propia API."), nets: ["Testnet"], needs: lang("Needs testnet USDC and a free facilitator key", "Pide USDC de testnet y una llave gratuita de facilitador"), points: "Builder", code: X402_SERVE_TESTNET, run: `${X402_SERVE_INSTALL} && PAY_TO=G... FACILITATOR_KEY=... node serve.mjs`, tokens: ["usdc"] },
         { name: "MPP Charge", label: "node-mpp", what: lang("Pay per request with a USDC transfer signed inside the request.", "Paga por consulta con una transferencia de USDC firmada dentro de la petición."), nets: ["Testnet"], needs: lang("Needs testnet USDC. For now install nirium@0.19.8 @stellar/stellar-sdk@16: on nirium 0.20.0 the MPP client fails until @stellar/mpp supports stellar-sdk 17", "Pide USDC de testnet. Por ahora instala nirium@0.19.8 @stellar/stellar-sdk@16: en nirium 0.20.0 el cliente MPP falla hasta que @stellar/mpp soporte stellar-sdk 17"), points: "Builder", code: MPP_TESTNET, run: "STELLAR_SECRET=S... node mpp.mjs", tokens: ["usdc"] },
-        { name: "NiriumVault", label: "node-niriumvault", what: lang("Create your own vault, deposit testnet CETES and read your balance. You sign everything.", "Crea tu propia bóveda, deposita CETES de testnet y lee tu saldo. Tú firmas todo."), nets: ["Testnet"], needs: lang("Testnet XLM and CETES", "XLM y CETES de testnet"), points: "Builder", code: VAULT_TESTNET, run: "node vault.mjs", tokens: ["cetes"],
-            notes: [lang("Creating the vault costs 12.5 testnet XLM.", "Crear la bóveda cuesta 12.5 XLM de testnet."), lang("Testnet CETES from the DEX with Friendbot XLM, one transaction in the snippet.", "CETES de testnet desde el DEX con XLM de friendbot, una transacción en el snippet."), lang("Nirium's own contract, not externally audited.", "Contrato propio de Nirium, sin auditoría externa.")] },
-        { name: "Treasury (DeFindex)", label: "node-treasury", what: lang("Deploy your vault, deposit and ask for a rebalance proposal. You sign everything with your two keys; Nirium holds no role in your vault.", "Despliega tu bóveda, deposita y pide una propuesta de rebalanceo. Tú firmas todo con tus dos llaves; Nirium no tiene ningún rol en tu bóveda."), nets: ["Testnet"], needs: lang("Testnet XLM, CETES and a free API key", "XLM y CETES de testnet y una API key gratis"), points: "Builder", code: TREASURY_TESTNET, run: "NIRIUM_API_KEY=sk_... node treasury.mjs", keysLink: true, tokens: ["cetes"],
-            notes: [lang("Needs two keys of yours, Manager and RebalanceManager: the API rejects the same key for both.", "Necesita dos llaves tuyas, Manager y RebalanceManager: la API rechaza que sean la misma."), lang("The testnet CETES comes from the DEX, inside the snippet.", "El CETES de testnet sale del DEX, dentro del snippet.")] },
-        { name: "Reporting", label: "node-reporting", what: lang("Read totals of anchors, payments and payouts.", "Lee los totales de anclajes, pagos y corridas."), nets: ["Testnet", "Mainnet"], needs: lang("Read-only", "Solo lectura"), points: lang("Read-only: no points on its own", "Solo lectura: no suma puntos por sí solo"), code: REPORTING_TESTNET, run: "node reporting.mjs" },
+        { name: "Reporting", label: "node-reporting", what: lang("Read totals of anchors and payments.", "Lee los totales de anclajes y pagos."), nets: ["Testnet", "Mainnet"], needs: lang("Read-only", "Solo lectura"), points: lang("Read-only: no points on its own", "Solo lectura: no suma puntos por sí solo"), code: REPORTING_TESTNET, run: "node reporting.mjs" },
     ];
     const publishedIssues = [...FUN_ISSUES, ...ISSUES].filter((i) => i.number);
 
@@ -839,7 +790,7 @@ export default function NiriumtoberPage() {
                                 </span>
                             </div>
                             <div className="space-y-1 text-xs text-gray-400">
-                                <p>{lang("17K+ package downloads on npm and PyPI as of 16 Nov 2026 · 2 SCF Instawards · Open source", "17K+ descargas de paquetes en npm y PyPI al 16 nov 2026 · 2 SCF Instawards · Open source")}</p>
+                                <p>{lang("17K+ package downloads on npm and PyPI as of 16 Nov 2026 · Open source", "17K+ descargas de paquetes en npm y PyPI al 16 nov 2026 · Open source")}</p>
                                 <p className="text-gray-500">{lang("No cash prizes. The Champion gets a hoodie.", "Sin premios en dinero. Champion se lleva una sudadera.")}</p>
                             </div>
                         </motion.div>
@@ -1170,13 +1121,12 @@ export default function NiriumtoberPage() {
                             <a href={CIRCLE_FAUCET_URL} target="_blank" rel="noopener noreferrer" className={btnGhost}>
                                 {lang("Get testnet USDC (Circle faucet)", "Pide USDC de testnet (faucet de Circle)")} <ArrowRight className="w-4 h-4" />
                             </a>
-                            <p className="text-xs text-gray-500">{lang("CETES has no faucet: it comes from the DEX, in the script.", "CETES no tiene faucet: sale del DEX, en el script.")}</p>
                         </div>
                     </div>
                     <div className={`${card} space-y-3 min-w-0`}>
                         <h3 className="text-lg font-black text-white">{lang("Set up your account", "Prepara tu cuenta")}</h3>
                         <p className="text-sm text-gray-300">
-                            {lang("One run: it creates a key, funds it with Friendbot, adds the USDC and CETES trustlines and swaps 20 XLM into each on the testnet DEX. If the DEX has no USDC route, it adds the trustline and sends you to the Circle faucet.", "En una sola corrida: crea una llave, la fondea con Friendbot, agrega las trustlines de USDC y CETES y cambia 20 XLM por cada uno en el DEX de testnet. Si el DEX no tiene ruta a USDC, agrega la trustline y te manda al faucet de Circle.")}
+                            {lang("One run: it creates a key, funds it with Friendbot, adds the USDC trustline and swaps 20 XLM into USDC on the testnet DEX. Run it again and it reuses the same key and swaps another 20 XLM. If the DEX has no USDC route, it adds the trustline and sends you to the Circle faucet.", "En una sola corrida: crea una llave, la fondea con Friendbot, agrega la trustline de USDC y cambia 20 XLM por USDC en el DEX de testnet. Si lo corres otra vez, usa la misma llave y cambia otros 20 XLM. Si el DEX no tiene ruta a USDC, agrega la trustline y te manda al faucet de Circle.")}
                         </p>
                         <CodeBlock code={SETUP_TESTNET} label="setup" {...copyLabels} />
                         <p className="text-xs text-gray-400">
@@ -1221,7 +1171,7 @@ export default function NiriumtoberPage() {
                                     <div className="flex flex-wrap gap-x-4 gap-y-1">
                                         {n.tokens.map((t) => (
                                             <a key={t} href="#tokens" className="inline-flex items-center gap-1 text-xs font-bold text-orange-300 hover:text-orange-200">
-                                                {t === "usdc" ? lang("Get testnet USDC", "Pide USDC de testnet") : lang("Get testnet CETES", "Pide CETES")} <ArrowRight className="w-3.5 h-3.5" />
+                                                {lang("Get testnet USDC", "Pide USDC de testnet")} <ArrowRight className="w-3.5 h-3.5" />
                                             </a>
                                         ))}
                                     </div>
@@ -1272,7 +1222,7 @@ export default function NiriumtoberPage() {
                         ))}
                         <div className="rounded-2xl border border-orange-400/40 bg-orange-500/10 p-5 sm:p-6 space-y-3 flex flex-col justify-center">
                             <h3 className="text-lg font-black text-white">{lang("API keys", "API keys")}</h3>
-                            <p className="text-sm text-gray-200">{lang("Some nodes (like Payouts) need a free API key. Get it in a minute.", "Algunos nodos (como Payouts) piden una API key gratis. La sacas en un minuto.")}</p>
+                            <p className="text-sm text-gray-200">{lang("A free API key takes a minute. Anchoring and Reporting do not need one today.", "Una API key gratis se saca en un minuto. Anclar y Reporting hoy no la piden.")}</p>
                             <a href={KEYS_URL} className={btnPrimary}>{lang("Get your free API key", "Obtén tu API key gratis")} <ArrowRight className="w-4 h-4" /></a>
                         </div>
                     </div>

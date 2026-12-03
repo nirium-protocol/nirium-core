@@ -16,11 +16,11 @@ const inconsolata = Inconsolata({ subsets: ["latin"], variable: "--font-inconsol
 export const metadata: Metadata = {
     metadataBase: new URL('https://nirium.xyz'),
     title: {
-        default: "Nirium | Payment, audit and execution rails on Stellar",
+        default: "Nirium | Money moves because of a document that can change",
         template: "%s | Nirium"
     },
-    description: "Non-custodial payment, audit and execution rails for apps, backends and AI agents on Stellar. x402 per-request billing, verifiable receipts on IPFS and reporting. Your keys, your funds. Not financial advice.",
-    keywords: ["Stellar", "x402", "MPP", "AI agents", "agent economy", "machine payments", "Soroban", "Nirium", "audit trail", "non-custodial", "Stellar mainnet", "micropayments"],
+    description: "Nirium records the document money moved on, signed by whoever declares it, so anyone can check which version it was. Audit Trail, Reporting and x402. Live on Stellar mainnet, first versions on Solana, Avalanche, Base and Arbitrum. Non-custodial. Not financial advice.",
+    keywords: ["Stellar", "x402", "MPP", "AI agents", "agent economy", "machine payments", "Soroban", "Nirium", "audit trail", "non-custodial", "Stellar mainnet", "micropayments", "Solana", "Avalanche", "Base", "Arbitrum", "verifiable receipts"],
     authors: [{ name: "Nirium Core" }],
     creator: "Nirium",
     publisher: "Nirium Protocol",
@@ -44,8 +44,8 @@ export const metadata: Metadata = {
         apple: "/brand/apple-icon.png",
     },
     openGraph: {
-        title: "Nirium | Payment, audit and execution rails on Stellar",
-        description: "Non-custodial payment, audit and execution rails for apps, backends and AI agents on Stellar. x402 per-request billing, verifiable receipts on IPFS and reporting. Your keys, your funds. Not financial advice.",
+        title: "Nirium | Money moves because of a document that can change",
+        description: "Nirium records the document money moved on, signed by whoever declares it, so anyone can check which version it was. Audit Trail, Reporting and x402. Live on Stellar mainnet, first versions on Solana, Avalanche, Base and Arbitrum. Non-custodial. Not financial advice.",
         url: "https://nirium.xyz",
         siteName: "Nirium",
         images: [
@@ -61,14 +61,13 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: "summary_large_image",
-        title: "Nirium | Payment, audit and execution rails on Stellar",
-        description: "Non-custodial payment, audit and execution rails for apps, backends and AI agents on Stellar. x402 per-request billing, verifiable receipts on IPFS and reporting. Your keys, your funds. Not financial advice.",
+        title: "Nirium | Money moves because of a document that can change",
+        description: "Nirium records the document money moved on, signed by whoever declares it, so anyone can check which version it was. Audit Trail, Reporting and x402. Live on Stellar mainnet, first versions on Solana, Avalanche, Base and Arbitrum. Non-custodial. Not financial advice.",
         creator: "@Niriumstellar",
         images: [HOME_OG_IMAGE],
     },
 };
 
-import MarketTicker from "@/components/dashboard/MarketTicker";
 import TestnetBanner from "@/components/layout/TestnetBanner";
 import ChatBot from "@/components/ui/ChatBot";
 import TopChromeAutoHide from "@/components/layout/TopChromeAutoHide";
@@ -86,7 +85,7 @@ export default function RootLayout({
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Web",
         "url": "https://nirium.xyz",
-        "description": "Non-custodial payment, audit and execution rails for apps, backends and AI agents on Stellar. x402 per-request billing, verifiable receipts on IPFS and reporting. Your keys, your funds. Not financial advice.",
+        "description": "Nirium records the document money moved on, signed by whoever declares it, so anyone can check which version it was. Audit Trail, Reporting and x402. Live on Stellar mainnet, first versions on Solana, Avalanche, Base and Arbitrum. Non-custodial. Not financial advice.",
         "creator": {
             "@type": "Organization",
             "name": "Nirium Core"
@@ -123,7 +122,6 @@ export default function RootLayout({
                     <RefCapture />
                     <ChromeGate>
                         <TestnetBanner />
-                        <MarketTicker />
                     </ChromeGate>
                     {/* Background Layers */}
                     <div className="fixed inset-0 z-[-1] bg-[url('/noise.svg')] opacity-[0.03] pointer-events-none"></div>

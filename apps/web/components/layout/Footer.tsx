@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ExternalLink, ShieldCheck, Github } from "lucide-react";
+import { ExternalLink, Github, Mail } from "lucide-react";
 import LegalDisclaimer from "@/components/legal/LegalDisclaimer";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -12,15 +12,15 @@ export default function Footer() {
   return (
     <footer className="w-full bg-background border-t border-white/10 overflow-hidden relative">
       <div className="max-w-7xl mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 lg:gap-8">
-          
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-12 gap-x-8 gap-y-12">
+
           {/* Brand Column */}
-          <div className="md:col-span-3 flex flex-col space-y-4">
+          <div className="col-span-2 md:col-span-4 lg:col-span-4 flex flex-col space-y-4">
             <Link href="/" className="inline-block w-fit">
               <span className="text-xl font-black tracking-tighter text-white">NIRIUM</span>
             </Link>
             <p className="text-sm text-zinc-400 max-w-xs leading-relaxed">
-              {lang("Prove what the chain doesn’t show. Payment, audit and execution rails on Stellar. Your keys, your funds.", "Demuestra lo que la cadena no muestra. Rieles de pago, auditoría y ejecución en Stellar. Tus llaves, tus fondos.")}
+              {lang("Money moves because of a document that can change. Nirium records it, signed, so anyone can check it. Audit Trail, Reporting and x402 on Stellar, with first versions on Solana, Avalanche, Base and Arbitrum. Your keys, your funds.", "El dinero se mueve por un documento que puede cambiar. Nirium lo registra, firmado, para que cualquiera lo compruebe. Audit Trail, Reporting y x402 en Stellar, con primeras versiones en Solana, Avalanche, Base y Arbitrum. Tus llaves, tus fondos.")}
             </p>
             <div className="pt-4 flex items-center gap-3">
               <a
@@ -46,8 +46,7 @@ export default function Footer() {
                 </svg>
               </a>
               {/* Invitación permanente (no expira), verificada contra la API de
-                  Discord el 9-nov-2026: servidor "Nirium". Si cambia, actualizar
-                  también public/nirium-api.yaml. */}
+                  Discord el 9-nov-2026: servidor "Nirium". */}
               <a
                 href="https://discord.gg/gAAznKrSQZ"
                 target="_blank"
@@ -60,56 +59,88 @@ export default function Footer() {
                 </svg>
               </a>
             </div>
+            <a href="mailto:niriumprotocol@gmail.com" className="inline-flex w-fit items-center gap-2 text-xs font-mono text-zinc-500 hover:text-white transition-colors">
+              <Mail className="w-3.5 h-3.5" />
+              niriumprotocol@gmail.com
+            </a>
           </div>
 
-          {/* Links Middle Column */}
-          <div className="md:col-span-3 flex flex-col space-y-4">
-            <h4 className="text-xs font-mono font-bold text-white uppercase tracking-widest mb-2">{lang("Navigation", "Navegación")}</h4>
-            <ul className="space-y-3">
-              <li><Link href="/dashboard" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Product Dashboard", "Dashboard del producto")}</Link></li>
-              <li><Link href="/verify" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Verify a receipt", "Verifica un recibo")}</Link></li>
-              <li><Link href="/developers" className="text-sm text-zinc-400 hover:text-white transition-colors">Developers</Link></li>
-              <li><Link href="/docs" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Documentation", "Documentación")}</Link></li>
-              <li>
-                <a href="https://github.com/nirium-protocol/nirium" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors">
-                  GitHub <ExternalLink className="w-3 h-3" />
-                </a>
-              </li>
-              <li>
-                <a href="https://nirium-protocol.github.io/status/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors">
-                  Status <ExternalLink className="w-3 h-3" />
-                </a>
-              </li>
-              <li><Link href="/stats" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Usage Stats", "Estadísticas de uso")}</Link></li>
-            </ul>
-          </div>
-
-          {/* Ecosystem Column */}
-          <div className="md:col-span-3 flex flex-col space-y-4">
-            <h4 className="text-xs font-mono font-bold text-white uppercase tracking-widest mb-2">{lang("Ecosystem", "Ecosistema")}</h4>
-            <ul className="space-y-3">
-              <li><a href="https://communityfund.stellar.org/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors">Stellar Community Fund <ExternalLink className="w-3 h-3" /></a></li>
-              <li><a href="https://developers.stellar.org/docs" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors">{lang("Developer Docs", "Docs para desarrolladores")} <ExternalLink className="w-3 h-3" /></a></li>
-              <li><a href="https://discord.gg/stellardev" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors">Stellar Discord <ExternalLink className="w-3 h-3" /></a></li>
-            </ul>
-          </div>
-
-          {/* Legal Links Right Column */}
-          <div className="md:col-span-3 flex flex-col space-y-4">
-            <h4 className="text-xs font-mono font-bold text-white uppercase tracking-widest mb-2">{lang("Legal & Compliance", "Legal y Compliance")}</h4>
-            <ul className="space-y-3">
-              <li><Link href="/disclaimers" className="text-sm text-zinc-400 hover:text-amber-400 transition-colors">{lang("Mandatory Disclaimers", "Avisos obligatorios")}</Link></li>
-              <li><Link href="/risk-disclosure" className="text-sm text-zinc-400 hover:text-amber-400 transition-colors">{lang("Risk disclosure", "Aviso de riesgos")}</Link></li>
-              <li><Link href="/privacy" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Privacy Policy (LFPDPPP)", "Aviso de privacidad (LFPDPPP)")}</Link></li>
-              <li><Link href="/terms" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Terms of Service", "Términos de servicio")}</Link></li>
-              <li><a href="/legal/restricted-jurisdictions-v1.md" target="_blank" rel="noopener noreferrer" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Restricted Jurisdictions", "Jurisdicciones restringidas")}</a></li>
-              <li><Link href="/coc" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Code of Conduct", "Código de conducta")}</Link></li>
-              {/* 21-nov-2026 (F2): "Compliance Hub" sonaba a servicios de cumplimiento, que Nirium no da. */}
-              <li><Link href="/compliance" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Audit Trail: receipts and exports", "Audit Trail: recibos y exportes")}</Link></li>
-              {/* 21-nov-2026 (NAV1) */}
-              <li><Link href="/branding-nirium" className="text-sm text-zinc-400 hover:text-white transition-colors">{lang("Brand kit", "Kit de marca")}</Link></li>
-            </ul>
-          </div>
+          {/* 1-dic-2026: cuatro columnas por tema (Producto, Desarrolladores, Comunidad, Legal) en vez de una
+              "Navegación" de 9 enlaces; en celular van de dos en dos. Precios, Construir, Blog, Seguridad,
+              Cómo funciona y Ecosistema no tenían enlace en el footer. */}
+          {[
+            {
+              title: lang("Product", "Producto"),
+              links: [
+                { href: "/verify", label: lang("Verify a receipt", "Verifica un recibo") },
+                { href: "/compliance", label: "Audit Trail" },
+                { href: "/analytics", label: "Reporting" },
+                { href: "/agents", label: lang("How it works", "Cómo funciona") },
+                { href: "/chains", label: lang("Chains", "Redes") },
+                { href: "/pricing", label: lang("Pricing", "Precios") },
+              ],
+            },
+            {
+              title: lang("Developers", "Desarrolladores"),
+              links: [
+                { href: "/docs", label: lang("Documentation", "Documentación") },
+                { href: "/developers", label: lang("Packages, API and MCP", "Paquetes, API y MCP") },
+                { href: "/keys", label: lang("API keys", "API keys") },
+                { href: "/build", label: lang("What to build", "Qué construir") },
+                { href: "https://github.com/nirium-protocol/nirium", label: "GitHub", external: true },
+                { href: "https://nirium-protocol.github.io/status/", label: "Status", external: true },
+              ],
+            },
+            {
+              title: lang("Trust & community", "Confianza y comunidad"),
+              links: [
+                { href: "/security", label: lang("Security", "Seguridad") },
+                { href: "/stats", label: lang("Usage stats", "Estadísticas de uso") },
+                { href: "/ecosystem", label: lang("Ecosystem", "Ecosistema") },
+                { href: "/blog", label: "Blog" },
+              ],
+            },
+            {
+              title: lang("Legal", "Legal"),
+              links: [
+                { href: "/disclaimers", label: lang("Mandatory disclaimers", "Avisos obligatorios"), warn: true },
+                { href: "/risk-disclosure", label: lang("Risk disclosure", "Aviso de riesgos"), warn: true },
+                { href: "/privacy", label: lang("Privacy (LFPDPPP)", "Privacidad (LFPDPPP)") },
+                { href: "/terms", label: lang("Terms of service", "Términos de servicio") },
+                { href: "/legal/restricted-jurisdictions-v1.md", label: lang("Restricted jurisdictions", "Jurisdicciones restringidas"), file: true },
+                { href: "/coc", label: lang("Code of conduct", "Código de conducta") },
+                { href: "/branding-nirium", label: lang("Brand kit", "Kit de marca") },
+              ],
+            },
+          ].map((col) => (
+            <div key={col.title} className="col-span-1 lg:col-span-2 flex flex-col">
+              <h4 className="text-[11px] font-mono font-bold text-white uppercase tracking-widest mb-4">{col.title}</h4>
+              <ul className="space-y-2.5">
+                {col.links.map((l: { href: string; label: string; external?: boolean; warn?: boolean; file?: boolean }) => (
+                  <li key={l.href}>
+                    {l.external || l.file ? (
+                      <a
+                        href={l.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm text-zinc-400 hover:text-white transition-colors"
+                      >
+                        {l.label}
+                        {l.external && <ExternalLink className="w-3 h-3 shrink-0" />}
+                      </a>
+                    ) : (
+                      <Link
+                        href={l.href}
+                        className={`text-sm text-zinc-400 transition-colors ${l.warn ? "hover:text-amber-400" : "hover:text-white"}`}
+                      >
+                        {l.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </div>
       </div>
 
@@ -126,17 +157,8 @@ export default function Footer() {
                 {lang("Apache 2.0 (Protocol & Interface)", "Apache 2.0 (Protocolo e Interfaz)")}
               </span>
               <span className="px-2 py-1 rounded bg-emerald-400/10 border border-emerald-400/20 text-emerald-400 uppercase tracking-wider">
-                {lang("Non-custodial · Stellar Mainnet + Testnet", "No custodial · Stellar Mainnet + Testnet")}
+                {lang("Non-custodial · Stellar · Solana · Avalanche · Base · Arbitrum", "No custodial · Stellar · Solana · Avalanche · Base · Arbitrum")}
               </span>
-              <a 
-                href="https://communityfund.stellar.org" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-2 py-1 rounded bg-purple-500/10 border border-purple-500/20 text-purple-400 uppercase tracking-wider hover:bg-purple-500/20 transition-colors"
-              >
-                <ShieldCheck className="w-3 h-3" />
-                {lang("Two SCF Instawards, delivered", "Dos SCF Instawards, entregados")}
-              </a>
             </div>
 
             <div className="text-[10px] text-zinc-500 font-mono text-center lg:text-right uppercase tracking-widest">
