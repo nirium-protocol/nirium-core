@@ -5,9 +5,9 @@
 
 Money moves because of a document that can change. Nirium records the version it moved on, signed by whoever declares it, so anyone can check which one it was: Audit Trail, Reporting and x402 payments, live on Stellar mainnet.
 
-This is the Nirium monorepo: the Soroban contracts, the nirium.xyz web app, the fuzz targets and copies of the client packages. The packages published to npm and PyPI (TypeScript and Python packages, CLI, MCP server) are developed and released from [nirium-protocol/nirium](https://github.com/nirium-protocol/nirium); the copies under `packages/` here can trail those releases. The source-verified NiriumVault build on Stellar Expert points to this repository.
+This is the Nirium monorepo: the Soroban contracts, the nirium.xyz web app, the fuzz targets and copies of the client packages. The packages published to npm and PyPI (TypeScript and Python packages, CLI, MCP server) are developed and released from [nirium-protocol/nirium](https://github.com/nirium-protocol/nirium); the copies under `packages/` here can trail those releases. The web app here can also trail the live nirium.xyz. The source-verified NiriumVault build on Stellar Expert points to this repository.
 
-Nirium also runs on other chains, each in its own repo: [nirium-solana](https://github.com/nirium-protocol/nirium-solana) and [nirium-avalanche](https://github.com/nirium-protocol/nirium-avalanche), with first versions on Base and Arbitrum. See [nirium.xyz/chains](https://nirium.xyz/chains).
+Nirium also runs on other chains, each in its own repo: [nirium-solana](https://github.com/nirium-protocol/nirium-solana), [nirium-avalanche](https://github.com/nirium-protocol/nirium-avalanche), [nirium-base](https://github.com/nirium-protocol/nirium-base) and [nirium-arbitrum](https://github.com/nirium-protocol/nirium-arbitrum), plus [nirium-thruput](https://github.com/nirium-protocol/nirium-thruput) on Project Thruput's Futurenet. What each one has been tested with: [nirium.xyz/chains](https://nirium.xyz/chains).
 
 **Reviewing Nirium?** [`FOR-REVIEWERS.md`](https://github.com/nirium-protocol/nirium/blob/main/docs/FOR-REVIEWERS.md) is a ten-minute path through things you can check yourself, and every piece of evidence, with its network and date, is in [`EVIDENCE.md`](https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md). Verify any receipt with no account at [nirium.xyz/verify](https://nirium.xyz/verify).
 
@@ -72,11 +72,13 @@ flowchart TB
 
 | Product | Status |
 |---|---|
-| x402 | Live on mainnet ([last settled payment 24 Nov 2026, our own test](https://stellar.expert/explorer/public/account/GCLBBPON256CV7ATEHM5B54BOKNC7GX53MBINJ42MHVXGDMMZ3ZWKBHP)) |
-| Audit Trail | Live on mainnet (44 anchors, the last on 25 Nov 2026, our own notice) |
+| x402 | Live on mainnet ([market account on Stellar Expert](https://stellar.expert/explorer/public/account/GCLBBPON256CV7ATEHM5B54BOKNC7GX53MBINJ42MHVXGDMMZ3ZWKBHP); [nirium.xyz/stats](https://nirium.xyz/stats) says which payments are our own tests) |
+| Audit Trail | Live on mainnet (counts on [nirium.xyz/stats](https://nirium.xyz/stats)) |
 | Reporting | Live on mainnet |
 | Policy hook (pre-sign `ALLOW`/`DENY`) | Experimental (TypeScript package; Python since 0.12.9) |
-| MPP Charge | Testnet only (the client fails on `nirium` 0.20.0 and 0.21.0; use 0.19.8) |
+| Receipt extensions v1 (refusal codes, attempt ids, the seller's receipt) | `nirium` 0.25.0; tested on testnet with our own payments |
+| Post-quantum signature (ML-DSA-65, optional) | `nirium` 0.23.0; tested on testnet and mainnet with our own receipts |
+| MPP Charge | Testnet only (the client fails from `nirium` 0.20.0 on; use 0.19.8) |
 | Treasury and Payouts | Tested only with the team's own funds and discontinued on 30 Nov 2026 |
 
 The tables below back each row with a transaction hash or a live endpoint. Statuses checked against Horizon and the live API on 28 Nov 2026; Treasury, Payouts and the closed endpoints re-checked on 2 Dec 2026.
@@ -87,7 +89,7 @@ The tables below back each row with a transaction hash or a live endpoint. Statu
 |---|---|---|
 | API box | Live, **receive-only, holds no signing key**, enforced at startup | [`/health`](https://nirium-agent-mainnet.fly.dev/health) · [`/api/nodes`](https://nirium-agent-mainnet.fly.dev/api/nodes) |
 | x402: first real payment | Settled 9 Jul 2026 | [`8a2487b8…d73170`](https://stellar.expert/explorer/public/tx/8a2487b8545e02324ced5d902fa350f0f5d8c2d5d2210272506a320b36d73170) |
-| x402: most recent settled payment | 24 Nov 2026 (our own test of `nirium` 0.20.0; before it, AgentLedger's test of the pre-sign policy hook on 18 Nov 2026, whose founder works with Nirium part-time), checked against the recipient account on 25 Nov 2026 (UTC) | [`GCLBBPON…ZWKBHP`](https://stellar.expert/explorer/public/account/GCLBBPON256CV7ATEHM5B54BOKNC7GX53MBINJ42MHVXGDMMZ3ZWKBHP) |
+| x402: most recent settled payment | 9 Dec 2026, our own self-test: 0.05 USDC paid to `/market` from a Soroban contract account whose only key is ML-DSA-65 (EVIDENCE.md, top table). Checked against the recipient account on 16 Dec 2026 | [`74215875…eb918`](https://stellar.expert/explorer/public/tx/74215875d1daefa9686a226a9f7b7445e0092b377751e8604f9aab5aaa7eb918) |
 | x402: paid from a social login (Pollar) | Settled 5 Aug 2026, holding **zero XLM** end to end | [`e4fa3df9…16ed9`](https://stellar.expert/explorer/public/tx/e4fa3df9cb225a4d7f64dd0082eb38218ada4b4af3378f288989a5d4b1116ed9) |
 | `nirium-pollar-adapter`: end-to-end from a clean npm install | Settled 27 Jul 2026, standard Stellar keypair signer (the pluggable-signer test, not Pollar-specific) | [`48136451…3795e`](https://stellar.expert/explorer/public/tx/4813645165d15af1e503d66ef84d826e83fff235d4f98c3f6eba8a4e7c83795e) · receipt [`QmRzgTtVPg…`](https://gateway.pinata.cloud/ipfs/QmRzgTtVPg5a5pipi8npfpXt81xiGG5Ue5Rygd6Fye1aon) · **Update, 2026-10-07:** the receipt above no longer resolves on the Pinata gateway (404 on two checks). The original bytes are not kept in this repo, so it was not re-pinned under the same CID. The payment itself is verifiable on Stellar Expert. **Update, 2026-11-10:** the receipt resolves again - 200 on both the Pinata gateway and `nirium.myfilebase.com`. |
 | MPP Charge | **Experimental**: implemented, `charge.enabled: true` on both networks; **testnet verified 2026-10-15** with settled payments in pull and push mode ([`b8c4ed56…`](https://stellar.expert/explorer/testnet/tx/b8c4ed568f6eb41321b97d251d7f3727c57570a226d187e3675a9df03496e3ed), [`96d43d6f…`](https://stellar.expert/explorer/testnet/tx/96d43d6f4cf38fbd3a4df2c2bb6625e650c0d0509184d86c1e42c7e6ebdf242c)); mainnet unverified, no confirmed mainnet settlement (**Update, 2026-10-07, checked live against Horizon and `/api/v1/mpp/info`:** this row previously read "Live: `market` charges and delivers" without a transaction hash, unlike every other row in this table. A 2026-10-01 end-to-end test found the testnet box rejecting real payment proofs with `verification-failed`, including a push flow where the payment settled on-chain but the content was never delivered; the root cause was not determined. No MPP Charge-tagged credit appears anywhere in the mainnet recipient's payment history, past or since. **Update, 2026-10-15:** re-tested with `nirium@0.16.1` against the testnet box: `pull` and `push` both settled and delivered, so the 1 Oct failure no longer reproduces. Mainnet is still untested.) | [`/api/v1/mpp/info`](https://nirium-agent-mainnet.fly.dev/api/v1/mpp/info) |
@@ -382,8 +384,8 @@ Nirium received two Stellar Community Fund Instawards, through the Stellar Ambas
 | `x402Serve()`, charge for your own API in one call | ✅ Shipped. A library the integrator runs on their own server; Nirium does not operate or gate it |
 | Agent attestation in the audit trail (signed evidence) | ✅ Shipped |
 | Pre-sign policy hook | ✅ Shipped, experimental |
-| Solana and Avalanche (x402, pre-sign policy, payment-bound receipts) | ✅ Public repos, packages on npm |
-| Base and Arbitrum | 🟡 First versions |
+| Solana, Avalanche, Base and Arbitrum (x402, pre-sign policy, payment-bound receipts, optional post-quantum signature) | ✅ Public repos, packages on npm, tested with the team's own payments |
+| Receipt extensions v1 and post-quantum signature on Stellar | ✅ Shipped (`nirium` 0.25.0 and 0.23.0) |
 | Treasury and Payouts | Tested only with the team's own funds; discontinued 30 Nov 2026 |
 | Legal opinion (MX + cross-border) | ⏳ Pending a written legal opinion; no lawyer engaged yet |
 | Formal independent audit of NiriumVault | Planned, ahead of any NiriumVault mainnet deployment |
