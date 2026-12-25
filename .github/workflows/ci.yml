@@ -112,4 +112,7 @@ jobs:
         run: cargo build --release --manifest-path nirium-soroban-contracts/Cargo.toml
 
       - name: Run Contract Tests
-        run: cargo test --manifest-path nirium-soroban-contracts/Cargo.toml
+        run: cargo test --workspace
+
+      - name: Check the Policy Account (its own crate, outside the workspace)
+        run: cargo check --locked --manifest-path packages/policy-account/Cargo.toml

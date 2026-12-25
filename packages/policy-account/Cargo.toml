@@ -1,9 +1,9 @@
-# Crate AISLADO a propósito: `stellar-accounts` exige soroban-sdk ^26.1.0 y
-# NiriumVault/NiriumProtocol están en 22.0.0 y ya desplegados. Subir el
-# workspace entero para esto tocaría contratos en producción sin necesidad —
-# esta cuenta de política no comparte código con ellos.
+# Kept out of the root workspace on purpose (that is what the empty `[workspace]`
+# does): the other contracts use another soroban-sdk version and share no code
+# with this one.
 #
-# El `[workspace]` vacío lo saca del workspace raíz.
+# `soroban-sdk` and `stellar-accounts` move together. stellar-accounts 0.7.2 needs
+# soroban-sdk ^26.1.0 and 0.8.0 needs ^28.0.0; bumping only one does not compile.
 [workspace]
 
 [package]
@@ -11,7 +11,7 @@ name = "nirium-policy-account"
 version = "0.1.0"
 edition = "2021"
 authors = ["Nirium Protocol"]
-description = "Smart account que acota la llave del agente a una sola bóveda de DeFindex"
+description = "Contract account that limits a key to calling one contract"
 
 [lib]
 crate-type = ["cdylib"]
@@ -19,7 +19,7 @@ doctest = false
 
 [dependencies]
 soroban-sdk = "26.1.0"
-stellar-accounts = "0.8.0"
+stellar-accounts = "0.7.2"
 
 [dev-dependencies]
 soroban-sdk = { version = "26.1.0", features = ["testutils"] }

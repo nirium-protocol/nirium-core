@@ -1,60 +1,52 @@
-# Nirium Policy Account
+# Policy Account
 
-Cuenta contractual que sostiene el rol `RebalanceManager` de una bóveda de
-DeFindex en lugar de una llave ed25519 suelta.
+A contract account that lets a key call **one** contract and nothing else.
 
-## El mecanismo, en una línea
+An ordinary Stellar key has no scope: whoever has it can call any contract in the account's name. This account closes that gap for a key held by an agent or a server.
 
-Se registra **una** regla de contexto - `CallContract(vault)` - y **ninguna**
-regla `Default`. Esa ausencia es lo que acota: sin regla por defecto, ningún
-otro contrato queda autorizado.
+## How it works
 
-Combinado con DeFindex:
+At creation it registers a single context rule, `CallContract(vault)`, and no `Default` rule. The missing rule is what limits it: a call to any other contract matches no rule, so it isn't authorized.
 
-| Capa | Qué impide |
-|---|---|
-| Esta cuenta | hablarle a cualquier contrato que no sea la bóveda |
-| DeFindex | retirar fondos desde la bóveda (`rebalance` no acepta destino) |
+It never holds funds. It holds a permission. What the key can do inside the allowed contract depends on that contract, so check it before you name it here.
 
-## No es un contrato de custodia
+The code that handles signatures and rules is OpenZeppelin's [`stellar-accounts`](https://github.com/OpenZeppelin/stellar-contracts). Ours only sets the scope. No outside firm has audited this contract.
 
-Nunca sostiene fondos: sostiene un permiso. Con un bug, lo peor alcanzable es
-llamar `rebalance` - que no puede sacar nada. Por eso se puede desplegar sin
-la auditoría que el vault propio sí exigía. La lógica de firmas y políticas
-viene de `stellar-accounts` (OpenZeppelin), no de aquí.
+It can't be upgraded, on purpose: an account whose rules can be rewritten limits nothing. To change the rules, deploy another one.
 
-No implementa `Upgradeable` a propósito: una cuenta de política reescribible
-no acota nada. Para cambiar reglas se despliega otra y el cliente la nombra
-con `set_rebalance_manager`.
+## Build and deploy
 
-## Compilar y desplegar
-
-Requiere **stellar-cli ≥ 25.2.0** (`soroban-sdk` 26 usa spec-shaking v2, y
-`cargo build` a secas falla). El crate está fuera del workspace raíz a
-propósito: OZ exige soroban-sdk 26 y NiriumVault/NiriumProtocol viven en
-22.0.0, ya desplegados.
+With Rust stable, the `wasm32v1-none` target and [`stellar-cli`](https://developers.stellar.org/docs/tools/cli) 25.2.0 or newer:
 
 ```bash
 cd packages/policy-account
 stellar contract build
-stellar contract upload --wasm target/wasm32v1-none/release/nirium_policy_account.wasm \
-  --source-account <SECRET> --network testnet
-stellar contract deploy --wasm-hash <HASH> --source-account <SECRET> --network testnet -- \
-  --vault <C...vault> --signers '[{"Delegated":"<G...agente>"}]' --policies '{}'
+stellar contract deploy \
+  --wasm target/wasm32v1-none/release/nirium_policy_account.wasm \
+  --source-account <your key's name in stellar-cli> --network testnet -- \
+  --vault <C... the only contract it may call> \
+  --signers '[{"Delegated":"<G... the key to limit>"}]' --policies '{}'
 ```
 
-## Verificar el alcance (cualquiera puede)
+Plain `cargo build` for wasm fails with this SDK. `cargo check` works, and CI runs it.
+
+## Check its scope
+
+Anyone can read the rules, with any funded testnet address and without signing:
 
 ```bash
-stellar contract invoke --id <C...cuenta> --source-account <SECRET> \
-  --network testnet -- context_rules
+stellar contract invoke --id <C... account> --source-account <G... any address> \
+  --network testnet --send=no -- context_rules
 ```
 
-Debe devolver exactamente una regla, con `CallContract` apuntando a la bóveda.
-Si aparece `Default`, o hay más de una, la cuenta dejó de estar acotada.
+It should return exactly one rule, a `CallContract` that points to the contract you expect. If there is a `Default` rule, or more than one rule, the account is no longer limited.
 
-## Desplegado en testnet (3-ago-2026)
+## On testnet
 
-- wasm hash: `7fd2e3c2c369b6f7e990bd6ec37a77f966030b7d2ea39bc97d6dfe8c227da320`
-- cuenta: `CCZW2WIFAD7OQX35U5AILTNF32TCHQUYVPNB32GGKEKKPII2HF7B5LML`
-- bóveda: `CASX5ZAQWACXPVCFCK6EUVA35V3PA2FYR52V5Q5SKPZ5UJ2ECZ57Y3CX`
+Deployed on 3 Aug 2026 to limit a Treasury key, a use we discontinued on 30 Nov 2026. It still answers with its single rule (checked on 25 Dec 2026).
+
+- Account: [`CCZW2WIFAD7OQX35U5AILTNF32TCHQUYVPNB32GGKEKKPII2HF7B5LML`](https://stellar.expert/explorer/testnet/contract/CCZW2WIFAD7OQX35U5AILTNF32TCHQUYVPNB32GGKEKKPII2HF7B5LML)
+- Contract it may call: `CASX5ZAQWACXPVCFCK6EUVA35V3PA2FYR52V5Q5SKPZ5UJ2ECZ57Y3CX`
+- Wasm hash: `7fd2e3c2c369b6f7e990bd6ec37a77f966030b7d2ea39bc97d6dfe8c227da320`
+
+There is no verified build for it, so a build on your machine can give a different hash.
