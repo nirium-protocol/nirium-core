@@ -1,13 +1,10 @@
-# Nirium Institutional Agent
+# The hosted API
 
-This package contains the proprietary execution logic for the Nirium Network. It is a private component and its source code is not included in the public repository.
+A placeholder. The source of the API behind `nirium-agent.fly.dev` (testnet) and `nirium-agent-mainnet.fly.dev` is private, and it is not covered by this repository's license.
 
-## Why is this private?
-Nirium is payment, audit and treasury infrastructure on Stellar. While the **Smart Contracts** (on-chain logic) and **SDKs** (integration layer) are open-source for trust and auditability, the **Autonomous Execution Engine** represents our core Intellectual Property.
+You don't need it to use Nirium or to check anything it does:
 
-## How to use?
-To interact with the Nirium Network, please use the provided SDKs:
-- [nirium (TypeScript)](https://www.npmjs.com/package/nirium)
-- [nirium (Python)](https://pypi.org/project/nirium/)
-
-If you are an Institutional Partner, you have received a private API key to access our hosted execution clusters.
+- The routes you can call: [`API_DOCUMENTATION_OPENAPI.yaml`](../../API_DOCUMENTATION_OPENAPI.yaml)
+- The packages that call it: [`nirium`](https://github.com/nirium-protocol/nirium)
+- Any receipt can be checked without it, from IPFS: [how](https://github.com/nirium-protocol/nirium/blob/main/docs/verify-audit-cid.md)
+- Every payment is on the Stellar ledger: [evidence](https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md)

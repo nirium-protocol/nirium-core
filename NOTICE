@@ -13,7 +13,6 @@ The following packages in this repository are covered by this NOTICE:
   packages/policy-account/  Soroban policy account
   packages/sdk/          TypeScript library (npm: nirium)
   packages/sdk-python/   Python library (pip: nirium)
-  packages/pollar-adapter/  Pollar adapter
   packages/mcp/          MCP server (npm: nirium-mcp)
   packages/cli/          Command line tool (npm: nirium-cli)
 

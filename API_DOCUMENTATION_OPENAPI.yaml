@@ -1,522 +1,248 @@
 openapi: 3.1.0
 info:
-  title: Nirium Protocol API
-  version: 2.5.0
-  description: |
-    **Nirium Protocol** - Autonomous AI Agent Matrix on Stellar/Soroban
-
-    This API provides access to:
-    - Multi-asset vault management (XLM, USDC, CETES)
-    - Autonomous agent orchestration
-    - Real-time market data and signals
-    - Strategy execution and testing
-    - WebSocket subscriptions (the hosted stream did not accept connections when checked on 18 Nov 2026)
-
-    ## Security controls
-
-    Internal review only — the Nirium contracts and API have not had a third-party audit.
-
-    - **Privacy**: aligned with Mexico's LFPDPPP (reformed March 2025).
-    - **Smart contracts**: fuzz-tested with `cargo-fuzz`.
-    - **API**: request bodies stripped of `__proto__` / `constructor` / `prototype` keys before routing; OWASP API Security Top 10 checklist applied in review.
-    - **JWT**: HS256 algorithm locked — `alg:none` / algorithm-confusion rejected.
-    - **Host header**: incoming `Host` validated against a `nirium.xyz` allowlist at the edge proxy.
-    - **WebSocket**: JWT required via query param (`?token=`); per-IP connection limit 10/min.
-    - **Responsible disclosure**: `/.well-known/security.txt` (RFC 9116) at `https://nirium.xyz/.well-known/security.txt`.
-    - **SDKs**: official wrappers on npm (`nirium`) and PyPI (`nirium`).
-
-    ## Authentication
-
-    Nirium supports multiple authentication methods:
-
-    1. **JWT Tokens** (short-lived, 1h — HS256 algorithm locked)
-       - Obtain via `/api/public/demo-auth` or `/api/auth/token`
-       - Use header: `Authorization: Bearer <token>`
-       - WebSocket: pass as query param `wss://nirium-agent.fly.dev/ws/signals?token=<jwt>`
-
-    2. **API Keys** (long-lived, institutional)
-       - Request via `/api/sandbox/request` or `/api/auth/keys`
-       - Use header: `x-api-key: <your-api-key>`
-
-    ## Rate Limiting
-
-    Rate limits vary by tier:
-
-    | Tier | Requests/Min | Requests/Day |
-    |------|--------------|--------------|
-    | Free | 10 | 100 |
-    | Sandbox | 60 | 1,000 |
-    | Institutional | 300 | 10,000 |
-    | Enterprise | 1,000 | 100,000 |
-
-    ## Base URLs
-
-    - **Testnet agent:** `https://nirium-agent.fly.dev`
-    - **Mainnet agent:** `https://nirium-agent-mainnet.fly.dev` (receive-only)
-    - **Local Dev:** `http://localhost:3001`
-
-    ## Support
-
-    - **Documentation:** https://nirium.xyz/docs
-    - **Email:** niriumprotocol@gmail.com
-    - **Discord:** https://discord.gg/gAAznKrSQZ
-  contact:
-    name: Nirium Protocol Support
-    email: niriumprotocol@gmail.com
-    url: https://nirium.xyz
+  title: Nirium API
+  version: 3.0.0
   license:
     name: Apache-2.0
-    url: https://github.com/nirium-protocol/nirium-core/blob/main/LICENSE
+    url: https://www.apache.org/licenses/LICENSE-2.0
+  contact:
+    name: Nirium
+    email: niriumprotocol@gmail.com
+    url: https://nirium.xyz/docs
+  description: |
+    Signed receipts, reports over them, and a paid x402 test endpoint on Stellar.
 
+    Every route below answered on both networks on 25 Dec 2026. Routes that are closed
+    (strategies, signals, skills, the autonomous loop, Treasury and Payouts) answer `410`,
+    don't charge, and are not listed.
+
+    **Limits, per minute:** without a key, 20 to anchor and 100 to read. With a sandbox key, 60, and
+    1,000 a day. Over the limit you get `429`.
+
+    **Availability:** the jurisdictions in
+    https://nirium.xyz/legal/restricted-jurisdictions-v1.md get `451`.
+
+    No outside firm has audited this API.
 servers:
   - url: https://nirium-agent.fly.dev
-    description: Testnet agent (full feature set)
+    description: Testnet
   - url: https://nirium-agent-mainnet.fly.dev
-    description: Mainnet agent (receive-only; holds no signing key, so signals and execute answer 501)
-  - url: http://localhost:3001
-    description: Local development
-
+    description: Mainnet. It has no signing key, so it can receive payments but never make one
+security: []
 tags:
-  - name: Public
-    description: Public endpoints (no authentication required)
-  - name: Authentication
-    description: JWT tokens and API key management
-  - name: Sandbox
-    description: Institutional sandbox accounts
-  - name: Market Data
-    description: Real-time market data and signals
-  - name: Execution
-    description: Strategy execution (production and demo)
-  - name: Autonomous Loop
-    description: Autonomous agent loop control
-  - name: Webhooks
-    description: HMAC-signed webhook management
-  - name: Subscriptions
-    description: WebSocket subscription management
-  - name: Skills
-    description: Plugin/skill marketplace and management
-  - name: System
-    description: Health checks and system configuration
+  - name: Audit Trail
+    description: Signed receipts
+  - name: Reporting
+    description: Read-only totals and exports
+  - name: Payments
+    description: Paid per request in USDC
+  - name: Keys
+    description: Only for the routes that ask for a key
+  - name: Status
 
 paths:
-  # ========================================
-  # EXECUTION NODES, AUDIT TRAIL, REPORTING, x402
-  # Added 22 Nov 2026 after checking each route against the live agents.
-  # Request and response shapes: the nirium SDK README
-  # (https://github.com/nirium-protocol/nirium/tree/main/packages/sdk).
-  # ========================================
-  /api/nodes:
-    get:
-      tags: [Public]
-      summary: Execution nodes, their status, custody model and network
-      responses:
-        '200': { description: Node list }
-  /api/audit/info:
-    get:
-      tags: [Public]
-      summary: Audit Trail node info, including which pinning copies are live
-      responses:
-        '200': { description: Node info }
   /api/audit/log:
     post:
-      tags: [Public]
-      summary: Anchor a record or a hash to IPFS and return its CID (tamper-evident, optionally signed by the caller's own key)
-      description: Anchor hashes, not personal data. An invalid signature returns 400 and nothing is anchored. Rate limited to 20 requests/min.
+      tags: [Audit Trail]
+      operationId: anchorRecord
+      summary: Anchor a record, or only its hash, and get its CID
+      description: |
+        No key needed. Send `record`, `hash`, or both.
+
+        Anchor hashes instead of personal data: nobody can guarantee that something is deleted
+        from IPFS. The network is the server's own; a `network` field in the body is ignored.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnchorRequest'
+            example:
+              record:
+                order: A-12
+                purpose: October hosting
+              tag: my-app
       responses:
-        '200': { description: CID and content hash }
-        '400': { description: Invalid record or signature; nothing anchored }
-        '429': { description: Rate limited }
-  /api/reporting/info:
+        '201':
+          description: Anchored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnchorResponse'
+        '400':
+          description: The body is wrong, or a signature is not valid. Nothing is anchored
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: '`record` is over 8 KB. Anchor its hash instead'
+        '503':
+          description: Anchoring is down for now. Nothing is anchored
+  /api/audit/info:
     get:
-      tags: [Public]
-      summary: Reporting node info
+      tags: [Audit Trail]
+      operationId: getAuditInfo
+      summary: Rules, examples and where copies are kept
       responses:
-        '200': { description: Node info }
+        '200':
+          $ref: '#/components/responses/Json'
+
   /api/reporting/summary:
     get:
-      tags: [Public]
-      summary: Read-only summary of payouts, received payments and anchors, by network
+      tags: [Reporting]
+      operationId: getReportingSummary
+      summary: Totals of payments and receipts in a period
+      parameters:
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Network'
+        - name: chain
+          in: query
+          description: Only the payment receipts of this chain. Amounts are what the payers declared
+          schema:
+            type: string
+            enum: [solana, avalanche, base, arbitrum]
       responses:
-        '200': { description: Summary }
-  /api/treasury/info:
+        '200':
+          $ref: '#/components/responses/Json'
+        '400':
+          description: A parameter is not valid
+  /api/reporting/export:
     get:
-      tags: [Public]
-      summary: Treasury node info (mainnet execution is invite-only)
+      tags: [Reporting]
+      operationId: exportReport
+      summary: Rows as CSV or JSON
+      description: CIDs are left out, because this route is public and a receipt belongs to whoever made it.
+      parameters:
+        - name: type
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [payments, anchors, payroll]
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [csv, json]
+            default: csv
+        - $ref: '#/components/parameters/From'
+        - $ref: '#/components/parameters/To'
+        - $ref: '#/components/parameters/Network'
+        - name: limit
+          in: query
+          description: At most 1,000
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 1000
       responses:
-        '200': { description: Node info }
-  /api/payroll/info:
+        '200':
+          description: The rows
+          content:
+            text/csv:
+              schema:
+                type: string
+            application/json:
+              schema:
+                type: object
+        '400':
+          description: A parameter is missing or not valid
+  /api/reporting/reconcile:
     get:
-      tags: [Public]
-      summary: Payouts node info (mainnet is invite-only)
+      tags: [Reporting]
+      operationId: reconcile
+      summary: Payments to Nirium's own account on the ledger, next to the ones this server recorded
+      description: It compares totals, not each payment.
       responses:
-        '200': { description: Node info }
-  /api/v1/premium/signals:
+        '200':
+          $ref: '#/components/responses/Json'
+  /api/reporting/info:
     get:
-      tags: [Market Data]
-      summary: Paid signals over x402, 0.02 USDC (testnet only)
+      tags: [Reporting]
+      operationId: getReportingInfo
+      summary: What the reports cover
       responses:
-        '200': { description: Paid response }
-        '402': { description: x402 payment requirements in the PAYMENT-REQUIRED header }
-        '501': { description: Not available on the mainnet agent }
+        '200':
+          $ref: '#/components/responses/Json'
+
   /api/v1/premium/market:
     get:
-      tags: [Market Data]
-      summary: Paid market data over x402, 0.05 USDC (testnet and mainnet)
-      responses:
-        '200': { description: Paid response }
-        '402': { description: x402 payment requirements in the PAYMENT-REQUIRED header }
-  /api/v1/premium/execute:
-    post:
-      tags: [Execution]
-      summary: Paid strategy execution over x402, 0.25 USDC (testnet only)
-      responses:
-        '200': { description: Paid response }
-        '402': { description: x402 payment requirements in the PAYMENT-REQUIRED header }
-        '501': { description: Not available on the mainnet agent }
-  # ========================================
-  # PUBLIC ENDPOINTS
-  # ========================================
-
-  /health:
-    get:
-      tags: [Public]
-      summary: Health check
-      description: Simple health endpoint to verify API availability. No authentication required.
-      operationId: getHealth
-      responses:
-        '200':
-          description: Service is operational
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    enum: [online, degraded, offline]
-                    example: online
-                  service:
-                    type: string
-                    example: nirium-matrix-v2.5
-                  matrix:
-                    type: string
-                    example: stable
-
-  /api/info:
-    get:
-      tags: [Public]
-      summary: API information
-      description: Returns comprehensive API documentation and available endpoints
-      operationId: getApiInfo
-      responses:
-        '200':
-          description: API information
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  name:
-                    type: string
-                  version:
-                    type: string
-                  network:
-                    type: string
-                  documentation:
-                    type: string
-                    format: uri
-                  endpoints:
-                    type: object
-                  llm:
-                    type: object
-                    properties:
-                      active:
-                        type: string
-                      available:
-                        type: array
-                        items:
-                          type: string
-
-  /api/public/demo-auth:
-    post:
-      tags: [Public, Authentication]
-      summary: Generate demo token
+      tags: [Payments]
+      operationId: getPaidMarket
+      summary: Market data for 0.05 USDC, over x402
       description: |
-        Generate a demo JWT token without signature verification.
-        Useful for testing and onboarding. Returns a free-tier token valid for 1 hour.
-      operationId: postDemoAuth
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [walletAddress]
-              properties:
-                walletAddress:
-                  type: string
-                  pattern: '^G[A-Z0-9]{55}$'
-                  description: Valid Stellar wallet address
-                  example: GAAAA...
+        The first request answers `402` with the price in the `payment-required` header. Pay with any
+        x402 client, such as `initX402()` from the `nirium` package. An independent facilitator settles it.
       responses:
         '200':
-          description: Token generated successfully
-          content:
-            application/json:
+          $ref: '#/components/responses/Json'
+        '402':
+          description: Payment required
+          headers:
+            payment-required:
+              description: The x402 v2 offer, as JSON in base64
               schema:
-                $ref: '#/components/schemas/TokenResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/public/authenticate:
-    post:
-      tags: [Public, Authentication]
-      summary: Wallet signature authentication
-      description: |
-        Authenticate using Stellar wallet signature.
-        For production use with proper cryptographic verification.
-      operationId: postAuthenticate
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [walletAddress, signature]
-              properties:
-                walletAddress:
-                  type: string
-                  pattern: '^G[A-Z0-9]{55}$'
-                signature:
-                  type: string
-                  description: Base64-encoded signature
-                message:
-                  type: string
-                  description: Message that was signed
-      responses:
-        '200':
-          description: Authentication successful
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
-  /api/public/market-snapshot:
+                type: string
+  /api/v1/mpp/market:
     get:
-      tags: [Public, Market Data]
-      summary: Public market snapshot
-      description: Limited market data snapshot without authentication
-      operationId: getMarketSnapshot
+      tags: [Payments]
+      operationId: getPaidMarketMpp
+      summary: The same data over MPP Charge (experimental)
+      description: Settled payments on testnet. Never tested on mainnet, so use it on testnet only.
       responses:
         '200':
-          description: Market snapshot
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  timestamp:
-                    type: string
-                    format: date-time
-                  network:
-                    type: string
-                  assets:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/AssetInfo'
-                  note:
-                    type: string
-
-  /api/public/examples:
+          $ref: '#/components/responses/Json'
+        '402':
+          description: Payment required
+  /api/v1/mpp/info:
     get:
-      tags: [Public]
-      summary: Code examples
-      description: Returns code examples in multiple languages (cURL, JavaScript, Python)
-      operationId: getExamples
+      tags: [Payments]
+      operationId: getMppInfo
+      summary: What is on for MPP on this network
       responses:
         '200':
-          description: Code examples
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  curl:
-                    type: object
-                  javascript:
-                    type: object
-                  python:
-                    type: object
-
-  /api/public/quickstart:
-    get:
-      tags: [Public]
-      summary: Quick start guide
-      description: Step-by-step guide to get started with the API
-      operationId: getQuickstart
-      responses:
-        '200':
-          description: Quick start guide
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  title:
-                    type: string
-                  steps:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/QuickstartStep'
-
-  /api/tickers:
-    get:
-      tags: [Market Data]
-      summary: Asset price tickers
-      description: |
-        Real-time asset price tickers derived from Stellar Horizon order books.
-        Returns XLM and USDC prices. No deep authentication required — standard API key sufficient.
-      operationId: getTickers
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      responses:
-        '200':
-          description: Current asset tickers
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  tickers:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Ticker'
-                  timestamp:
-                    type: string
-                    format: date-time
-                  network:
-                    type: string
-                    enum: [testnet, mainnet]
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
-  # ========================================
-  # SANDBOX ENDPOINTS
-  # ========================================
+          $ref: '#/components/responses/Json'
 
   /api/sandbox/request:
     post:
-      tags: [Sandbox]
-      summary: Request sandbox account
-      description: |
-        Request a new sandbox account for institutional testing.
-        Returns API key (shown only once) and tier quotas.
-      operationId: postSandboxRequest
+      tags: [Keys]
+      operationId: requestSandboxKey
+      summary: Get a sandbox key, free for 90 days
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/SandboxRequest'
+              type: object
+              required: [companyName, contactEmail, walletAddress]
+              properties:
+                companyName:
+                  type: string
+                  maxLength: 100
+                contactEmail:
+                  type: string
+                  format: email
+                walletAddress:
+                  $ref: '#/components/schemas/StellarAddress'
+                message:
+                  type: string
+                  maxLength: 500
       responses:
         '200':
-          description: Sandbox account created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SandboxAccountResponse'
+          description: The key, shown only once
         '400':
-          $ref: '#/components/responses/BadRequest'
-        '429':
-          $ref: '#/components/responses/RateLimitExceeded'
-
-  /api/sandbox/info:
-    get:
-      tags: [Sandbox]
-      summary: Sandbox program information
-      description: Public information about sandbox tiers, quotas, and features
-      operationId: getSandboxInfo
-      responses:
-        '200':
-          description: Sandbox information
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  name:
-                    type: string
-                  description:
-                    type: string
-                  tiers:
-                    type: object
-                  features:
-                    type: array
-                    items:
-                      type: string
-
-  /api/sandbox/status:
-    get:
-      tags: [Sandbox]
-      summary: Sandbox account status
-      description: Get current sandbox account status, quotas, and usage
-      operationId: getSandboxStatus
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      responses:
-        '200':
-          description: Sandbox status
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SandboxStatus'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
-  /api/sandbox/accounts:
-    get:
-      tags: [Sandbox]
-      summary: List sandbox accounts (admin only)
-      description: List all sandbox accounts with details
-      operationId: getSandboxAccounts
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      responses:
-        '200':
-          description: List of sandbox accounts
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  total:
-                    type: number
-                  accounts:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/SandboxAccount'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-
-  # ========================================
-  # AUTHENTICATION ENDPOINTS
-  # ========================================
-
+          description: A field is missing or not valid
   /api/auth/token:
     post:
-      tags: [Authentication]
-      summary: Generate JWT token
-      description: Generate a JWT token for wallet address
-      operationId: postAuthToken
+      tags: [Keys]
+      operationId: createToken
+      summary: Get a token that lasts one hour
+      description: |
+        With `message` and `signature` (SEP-53) the token can also manage your API keys.
+        The message is `Nirium keys-console auth | wallet=G... | ts=<unix seconds> | nonce=<random>`.
+        [nirium.xyz/keys](https://nirium.xyz/keys) does it for you with your wallet.
       requestBody:
         required: true
         content:
@@ -526,25 +252,39 @@ paths:
               required: [walletAddress]
               properties:
                 walletAddress:
+                  $ref: '#/components/schemas/StellarAddress'
+                message:
                   type: string
+                signature:
+                  type: string
+                  description: ed25519, in base64 or hex
       responses:
         '200':
-          description: Token generated
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/TokenResponse'
+          $ref: '#/components/responses/Json'
         '400':
-          $ref: '#/components/responses/BadRequest'
-
+          description: The address is not valid
+        '401':
+          description: The signature is not valid
   /api/auth/keys:
-    post:
-      tags: [Authentication]
-      summary: Generate API key
-      description: Generate a new API key for the authenticated user
-      operationId: postApiKey
+    get:
+      tags: [Keys]
+      operationId: listKeys
+      summary: List your API keys, without their values
       security:
-        - bearerAuth: []
+        - bearer: []
+      responses:
+        '200':
+          $ref: '#/components/responses/Json'
+        '401':
+          description: No token
+        '403':
+          description: The token was made without a wallet signature
+    post:
+      tags: [Keys]
+      operationId: createKey
+      summary: Create an API key
+      security:
+        - bearer: []
       requestBody:
         content:
           application/json:
@@ -553,63 +293,20 @@ paths:
               properties:
                 name:
                   type: string
-                  description: Friendly name for the key
-                  example: Production Key
-                tier:
-                  type: string
-                  enum: [free, sandbox, institutional, enterprise]
       responses:
         '200':
-          description: API key generated
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  apiKey:
-                    type: string
-                    description: The API key (shown only once)
-                  name:
-                    type: string
-                  tier:
-                    type: string
-                  message:
-                    type: string
+          description: The key, shown only once
         '401':
-          $ref: '#/components/responses/Unauthorized'
-
-    get:
-      tags: [Authentication]
-      summary: List API keys
-      description: Get all API keys for the authenticated user
-      operationId: getApiKeys
-      security:
-        - bearerAuth: []
-      responses:
-        '200':
-          description: List of API keys
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  keys:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/ApiKey'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-
+          description: No token
+        '403':
+          description: The token was made without a wallet signature
   /api/auth/keys/{id}:
     delete:
-      tags: [Authentication]
-      summary: Revoke API key
-      description: Revoke an API key by ID
-      operationId: deleteApiKey
+      tags: [Keys]
+      operationId: revokeKey
+      summary: Revoke one of your API keys
       security:
-        - bearerAuth: []
+        - bearer: []
       parameters:
         - name: id
           in: path
@@ -618,1117 +315,182 @@ paths:
             type: string
       responses:
         '200':
-          description: API key revoked
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  message:
-                    type: string
+          description: Revoked
+        '401':
+          description: No token
         '404':
-          $ref: '#/components/responses/NotFound'
-
-  # ========================================
-  # MARKET DATA ENDPOINTS
-  # ========================================
-
+          description: You have no key with that id
   /api/market:
     get:
-      tags: [Market Data]
-      summary: Get market data
-      description: |
-        Get comprehensive real-time market data from Stellar SDEX.
-        Includes orderbook, spreads, volumes, and price movements.
+      tags: [Keys]
       operationId: getMarket
+      summary: Market data with a key instead of a payment
       security:
-        - bearerAuth: []
-        - apiKeyAuth: []
+        - apiKey: []
+        - bearer: []
       responses:
         '200':
-          description: Market data
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/MarketData'
+          $ref: '#/components/responses/Json'
         '401':
-          $ref: '#/components/responses/Unauthorized'
-        '429':
-          $ref: '#/components/responses/RateLimitExceeded'
+          description: No key
 
-  /api/signals/recent:
+  /health:
     get:
-      tags: [Market Data]
-      summary: Get recent signals
-      description: Get recent trading signals from autonomous agents
-      operationId: getRecentSignals
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      parameters:
-        - name: count
-          in: query
-          schema:
-            type: number
-            minimum: 1
-            maximum: 100
-            default: 20
+      tags: [Status]
+      operationId: getHealth
+      summary: Is it up?
       responses:
         '200':
-          description: Recent signals
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  signals:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Signal'
-
-  # ========================================
-  # EXECUTION ENDPOINTS
-  # ========================================
-
-  /api/execute:
-    post:
-      tags: [Execution]
-      summary: Execute strategy (live Soroban transaction)
-      description: |
-        Execute a trading strategy via a real Soroban smart contract invocation on Stellar.
-        Builds an XDR transaction envelope, simulates it, signs it, submits to the network,
-        and polls for on-chain confirmation. Returns the transaction hash and profit.
-
-        **Required headers:**
-        - `x-api-key` — your institutional API key
-        - `x-stellar-account` — your Stellar wallet address (used for legal consent verification)
-
-        **Available strategies:**
-        - `flash-loan-arb` → `flash_loan_execute`
-        - `path-arbitrage` → `execute_path_arbitrage`
-        - `cross-dex` → `execute_cross_dex`
-        - `blend-yield` → `execute_blend_yield`
-        - `soroswap-swap` → `execute_soroswap_swap`
-      operationId: postExecute
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      parameters:
-        - name: x-stellar-account
-          in: header
-          required: true
-          schema:
-            type: string
-            pattern: '^G[A-Z0-9]{55}$'
-          description: Stellar wallet address for legal consent verification
-          example: GCVVQUDCIHIMZLIZCWPMCORWOX32OX5NVU2EMT7S2DRV2VOVPLEMINR3
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/ExecuteRequest'
-      responses:
-        '200':
-          description: Strategy executed and confirmed on-chain
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ExecuteResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          description: Legal consent missing or wallet not enrolled
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: string
-                    example: "Forbidden: Legal Consent Required (Missing x-stellar-account header)"
-                  code:
-                    type: string
-                    example: LEGAL_CONSENT_REQUIRED
-                  hint:
-                    type: string
-        '429':
-          $ref: '#/components/responses/RateLimitExceeded'
-
-  /api/execute-demo:
-    post:
-      tags: [Execution]
-      summary: Execute strategy (Soroban dry-run simulation)
-      description: |
-        Execute a trading strategy in simulation mode using Soroban's simulateTransaction.
-        No transaction is submitted to the network. Safe to call repeatedly.
-        Returns a professional market assessment message regardless of simulation outcome.
-      operationId: postExecuteDemo
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [strategy]
-              properties:
-                strategy:
-                  type: string
-                  enum: [flash-loan-arb, path-arbitrage, cross-dex, blend-yield, soroswap-swap]
-                  example: path-arbitrage
-                asset:
-                  type: string
-                  example: XLM
-      responses:
-        '200':
-          description: Simulation result with market assessment
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                    example: true
-                  simulated_profit:
-                    type: number
-                    description: Simulated profit in stroops (0 means no arbitrage window)
-                    example: 10
-                  gas_consumed:
-                    type: number
-                    description: Estimated gas in stroops
-                    example: 19417
-                  message:
-                    type: string
-                    enum:
-                      - "Arbitrage window detected — executing strategy"
-                      - "No arbitrage window detected — market conditions stable"
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  # ========================================
-  # AUTONOMOUS LOOP ENDPOINTS
-  # ========================================
-
-  /api/loop/start:
-    post:
-      tags: [Autonomous Loop]
-      summary: Start autonomous loop
-      description: Start the autonomous trading loop with custom configuration
-      operationId: postLoopStart
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                config:
-                  type: object
-                  properties:
-                    interval:
-                      type: number
-                      description: Loop interval in milliseconds
-                      example: 60000
-                    assets:
-                      type: array
-                      items:
-                        type: string
-                      example: [XLM, USDC]
-                    strategies:
-                      type: array
-                      items:
-                        type: string
-      responses:
-        '200':
-          description: Loop started
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  message:
-                    type: string
-
-  /api/loop/stop:
-    post:
-      tags: [Autonomous Loop]
-      summary: Stop autonomous loop
-      description: Stop the running autonomous trading loop
-      operationId: postLoopStop
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      responses:
-        '200':
-          description: Loop stopped
-
-  /api/loop/status:
+          $ref: '#/components/responses/Json'
+  /api/nodes:
     get:
-      tags: [Autonomous Loop]
-      summary: Get loop status
-      description: Get current status of autonomous loop
-      operationId: getLoopStatus
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
+      tags: [Status]
+      operationId: listNodes
+      summary: What runs here, and what is archived
       responses:
         '200':
-          description: Loop status
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/LoopStatus'
-
-  /api/loop/scan:
-    post:
-      tags: [Autonomous Loop]
-      summary: Perform manual scan
-      description: Manually trigger a market scan
-      operationId: postLoopScan
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      responses:
-        '200':
-          description: Scan result
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  success:
-                    type: boolean
-                  marketState:
-                    $ref: '#/components/schemas/MarketData'
-
-  # ========================================
-  # WEBHOOKS ENDPOINTS
-  # ========================================
-
-  /api/webhooks:
-    post:
-      tags: [Webhooks]
-      summary: Register webhook
-      description: Register a new HMAC-signed webhook for events
-      operationId: postWebhook
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/WebhookRequest'
-      responses:
-        '200':
-          description: Webhook registered
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Webhook'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
+          $ref: '#/components/responses/Json'
+  /api/nodes/{id}:
     get:
-      tags: [Webhooks]
-      summary: List webhooks
-      description: Get all registered webhooks for the user
-      operationId: getWebhooks
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      responses:
-        '200':
-          description: List of webhooks
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  webhooks:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Webhook'
-
-  /api/webhooks/{id}:
-    delete:
-      tags: [Webhooks]
-      summary: Delete webhook
-      description: Delete a registered webhook
-      operationId: deleteWebhook
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
+      tags: [Status]
+      operationId: getNode
+      summary: One of them
       parameters:
         - name: id
           in: path
           required: true
           schema:
             type: string
+            examples: [audit]
       responses:
         '200':
-          description: Webhook deleted
+          $ref: '#/components/responses/Json'
         '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/webhooks/{id}/test:
-    post:
-      tags: [Webhooks]
-      summary: Test webhook
-      description: Send a test event to webhook
-      operationId: postWebhookTest
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Test result
-
-  # ========================================
-  # SUBSCRIPTIONS ENDPOINTS
-  # ========================================
-
-  /api/subscriptions:
-    post:
-      tags: [Subscriptions]
-      summary: Create subscription
-      description: Create a new WebSocket subscription with filters
-      operationId: postSubscription
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                filters:
-                  type: object
-      responses:
-        '200':
-          description: Subscription created
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Subscription'
-
+          description: No node with that id
+  /api/tickers:
     get:
-      tags: [Subscriptions]
-      summary: List subscriptions
-      description: Get all subscriptions for the user
-      operationId: getSubscriptions
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
+      tags: [Status]
+      operationId: getTickers
+      summary: Reference prices
+      description: The CETES rate is a fixed reference with its date, not live data.
       responses:
         '200':
-          description: List of subscriptions
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  subscriptions:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Subscription'
-
-  /api/subscriptions/{id}:
-    delete:
-      tags: [Subscriptions]
-      summary: Delete subscription
-      description: Delete a WebSocket subscription
-      operationId: deleteSubscription
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Subscription deleted
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/subscriptions/stats:
-    get:
-      tags: [Subscriptions]
-      summary: Get subscription stats
-      description: Get statistics about active subscriptions
-      operationId: getSubscriptionStats
-      responses:
-        '200':
-          description: Subscription statistics
-
-  # ========================================
-  # SKILLS/PLUGINS ENDPOINTS
-  # ========================================
-
-  /api/skills:
-    get:
-      tags: [Skills]
-      summary: List skills
-      description: Get all loaded skills/plugins
-      operationId: getSkills
-      responses:
-        '200':
-          description: List of skills
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  skills:
-                    type: array
-                    items:
-                      $ref: '#/components/schemas/Skill'
-                  total:
-                    type: number
-
-  /api/skills/marketplace:
-    get:
-      tags: [Skills]
-      summary: Browse skill marketplace
-      description: Get all available skills in marketplace
-      operationId: getSkillsMarketplace
-      responses:
-        '200':
-          description: Marketplace skills
-
-  /api/skills/install:
-    post:
-      tags: [Skills]
-      summary: Install skill
-      description: Install a skill from GitHub or NiriumHub
-      operationId: postSkillInstall
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [source]
-              properties:
-                source:
-                  type: string
-                  description: GitHub URL or NiriumHub slug
-                  example: https://github.com/user/skill-repo
-      responses:
-        '200':
-          description: Skill installed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Skill'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-
-  /api/skills/{slug}:
-    delete:
-      tags: [Skills]
-      summary: Uninstall skill
-      description: Uninstall a skill by slug
-      operationId: deleteSkill
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      parameters:
-        - name: slug
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Skill uninstalled
-        '404':
-          $ref: '#/components/responses/NotFound'
-
-  /api/skills/{slug}/actions/{action}:
-    post:
-      tags: [Skills]
-      summary: Execute skill action
-      description: Execute a specific action from a skill
-      operationId: postSkillAction
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      parameters:
-        - name: slug
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: action
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                params:
-                  type: object
-                context:
-                  type: object
-      responses:
-        '200':
-          description: Action executed
-
-  # ========================================
-  # SYSTEM ENDPOINTS
-  # ========================================
-
-  /api/system/health:
-    get:
-      tags: [System]
-      summary: Detailed health check
-      description: Get detailed health status of all system components
-      operationId: getSystemHealth
-      responses:
-        '200':
-          description: System health
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/SystemHealth'
-
-  /api/config/llm:
-    post:
-      tags: [System]
-      summary: Configure LLM provider
-      description: Update active LLM provider configuration
-      operationId: postLlmConfig
-      security:
-        - bearerAuth: []
-        - apiKeyAuth: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                provider:
-                  type: string
-                  enum: [openai, anthropic, gemini, grok, minimax, bedrock, openrouter, ollama]
-                model:
-                  type: string
-                apiKey:
-                  type: string
-                ollamaUrl:
-                  type: string
-      responses:
-        '200':
-          description: Configuration updated
-
-# ========================================
-# COMPONENTS
-# ========================================
+          $ref: '#/components/responses/Json'
 
 components:
   securitySchemes:
-    bearerAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: JWT token obtained from /api/public/demo-auth or /api/auth/token
-
-    apiKeyAuth:
+    apiKey:
       type: apiKey
       in: header
       name: x-api-key
-      description: Long-lived API key obtained from /api/sandbox/request or /api/auth/keys
-
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    From:
+      name: from
+      in: query
+      description: ISO date. By default, 2026-01-01
+      schema:
+        type: string
+        examples: ['2026-12-01']
+    To:
+      name: to
+      in: query
+      description: ISO date. By default, now
+      schema:
+        type: string
+    Network:
+      name: network
+      in: query
+      description: Both, if you leave it out
+      schema:
+        type: string
+        enum: [mainnet, testnet]
+  responses:
+    Json:
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: object
   schemas:
-    TokenResponse:
+    StellarAddress:
+      type: string
+      pattern: '^G[A-Z2-7]{55}$'
+    AnchorRequest:
       type: object
+      anyOf:
+        - required: [record]
+        - required: [hash]
       properties:
-        success:
-          type: boolean
-        token:
-          type: string
-          description: JWT token
-        expiresIn:
-          type: string
-          example: 1h
-        userId:
-          type: string
-        tier:
-          type: string
-          enum: [free, sandbox, institutional, enterprise]
-        quotas:
-          $ref: '#/components/schemas/Quotas'
-
-    Quotas:
-      type: object
-      properties:
-        requestsPerMinute:
-          type: number
-        requestsPerDay:
-          type: number
-        maxStrategiesPerDay:
-          type: number
-
-    AssetInfo:
-      type: object
-      properties:
-        code:
-          type: string
-          example: XLM
-        name:
-          type: string
-        issuer:
-          type: string
-        status:
-          type: string
-          example: operational
-
-    SandboxRequest:
-      type: object
-      required: [companyName, contactEmail, walletAddress]
-      properties:
-        companyName:
-          type: string
-          example: Institutional Partner LLC
-        contactEmail:
-          type: string
-          format: email
-        walletAddress:
-          type: string
-          pattern: '^G[A-Z0-9]{55}$'
-        tier:
-          type: string
-          enum: [sandbox, institutional]
-          default: sandbox
-        message:
-          type: string
-
-    SandboxAccountResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-        message:
-          type: string
-        account:
-          $ref: '#/components/schemas/SandboxAccount'
-        warning:
-          type: string
-
-    SandboxAccount:
-      type: object
-      properties:
-        id:
-          type: string
-        companyName:
-          type: string
-        contactEmail:
-          type: string
-        walletAddress:
-          type: string
-        apiKey:
-          type: string
-          description: Only shown once upon creation
-        tier:
-          type: string
-        quotas:
-          $ref: '#/components/schemas/Quotas'
-        createdAt:
-          type: string
-          format: date-time
-        expiresAt:
-          type: string
-          format: date-time
-        isActive:
-          type: boolean
-
-    SandboxStatus:
-      type: object
-      properties:
-        account:
+        record:
           type: object
-          properties:
-            userId:
-              type: string
-            tier:
-              type: string
-            permissions:
-              type: array
-              items:
-                type: string
-        quotas:
-          $ref: '#/components/schemas/Quotas'
-        usage:
-          type: object
-          properties:
-            totalRequests:
-              type: number
-            dailyRequests:
-              type: number
-            lastReset:
-              type: string
-              format: date-time
-            remainingToday:
-              type: number
-
-    ApiKey:
-      type: object
-      properties:
-        id:
+          description: Up to 8 KB as JSON. It becomes public
+        hash:
           type: string
-        name:
+          description: |
+            SHA-256 of your document, 64 hex characters, with or without `sha-256:` in front.
+            If you also send `record`, it has to be the hash of `JSON.stringify(record)`.
+        tag:
           type: string
-        tier:
-          type: string
-        permissions:
-          type: array
-          items:
-            type: string
-        isActive:
-          type: boolean
-        createdAt:
-          type: string
-          format: date-time
-        expiresAt:
-          type: string
-          format: date-time
-
-    MarketData:
-      type: object
-      properties:
-        timestamp:
-          type: string
-          format: date-time
-        assets:
-          type: array
-          items:
-            $ref: '#/components/schemas/AssetInfo'
-        orderbook:
-          type: object
-        spreads:
-          type: object
-        volumes:
-          type: object
-
-    Signal:
-      type: object
-      properties:
-        id:
-          type: string
-        timestamp:
-          type: string
-          format: date-time
-        asset:
-          type: string
-        signal:
-          type: string
-          enum: [buy, sell, hold]
-        confidence:
-          type: number
-          minimum: 0
-          maximum: 1
-        reasoning:
-          type: string
-
-    Ticker:
-      type: object
-      properties:
-        symbol:
-          type: string
-          example: XLM
-        price:
-          type: number
-          nullable: true
-          description: Price in USD (XLM) or XLM per unit (USDC)
-          example: 0.112
-        volume24h:
-          type: number
-          nullable: true
-          description: 24h volume proxy (SDEX spread for XLM)
-        change24h:
-          type: number
-          nullable: true
-          description: 24h price change percentage (not yet implemented)
-        network:
-          type: string
-          enum: [testnet, mainnet]
-
-    ExecuteRequest:
-      type: object
-      required: [strategy]
-      properties:
-        strategy:
-          type: string
-          enum: [flash-loan-arb, path-arbitrage, cross-dex, blend-yield, soroswap-swap]
-          description: Strategy maps to a specific NiriumVault contract function
-          example: path-arbitrage
-        asset:
-          type: string
-          description: Base asset symbol
-          example: XLM
-        amount:
-          type: number
-          description: Amount in stroops (1 XLM = 10,000,000 stroops). Default 1000.
-          example: 1000
-
-    ExecuteResponse:
-      type: object
-      properties:
-        success:
-          type: boolean
-          example: true
+          maxLength: 64
         txHash:
           type: string
-          description: 64-character hex Stellar transaction hash (verifiable on Stellar Expert)
-          example: de3ffdc726c58b52aee36dd7e9afd3ee1bdad2595c5b7c01f789b8ea2a541347
-        profit:
-          type: number
-          description: Actual profit returned by the contract in stroops
-          example: 10
-        gasUsed:
-          type: number
-          description: Soroban resource fee in stroops
-          example: 19417
-        timestamp:
-          type: string
-          format: date-time
-        network:
-          type: string
-          enum: [testnet, mainnet]
-        details:
-          type: object
-          properties:
-            strategy:
-              type: string
-            asset:
-              type: string
-            method:
-              type: string
-              description: Actual Soroban contract function called
-              example: execute_path_arbitrage
-            executionTime:
-              type: number
-              description: Total execution time in milliseconds
-            contractId:
-              type: string
-              description: NiriumVault contract address
-              example: CAU2XBJTQUBTMPAUFRX7GMZ337I5WLBI4GYPWHZEVXTMJ66D3CP6DEL4
-        error:
-          type: string
-          description: Present only when success is false
-
-    LoopStatus:
-      type: object
-      properties:
-        isRunning:
-          type: boolean
-        uptime:
-          type: number
-        lastScan:
-          type: string
-          format: date-time
-        totalScans:
-          type: number
-
-    WebhookRequest:
-      type: object
-      required: [url, events]
-      properties:
-        url:
-          type: string
-          format: uri
-        events:
-          type: array
-          items:
-            type: string
-            enum: [execution.started, execution.completed, execution.failed, signal.high_confidence]
-        secret:
-          type: string
-          description: HMAC secret for signature validation
-
-    Webhook:
-      type: object
-      properties:
-        id:
-          type: string
-        url:
-          type: string
-        events:
-          type: array
-          items:
-            type: string
-        isActive:
-          type: boolean
-        createdAt:
-          type: string
-          format: date-time
-
-    Subscription:
-      type: object
-      properties:
-        id:
-          type: string
-        filters:
-          type: object
-        createdAt:
-          type: string
-          format: date-time
-
-    Skill:
-      type: object
-      properties:
-        id:
-          type: string
-        name:
-          type: string
-        slug:
-          type: string
-        version:
-          type: string
-        description:
-          type: string
-        author:
-          type: string
-        isBuiltIn:
-          type: boolean
-
-    SystemHealth:
-      type: object
-      properties:
+          maxLength: 96
+          description: The payment this receipt is about
         agent:
           type: object
+          description: Which key declares the record
+          required: [key, signature]
           properties:
-            healthy:
-              type: boolean
-            uptime:
-              type: number
-        horizon:
-          type: object
-          properties:
-            healthy:
-              type: boolean
-            latency:
-              type: number
-        soroban:
-          type: object
-          properties:
-            healthy:
-              type: boolean
-            latency:
-              type: number
-        websocket:
-          type: object
-          properties:
-            healthy:
-              type: boolean
-            clients:
-              type: number
-        ipfs:
-          type: object
-          properties:
-            gateway:
+            id:
               type: string
-        llm:
+            key:
+              $ref: '#/components/schemas/StellarAddress'
+            signature:
+              type: string
+              description: ed25519 over `nirium-audit-v1:<content_sha256>`, in base64
+        pq:
           type: object
+          description: A second, post-quantum signature over the same text. It needs `agent`
+          required: [alg, key, signature]
           properties:
-            provider:
+            alg:
               type: string
-            model:
+              const: ml-dsa-65
+            key:
               type: string
-
-    QuickstartStep:
+              contentEncoding: base64
+            signature:
+              type: string
+              contentEncoding: base64
+    AnchorResponse:
       type: object
       properties:
-        step:
-          type: number
-        title:
+        cid:
           type: string
-        endpoint:
+          description: Check it at https://nirium.xyz/verify?cid=<cid>
+        gatewayUrl:
           type: string
-        body:
+          format: uri
+        content_sha256:
+          type: string
+        attestedBy:
+          type: string
+          description: The key that signed, if you sent `agent`
+        anchoredAt:
+          type: string
+          format: date-time
+          description: This server's clock, not a ledger timestamp
+        document:
           type: object
-        headers:
-          type: object
-        note:
-          type: string
-
+          description: |
+            Exactly what was anchored. Keep `JSON.stringify(document)`: adding those bytes to IPFS
+            again gives the same CID.
     Error:
       type: object
       properties:
         error:
           type: string
-        message:
-          type: string
-        code:
-          type: string
-
-  responses:
-    BadRequest:
-      description: Bad request - invalid parameters
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-
-    Unauthorized:
-      description: Unauthorized - authentication required or invalid
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-
-    Forbidden:
-      description: Forbidden - insufficient permissions
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-
-    NotFound:
-      description: Resource not found
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-
-    RateLimitExceeded:
-      description: Rate limit exceeded
-      content:
-        application/json:
-          schema:
-            type: object
-            properties:
-              error:
-                type: string
-                example: Too Many Requests
-              retryAfter:
-                type: number
-                description: Seconds until rate limit resets

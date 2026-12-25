@@ -53,7 +53,7 @@ const ELO_K_FACTOR: i64 = 32;
 const SILVER_THRESHOLD: i64 = 1500;
 const GOLD_THRESHOLD: i64 = 2000;
 
-/// ~2 years at 5s/ledger — prevents silent data expiration (SC-TTL-001)
+/// ~58 days at 5s/ledger — prevents silent data expiration (SC-TTL-001)
 const TTL_LEDGERS: u32 = 1_000_000;
 
 fn compute_tier(elo: i64) -> Tier {
