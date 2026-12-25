@@ -24,7 +24,8 @@
     "overrides": {
       "handlebars": ">=4.7.10",
       "defu": ">=6.1.5",
-      "axios": "^1.20.0",
+      "axios": "^1.21.0",
+      "es-toolkit": "^1.53.1",
       "browserslist": "^4.28.7",
       "protobufjs": "^7.6.6",
       "brace-expansion@1": "1.1.21",
