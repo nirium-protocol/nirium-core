@@ -29,15 +29,15 @@ The following components are in scope for security reports:
 
 | Component | Status | Notes |
 |-----------|--------|-------|
-| **NiriumVault** (Soroban) | ✅ Internal review - formal audit pending | Treasury, flash loans, 2-of-3 multisig pause |
-| **Protocol Reputation / ELO** (Soroban) | ✅ Internal review - formal audit pending | Agent ELO scoring (base 1200, K=32) |
-| **Strategy Marketplace** (Soroban) | ✅ Internal review - formal audit pending | CID registry, token-spoofing fix applied |
-| **Protocol Sentinel** (Soroban) | ✅ Internal review - formal audit pending | Agent performance reporting contract |
-| **Settlement Hub** (Soroban) | ✅ Internal review - formal audit pending | MPP session escrow contract |
-| **Skill Vault** (Soroban) | ✅ Internal review - formal audit pending | x402 per-request payment gate |
-| **Frontend** (Next.js 15) | ✅ Internal review passed | Dashboard at nirium.xyz - 25 routes |
-| **API endpoints** (Express 5) | ✅ Internal review passed | 55 endpoints at nirium-agent.fly.dev |
-| **Agent scripts** | ✅ Internal review passed | master.ts, swarm, indexer, buyer agents |
+| **NiriumVault** (Soroban) | Internal self-review only; no outside audit | Treasury, flash loans, 2-of-3 multisig pause |
+| **Protocol Reputation / ELO** (Soroban) | Internal self-review only; no outside audit | Agent ELO scoring (base 1200, K=32) |
+| **Strategy Marketplace** (Soroban) | Internal self-review only; no outside audit | CID registry, token-spoofing fix applied |
+| **Protocol Sentinel** (Soroban) | Internal self-review only; no outside audit | Agent performance reporting contract |
+| **Settlement Hub** (Soroban) | Internal self-review only; no outside audit | MPP session escrow contract |
+| **Skill Vault** (Soroban) | Internal self-review only; no outside audit | x402 per-request payment gate |
+| **Frontend** (Next.js 15) | Internal self-review only; no outside audit | Dashboard at nirium.xyz - 25 routes |
+| **API endpoints** (Express 5) | Internal self-review only; no outside audit | 55 endpoints at nirium-agent.fly.dev |
+| **Agent scripts** | Internal self-review only; no outside audit | master.ts, swarm, indexer, buyer agents |
 
 ### Out of Scope
 
@@ -52,8 +52,8 @@ The following components are in scope for security reports:
 
 **Update, 2026-10-23 (checked against this repo's own README that day):** this section previously said the protocol is deployed on Stellar Testnet only with no monetary value - that contradicted the README's own "Mainnet (real value)" section in this same repo. The corrected picture:
 
-- **NiriumVault and NiriumProtocol** (the Soroban contracts this repo ships) remain **Stellar Testnet only**, audit-gated, no real funds ever reach them. A formal third-party audit is planned for Month 3 of operations (Soroban layer via SCF Audit Bank; API/server layer independently funded).
-- **Three things move real value on mainnet today**, none of them custodied by a Nirium-held key: a settled x402 micropayment, a treasury vault deployment the client signs, and an autonomous Invest the agent signs on a third-party DeFindex vault whose contract gives the agent no way to withdraw funds (see the README's "Mainnet (real value)" table for the transaction hashes).
+- **NiriumVault and NiriumProtocol** (the Soroban contracts this repo ships) remain **Stellar Testnet only**, audit-gated, no real funds ever reach them. They will not go to mainnet without an independent audit, and none is scheduled today. **Update, 2026-12-24:** this line said an audit was planned for "Month 3 of operations"; that plan is no longer current.
+- **Only x402 payments move real value on mainnet**, signed by the client and settled by an independent facilitator, never with a Nirium-held key. **Update, 2026-12-24:** this item used to list two Treasury operations as well. Treasury was tested only with the team's own funds and discontinued on 30 Nov 2026.
 
 **Internal security review (May 2026, revised 2026-10-12):** a self-review, not a third-party audit and not a certification. Method, findings, fixes and what was left out are in [INTERNAL_SECURITY_AUDIT.md](INTERNAL_SECURITY_AUDIT.md).
 
@@ -79,7 +79,7 @@ The following components are in scope for security reports:
 - Prompt injection sanitization on all LLM inputs
 - Prototype pollution guard
 - HMAC-SHA256 webhook signature validation
-- Sliding-window rate limiting (60/30/300 rpm by tier)
+- Sliding-window rate limiting per API-key tier (free: 20 requests/min and 100/day; sandbox: 60/min; institutional: 300/min). **Update, 2026-12-24 (checked against the agent code):** this line previously read "60/30/300 rpm by tier"
 - **Update, 2026-10-07 (checked against the code that day):** this list previously also named "AML screening + domain lock + response obfuscation middleware" as controls in place. The AML middleware was never imported or mounted on any route and has been removed. Domain lock and response obfuscation remain in the repository but are not mounted either. None of the three is a live control.
 
 **Infrastructure:**
@@ -105,8 +105,8 @@ We appreciate the security research community's efforts. Reporters of valid secu
 
 - **Security issues:** niriumprotocol@gmail.com
 - **General inquiries:** niriumprotocol@gmail.com
-- **Twitter/X:** [@NiriumXYZ](https://x.com/Niriumstellar)
+- **Twitter/X:** [@niriumprotocol](https://x.com/niriumprotocol)
 
 ---
 
-*This security policy is effective as of May 12, 2026.*
+*This security policy is effective as of May 12, 2026. Last updated December 24, 2026.*
