@@ -1,3 +1,5 @@
+> **Archived document, July 2026. Do not read it as a description of Nirium today.** It covers an earlier plan (vaults, trading strategies, Payouts, an autonomous agent) that was tested only with the team's own funds or on testnet, and discontinued on 30 Nov 2026. What runs today: [README](README.md). Evidence, with dates and networks: [EVIDENCE.md](https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md).
+
 # Nirium Protocol: Technical Whitepaper v2.5
 > Institutional DeFi Infrastructure Powered by Autonomous Agents on Stellar/Soroban
 
