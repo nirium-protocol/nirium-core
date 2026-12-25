@@ -1,130 +1,96 @@
-# Contributing to Nirium
+# Contributing to Nirium Core
 
-Thank you for your interest in contributing to Nirium Protocol. This document covers setup, conventions, and guidelines for open-source contributors.
+Thank you for your interest in contributing. This repository holds the Soroban contracts and the website's source.
 
-> **Note:** Nirium operates under the [Stellar Code of Conduct](CODE_OF_CONDUCT.md). All contributors are expected to uphold these standards, which emphasize **patience with newcomers** and **seeking diverse perspectives**. Violations can be reported to [niriumprotocol@gmail.com](mailto:niriumprotocol@gmail.com) or [community@stellar.org](mailto:community@stellar.org).
+**The SDKs, the CLI, the MCP server, the examples and most of the docs are in [`nirium`](https://github.com/nirium-protocol/nirium/blob/main/CONTRIBUTING.md).** The copies under `packages/` here are old, so please send changes to them there. The source of the hosted API is private.
+
+> **Note:** Nirium follows the [Stellar Community Code of Conduct](CODE_OF_CONDUCT.md). Violations can be reported to [niriumprotocol@gmail.com](mailto:niriumprotocol@gmail.com) or [community@stellar.org](mailto:community@stellar.org).
 
 ---
 
-## Development Setup
-
-### Prerequisites
-
-- Node.js >=22.12.0 (the real floor - `@stellar/stellar-sdk` 17.x requires it; older Node installs silently resolve an older, incompatible SDK)
-- pnpm 9+
-- Rust (for Soroban contracts - `rustup target add wasm32-unknown-unknown`)
-- Git
-
-### Getting Started
+## Setup
 
 ```bash
-# Clone the public repo
 git clone https://github.com/nirium-protocol/nirium-core.git
 cd nirium-core
-
-# Install dependencies
-pnpm install
-
-# Start development (frontend only - agent API is private)
-pnpm dev
 ```
 
-### Package Scripts
+**Contracts.** Rust stable:
 
-| Script | Description |
-|--------|-------------|
-| `pnpm dev` | Start Next.js frontend (port 3000) |
-| `pnpm build` | Build all public packages |
-| `pnpm lint` | Lint all packages |
-| `pnpm test` | Run all tests |
-| `pnpm clean` | Clean build artifacts |
-| `pnpm format` | Format code with Prettier |
+```bash
+cargo test --workspace
+cargo clippy --workspace
+```
 
----
+`packages/policy-account` is a separate crate, with its own [README](packages/policy-account/README.md).
 
-## Project Structure (Public Repo)
+**Website.** Node.js 22.12 or newer and pnpm 9:
+
+```bash
+pnpm install
+pnpm --filter nirium-web dev      # http://localhost:3000
+pnpm --filter nirium-web build
+```
+
+`pnpm dev`, without a filter, also tries to start the hosted API, whose source is not here.
+
+## What is where
 
 ```
 nirium-core/
-├── apps/web/                  → Next.js 15 Dashboard - 27 routes, i18n (EN/ES)
-├── packages/sdk/              → TypeScript SDK v0.20.0 (npm: nirium)
-├── packages/sdk-python/       → Python SDK v0.13.0 (PyPI: nirium)
-├── nirium-soroban-contracts/  → Soroban smart contracts (Rust): NiriumVault + NiriumProtocol, both deployed on testnet
-└── .github/workflows/         → CI, release, security-gate
+├── nirium-soroban-contracts/
+│   ├── src/nirium_vault.rs    → NiriumVault
+│   ├── protocol/src/lib.rs    → NiriumProtocol, with its tests
+│   └── tests/vault_tests.rs   → NiriumVault's tests
+├── packages/policy-account/   → Policy Account contract
+├── fuzz/                      → Fuzz targets (cargo-fuzz, needs Rust nightly)
+├── apps/web/                  → Website (Next.js 15), in English and Spanish
+├── packages/sdk, sdk-python, cli, mcp → Old copies, see above
+├── packages/agent/            → Placeholder for the hosted API
+└── .github/workflows/         → CI, Security Gate, verified build of NiriumVault
 ```
 
-The agent API server and desktop app are maintained in a private repository. SDKs, contracts, CLI, and MCP tools are open-source.
+`src/elo_reputation.rs` and `src/strategy_marketplace.rs` are earlier versions of what is now NiriumProtocol. They are not compiled.
 
----
+## Pull requests
 
-## Contribution Guidelines
+1. Fork the repository and create a branch.
+2. Make your change, with a test if it changes behavior.
+3. Run the commands above for the part you touched.
+4. Open the pull request against `main`. Say what changed, why, and what you checked.
 
-### Pull Requests
+CI builds everything, and the Security Gate runs a secret scan, a dependency audit and a short fuzz run. Both have to pass. A maintainer then reviews it.
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feat/my-feature`
-3. Make your changes
-4. Run tests: `pnpm test`
-5. Run linting: `pnpm lint`
-6. Commit using conventional commits (see below)
-7. Push and open a PR against `main`
+We use [Conventional Commits](https://www.conventionalcommits.org/): `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
 
-Reviewers will not follow up for missing context - include a clear description of what changed and why.
+### Changes to a contract
 
-### Commit Convention
+- Update its tests.
+- Write in the pull request what the change means for security.
+- Merging does not change the deployed contract. NiriumVault has its own [release workflow](.github/workflows/release-nirium-vault.yml), so that anyone can check that the deployed file came from this source.
 
-We follow [Conventional Commits](https://www.conventionalcommits.org/):
+### Code style
 
-| Prefix | Use for |
-|--------|---------|
-| `feat:` | New feature |
-| `fix:` | Bug fix |
-| `docs:` | Documentation only |
-| `refactor:` | Code change that neither fixes a bug nor adds a feature |
-| `test:` | Adding or updating tests |
-| `chore:` | Maintenance, tooling, CI |
+- **TypeScript:** strict mode, explicit types in public APIs
+- **Rust:** follow the file you are in. The code was not formatted with `cargo fmt`, so please don't reformat it in the same pull request
+- **Comments:** only when the reason is not obvious
 
-### AI Assistance Disclosure
+## Use of AI
 
-Every commit produced with AI assistance carries a `Co-Authored-By: <name of the model that actually produced the commit> <noreply@anthropic.com>` trailer (the model changes between sessions, so no single name is fixed here; the repository's `.gitmessage` has the same rule). This is a factual disclosure of how the commit was produced - it is never stripped to make a commit look human-authored, and never added where it doesn't apply to fake the opposite. If you use AI assistance in your own contributions, disclose it the same way.
+**In commits.** A commit made with AI help carries a `Co-Authored-By:` line with the name of the model that produced it. We never remove that line, and we never add it where it doesn't apply. Please do the same in yours.
 
-### AI-assisted code review
+**In reviews.** The two maintainers (@Eras256 and @M0nsxx) often review each other's pull requests with help from Claude, which reads the diff and drafts the comment. Since 15 Nov 2026 those reviews say so in their first line, `AI-assisted review (Claude)`, and the maintainer who approves is responsible for the approval.
 
-Pull requests between the two maintainers (@Eras256 and @M0nsxx) are often reviewed with help from Claude: the assistant reads the diff and drafts the review comment. From 15 Nov 2026 every review says so in its first line (`AI-assisted review (Claude)`), followed by what the approving maintainer checked personally, and that maintainer is responsible for the approval.
-
-Many earlier reviews (October and November 2026) were drafted the same way, often in the pull request author's own Claude session, and pasted by the reviewer without saying so. This note is the disclosure for those. An approval in this repository means a second maintainer took responsibility for the change; it is not an independent audit. What you can check independently is authorship: each maintainer commits from their own account.
-
-### Code Style
-
-- **TypeScript:** strict mode, explicit types for all public APIs
-- **Rust:** `cargo fmt` + `cargo clippy` (zero warnings)
-- **CSS:** Tailwind utilities + custom design tokens
-- **Comments:** only when the *why* is non-obvious - no narration of what the code does
-
-### Smart Contract Changes
-
-Contract modifications require:
-1. Updated unit tests in `contracts/tests/`
-2. Updated mock contracts if interfaces change
-3. Security review note in the PR description
-4. Confirmation that `cargo clippy` and `cargo audit` pass
-
----
+Many reviews from October and November 2026 were drafted the same way, often in the author's own Claude session, and were pasted without saying so. This note is the disclosure for those. An approval here means that a second maintainer took responsibility for the change. It is not an independent audit.
 
 ## Security
 
-If you discover a security vulnerability, **do not open a public issue.**
-
-Email: **niriumprotocol@gmail.com**
-
-Include: description, reproduction steps, potential impact, and any suggested remediation. See [SECURITY.md](SECURITY.md) for the full responsible disclosure policy and expected response timelines.
-
----
+Please don't open a public issue for a vulnerability. See [SECURITY.md](SECURITY.md).
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), in compliance with Stellar Community Fund open-source requirements.
+By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE).
 
 ---
 
-*Updated October 23, 2026*
+*Last updated 25 December 2026.*

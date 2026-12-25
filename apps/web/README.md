@@ -1,91 +1,41 @@
 # nirium-web
 
-Next.js 15 dashboard for the Nirium Protocol - [nirium.xyz](https://nirium.xyz)
+The source of [nirium.xyz](https://nirium.xyz), in Next.js 15 and React 19.
 
-## Stack
+This copy is from 2 Dec 2026. The live site was redesigned later that month, so its pages look different.
 
-- **Framework**: Next.js 15.1.7 / React 19
-- **Language**: TypeScript 5
-- **Styling**: Tailwind CSS 3.4
-- **State**: Zustand 5 (client state) / React Query 5 (server state)
-- **Blockchain**: Stellar SDK 14.5 + Freighter wallet + Stellar Wallets Kit 2
-- **Database**: Supabase JS 2 (Realtime subscriptions)
-- **3D/Visualization**: Three.js 0.160 / React Three Fiber 9 / Drei 10
-- **Charts**: Recharts 2.15
-- **Animation**: Framer Motion 11
-- **Icons**: Lucide React
-- **Validation**: Zod 3
-- **Analytics**: Vercel Analytics
-- **i18n**: Custom dictionary system (en / es / zh)
+## Run it
 
-## Local Development
+From the root of the repository, with Node.js 22.12 or newer and pnpm 9:
 
 ```bash
-# from repo root
 pnpm install
-pnpm dev
+pnpm --filter nirium-web dev      # http://localhost:3000
 ```
 
-Opens at [http://localhost:3000](http://localhost:3000). Requires Freighter browser extension in Testnet mode.
+It starts with no configuration and reads from the hosted testnet API. Only the API keys page expects an API on your machine: to use the hosted one there too, set `NEXT_PUBLIC_API_URL`.
 
-## Environment Variables
+## Configuration
 
-Copy `.env.example` to `.env.local`:
+All optional. Put them in `apps/web/.env.local`:
 
-```
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
-NEXT_PUBLIC_CONTRACT_VAULT=CDMFURE6MYROTA2A6DLD4TN2S4QTN64L2FZ2I2RY2AREONX6DUQOI2S2
-NEXT_PUBLIC_HORIZON_URL=https://horizon-testnet.stellar.org
-```
-
-The agent API URL defaults to `https://nirium-agent.fly.dev`. For local dev set `NEXT_PUBLIC_AGENT_API_URL=http://localhost:3001`.
-
-## Pages
-
-| Route | Description |
+| Variable | What it changes |
 |---|---|
-| `/` | Landing page with hero, market ticker (5 live indicators), protocol integrations |
-| `/dashboard` | Main operator dashboard - agent fleet, neural feed, revenue, settlement |
-| `/agents` | Cluster agent list with status and performance metrics |
-| `/analytics` | Protocol analytics and execution history |
-| `/treasury` | Treasury / revenue tracking |
-| `/strategies` | Strategy explorer and builder |
-| `/sandbox` | Sandbox account request and management |
-| `/docs` | API documentation and guides |
-| `/leaderboard` | Agent leaderboard with ELO ranking |
-| `/build` | Startup Ideas Hub - developer toolkit, code examples (TS/Py/cURL/MCP) |
-| `/ramp` | Fiat on-ramp (MXN → CETES → USDC via Etherfuse) |
-| `/manifesto` | Protocol manifesto |
-| `/plugins` | Plugin management |
-| `/terms` | Terms of Service |
-| `/privacy` | Privacy Policy |
-| `/disclaimers` | Disclaimers |
-| `/risk-disclosure` | Risk Disclosure |
-| `/api/*` | Internal API routes |
-| `/components/*` | Component routes |
+| `NEXT_PUBLIC_AGENT_API_URL` | The API it reads from. By default, `https://nirium-agent.fly.dev` |
+| `NEXT_PUBLIC_API_URL` | The API of the keys page. In development, `http://localhost:3001` by default |
+| `NEXT_PUBLIC_HORIZON_URL` | The Horizon server |
+| `NEXT_PUBLIC_SOROBAN_RPC_URL` | The Soroban RPC server |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | A database for the activity feed. Without them the feed is empty |
+| `NEXT_PUBLIC_POLLAR_PUBLISHABLE_KEY` | Email and Google login, through Pollar |
 
-## Live Market Ticker
+Variables that start with `NEXT_PUBLIC_` reach the browser. Never put a secret key in one.
 
-The landing page and dashboard show 5 real-time indicators:
-- **XLM/USDC** - multi-tier oracle (Reflector → CoinGecko → Stellar Expert)
-- **SDEX SPREAD** - orderbook spread in basis points
-- **BLEND RATE** - Blend Protocol supply rate, read from the pool when available (0 means no data)
-- **ETHERFUSE RATE** - CETES reference value, fixed at 5.57% (Jun 2026, app.etherfuse.com/b/cetes), not live
-- **BASE FEE** - Stellar network base fee
+## Layout
 
-## Key Components
-
-- `MarketTicker` - live 5-indicator ticker strip
-- `ProtocolFeed` - real-time agent decision logs
-- `ProtocolRevenue` - revenue tracking (testnet simulation)
-- `ApiKeyManager` - institutional API key management
-- `StrategyBuilder` - visual strategy builder
-- `WalletConnector` - Freighter + Stellar Wallets Kit integration
-
-## Deploy
-
-Deployed via `pnpm ship` from the repo root (Vercel CLI). Git auto-deploy is disabled.
-
----
-*Updated April 22, 2026*
+| Folder | What it holds |
+|---|---|
+| `app/` | Pages and API routes |
+| `components/` | Interface components |
+| `dictionaries/` | Text in English and Spanish |
+| `lib/` | Receipt checks, Stellar helpers and shared code |
+| `public/` | Images, legal documents and `.well-known` files |

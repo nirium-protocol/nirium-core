@@ -143,7 +143,7 @@ pub struct MockPool {
 // TTL CONSTANT
 // ═══════════════════════════════════════════════════════════════
 
-/// ~2 years at 5s/ledger — used for all persistent storage TTL extensions
+/// ~58 days at 5s/ledger — used for all persistent storage TTL extensions
 const TTL_LEDGERS: u32 = 1_000_000;
 
 #[contract]
@@ -365,10 +365,10 @@ impl NiriumVaultContract {
         env.storage().instance().set(&DataKey::VaultCount, &vault_id);
 
         // SECURITY FIX — Storage TTL Extension:
-        // Soroban persistent storage entries expire after ~1 year (535,000 ledgers at ~5s/ledger).
-        // Without calling extend_ttl(), vault and balance entries would silently disappear,
+        // Soroban persistent storage entries are archived when their TTL runs out.
+        // Without calling extend_ttl(), vault and balance entries would be archived sooner,
         // causing all future operations on this vault to panic with "vault not found".
-        // We extend TTL to ~2 years (TTL_LEDGERS) on creation.
+        // We extend TTL to ~58 days (TTL_LEDGERS) on creation.
         // TTL is also extended on every deposit/withdraw/delegate interaction.
         env.storage()
             .persistent()

@@ -12,7 +12,7 @@
 //!   4. Skill Gate      — x402 proof-of-payment for agent skills
 //!
 //! Single admin address controls all privileged operations.
-//! All persistent storage is extended to TTL_LEDGERS (~2 years).
+//! All persistent storage is extended to TTL_LEDGERS (~58 days).
 
 #![no_std]
 
@@ -27,7 +27,7 @@ contractmeta!(
 );
 
 // ─── TTL ────────────────────────────────────────────────────────
-/// ~2 years at 5 s/ledger — all persistent entries extend to this
+/// ~58 days at 5 s/ledger — all persistent entries extend to this
 const TTL_LEDGERS: u32 = 1_000_000;
 
 // ─── ELO constants ───────────────────────────────────────────────

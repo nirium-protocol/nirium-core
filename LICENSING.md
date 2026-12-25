@@ -12,12 +12,12 @@ The root [`LICENSE`](LICENSE) file applies to everything in this repository.
 
 | Package | What it is |
 |---------|------------|
-| `apps/web/` | nirium.xyz web dashboard |
+| `apps/web/` | The nirium.xyz website |
+| `fuzz/` | Fuzz targets for the contracts |
 | `nirium-soroban-contracts/` | Soroban smart contracts (NiriumVault, NiriumProtocol) |
 | `packages/policy-account/` | Soroban policy account that scopes a key to one vault |
 | `packages/sdk/` | TypeScript library (`npm install nirium`) |
 | `packages/sdk-python/` | Python library (`pip install nirium`) |
-| `packages/pollar-adapter/` | Adapter to sign x402 payments with a social login |
 | `packages/mcp/` | MCP server (`nirium-mcp` on npm) |
 | `packages/cli/` | Command line tool (`nirium-cli` on npm) |
 
@@ -30,7 +30,7 @@ You may use, modify and distribute these packages in commercial and non-commerci
 | `packages/agent/` | The hosted agent API and its execution logic. Only a placeholder README and stubs are published here. |
 | `packages/desktop/` | Tauri desktop wrapper. |
 
-These are not licensed under this repository's license. Access to the hosted API is through the public libraries above.
+These are not licensed under this repository's license. Anyone can call the hosted API; its routes are in [`API_DOCUMENTATION_OPENAPI.yaml`](API_DOCUMENTATION_OPENAPI.yaml).
 
 ## Why it is split this way
 
@@ -46,4 +46,4 @@ This software includes components licensed under Apache 2.0. See the `NOTICE` fi
 
 ## Contact
 
-For commercial licensing inquiries: **legal@nirium.xyz**
+For licensing questions: niriumprotocol@gmail.com
