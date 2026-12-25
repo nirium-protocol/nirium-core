@@ -166,7 +166,7 @@ Traction is **self-generated and independently verifiable**. It does not depend 
 
 We provide the middleware; independent operators (e.g. Etherfuse) execute settlement under their own rules. We are open to integration conversations with regional fintechs. We have **six signed letters of intent**: Pollar, Trustless Work, TIA, AgentRail, Aldo Hernández / KINEGuard and AgentLedger, listed in [EVIDENCE.md section 12](https://github.com/nirium-protocol/nirium/blob/main/EVIDENCE.md#12-signed-letters-of-intent). A letter of intent states what each side means to build; **it is not a pilot, a paid engagement, or production use**, and we make no claim of signed pilots.
 
-  **Update, 2026-10-12:** this sentence previously read only "make no claim of signed pilots". That was still true, but it left out the two letters of intent signed by then (Pollar on 2026-10-08, Trustless Work in October 2026). **Update, 2026-11-10:** four more letters were signed since; the count above was two until today. None of the six counterparties is running Nirium in production today.
+  **Update, 2026-10-12:** this sentence previously read only "make no claim of signed pilots". That was still true, but it left out the two letters of intent signed by then (Pollar on 2026-10-08, Trustless Work in October 2026). **Update, 2026-11-10:** four more letters were signed since; the count above was two until today. None of the six counterparties is running Nirium in production today. **Update, 2026-12-24:** Trustless Work's letter includes evaluating Audit Trail for milestone evidence on testnet; that evaluation has not taken place, and there is no active work together today.
 
 ---
 
