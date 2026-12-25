@@ -261,15 +261,15 @@ An invalid signature returns **400 and nothing is anchored**: nobody can guarant
 
 | Package | Registry | Version | Install |
 |---|---|---|---|
-| TypeScript | [nirium (npm)](https://www.npmjs.com/package/nirium) | 0.25.2 | `npm install nirium` |
-| Python | [nirium (PyPI)](https://pypi.org/project/nirium/) | 0.15.2 | `pip install nirium` |
+| TypeScript | [nirium (npm)](https://www.npmjs.com/package/nirium) | 0.25.3 | `npm install nirium` |
+| Python | [nirium (PyPI)](https://pypi.org/project/nirium/) | 0.15.3 | `pip install nirium` |
 | MCP server | [nirium-mcp (npm)](https://www.npmjs.com/package/nirium-mcp) | 0.11.1 | `npx nirium-mcp` |
-| CLI | [nirium-cli (npm)](https://www.npmjs.com/package/nirium-cli) | 4.4.0 | `npm install -g nirium-cli` |
+| CLI | [nirium-cli (npm)](https://www.npmjs.com/package/nirium-cli) | 4.4.1 | `npm install -g nirium-cli` |
 | Pollar adapter | [nirium-pollar-adapter (npm)](https://www.npmjs.com/package/nirium-pollar-adapter) | 0.8.1 | `npm install nirium-pollar-adapter` |
-| Solana | [nirium-solana (npm)](https://www.npmjs.com/package/nirium-solana) | 0.6.0 | `npm install nirium-solana` |
-| Avalanche | [nirium-avalanche (npm)](https://www.npmjs.com/package/nirium-avalanche) | 0.7.0 | `npm install nirium-avalanche` |
-| Base | [nirium-base (npm)](https://www.npmjs.com/package/nirium-base) | 0.6.0 | `npm install nirium-base` |
-| Arbitrum | [nirium-arbitrum (npm)](https://www.npmjs.com/package/nirium-arbitrum) | 0.6.0 | `npm install nirium-arbitrum` |
+| Solana | [nirium-solana (npm)](https://www.npmjs.com/package/nirium-solana) | 0.6.1 | `npm install nirium-solana` |
+| Avalanche | [nirium-avalanche (npm)](https://www.npmjs.com/package/nirium-avalanche) | 0.7.1 | `npm install nirium-avalanche` |
+| Base | [nirium-base (npm)](https://www.npmjs.com/package/nirium-base) | 0.6.1 | `npm install nirium-base` |
+| Arbitrum | [nirium-arbitrum (npm)](https://www.npmjs.com/package/nirium-arbitrum) | 0.6.1 | `npm install nirium-arbitrum` |
 
 Versions checked against the npm and PyPI registries on 24 Dec 2026. Full docs: the package READMEs in [nirium-protocol/nirium](https://github.com/nirium-protocol/nirium).
 
